@@ -11,6 +11,7 @@ import ReportFilters from '@/components/shared/ReportFilters';
 import SwitchUserDropdown from '@/components/shared/SwitchUserDropdown';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, ComposedChart, Area, Legend } from 'recharts';
 import GlassTabs from '@/components/shared/GlassTabs';
+import AdvancedPagination from '@/components/shared/AdvancedPagination';
 
 const COLORS = [
   'hsl(0, 70%, 55%)', 'hsl(210, 80%, 55%)', 'hsl(142, 60%, 45%)', 'hsl(45, 90%, 50%)',
