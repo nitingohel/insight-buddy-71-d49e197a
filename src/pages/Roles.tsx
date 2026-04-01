@@ -132,7 +132,7 @@ const Roles = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {roleList.map(role => (
+              {paginatedRoles.map(role => (
                 <TableRow key={role.id}>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -166,6 +166,8 @@ const Roles = () => {
           </Table>
         </CardContent>
       </Card>
+
+      <AdvancedPagination page={page} totalPages={totalPages} totalItems={roleList.length} perPage={perPage} onPageChange={setPage} onPerPageChange={setPerPage} />
 
       {/* Role Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
