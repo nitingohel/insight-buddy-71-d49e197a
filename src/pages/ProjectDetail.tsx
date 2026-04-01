@@ -19,11 +19,10 @@ const ProjectDetail = () => {
   const [dateRange, setDateRange] = useState('12m');
   const [platformFilter, setPlatformFilter] = useState('overall');
 
-  if (!project) return <div className="p-8 text-center"><p>Project not found</p><Button onClick={() => navigate('/projects')}>Back</Button></div>;
-
-  const linkedPlatforms = platforms.filter(p => project.platforms.includes(p.name));
+  const linkedPlatforms = platforms.filter(p => project?.platforms.includes(p.name));
 
   const timelineData = useMemo(() => {
+    if (!project) return [];
     const months = ['Apr 2025','May 2025','Jun 2025','Jul 2025','Aug 2025','Sep 2025','Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026'];
     return months.map((month, i) => {
       const base = chartData.performanceTrend[i];
