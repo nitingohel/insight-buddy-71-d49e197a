@@ -376,7 +376,7 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
   };
 
   const getTitle = () => {
-    if (activeTab === 'users') return 'Team Reports - 2026';
+    if (activeTab === 'users') return 'User Reports - 2026';
     if (activeTab === 'platforms') return 'Platform Reports - 2026';
     return 'Project Reports - 2026';
   };
