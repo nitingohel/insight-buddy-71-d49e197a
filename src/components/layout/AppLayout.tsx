@@ -1,7 +1,8 @@
 import { ReactNode, useState } from 'react';
 import { Sidebar } from './Sidebar';
 import { useAuth } from '@/contexts/AuthContext';
-import { Bell, Search } from 'lucide-react';
+import { useTheme } from '@/contexts/ThemeContext';
+import { Bell, Search, Moon, Sun } from 'lucide-react';
 import { notifications } from '@/data/mockData';
 import { Badge } from '@/components/ui/badge';
 
