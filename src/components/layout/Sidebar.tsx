@@ -177,11 +177,8 @@ export const Sidebar = () => {
 
       {/* Footer */}
       <div className="border-t border-sidebar-border/50 p-3 space-y-2">
-        <div className="flex items-center gap-2">
-          <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors">
-            {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-          </button>
-          <button onClick={() => setCollapsed(!collapsed)} className="p-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors ml-auto">
+        <div className="flex items-center justify-end">
+          <button onClick={() => setCollapsed(!collapsed)} className="p-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors">
             {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>
         </div>
