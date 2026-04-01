@@ -205,3 +205,79 @@ export const platformActiveUsers: Record<string, number> = {
   'Bing Ads': 3,
   'LinkedIn Ads': 2,
 };
+
+// ========== PLATFORM TAB CHART DATA ==========
+export const platformChartData = {
+  performanceTrend: [
+    { month: 'Apr 2025', google: 8.5, meta: 6.2, bing: 2.4, linkedin: 1.4 },
+    { month: 'May 2025', google: 10.2, meta: 7.5, bing: 2.8, linkedin: 1.8 },
+    { month: 'Jun 2025', google: 12.3, meta: 9.1, bing: 3.2, linkedin: 2.2 },
+    { month: 'Jul 2025', google: 13.0, meta: 9.8, bing: 3.4, linkedin: 2.2 },
+    { month: 'Aug 2025', google: 13.8, meta: 10.4, bing: 3.6, linkedin: 2.3 },
+    { month: 'Sep 2025', google: 15.0, meta: 11.2, bing: 3.8, linkedin: 2.5 },
+    { month: 'Oct 2025', google: 16.0, meta: 12.0, bing: 4.2, linkedin: 2.6 },
+    { month: 'Nov 2025', google: 16.6, meta: 12.8, bing: 4.3, linkedin: 2.5 },
+    { month: 'Dec 2025', google: 17.8, meta: 13.5, bing: 4.6, linkedin: 2.7 },
+    { month: 'Jan 2026', google: 19.4, meta: 14.8, bing: 5.0, linkedin: 2.9 },
+    { month: 'Feb 2026', google: 20.5, meta: 15.4, bing: 5.4, linkedin: 3.2 },
+    { month: 'Mar 2026', google: 22.2, meta: 16.6, bing: 5.8, linkedin: 3.6 },
+  ],
+  quarterlySpend: [
+    { quarter: 'Q1 (Apr-Jun)', google: 31.0, meta: 22.8, bing: 8.4, linkedin: 5.4 },
+    { quarter: 'Q2 (Jul-Sep)', google: 41.8, meta: 31.4, bing: 10.8, linkedin: 7.0 },
+    { quarter: 'Q3 (Oct-Dec)', google: 50.4, meta: 38.3, bing: 13.1, linkedin: 7.8 },
+    { quarter: 'Q4 (Jan-Mar)', google: 62.1, meta: 46.8, bing: 16.2, linkedin: 9.7 },
+  ],
+  platformMonthlyDetails: [
+    { name: 'Google Ads', apr: 8.5, may: 10.2, jun: 12.3, jul: 13.0, aug: 13.8, sep: 15.0, oct: 16.0, nov: 16.6, dec: 17.8, jan: 19.4, feb: 20.5, mar: 22.2, total: 185.3 },
+    { name: 'Meta Ads', apr: 6.2, may: 7.5, jun: 9.1, jul: 9.8, aug: 10.4, sep: 11.2, oct: 12.0, nov: 12.8, dec: 13.5, jan: 14.8, feb: 15.4, mar: 16.6, total: 139.3 },
+    { name: 'Bing Ads', apr: 2.4, may: 2.8, jun: 3.2, jul: 3.4, aug: 3.6, sep: 3.8, oct: 4.2, nov: 4.3, dec: 4.6, jan: 5.0, feb: 5.4, mar: 5.8, total: 48.5 },
+    { name: 'LinkedIn Ads', apr: 1.4, may: 1.8, jun: 2.2, jul: 2.2, aug: 2.3, sep: 2.5, oct: 2.6, nov: 2.5, dec: 2.7, jan: 2.9, feb: 3.2, mar: 3.6, total: 29.9 },
+  ],
+  quarterlyPlatformSpend: [
+    { name: 'Google Ads', q1: 31.0, q2: 41.8, q3: 50.4, q4: 62.1, total: 185.3 },
+    { name: 'Meta Ads', q1: 22.8, q2: 31.4, q3: 38.3, q4: 46.8, total: 139.3 },
+    { name: 'Bing Ads', q1: 8.4, q2: 10.8, q3: 13.1, q4: 16.2, total: 48.5 },
+    { name: 'LinkedIn Ads', q1: 5.4, q2: 7.0, q3: 7.8, q4: 9.7, total: 29.9 },
+  ],
+};
+
+// ========== PROJECT TAB CHART DATA ==========
+export const projectChartData = {
+  performanceTrend: [
+    { month: 'Apr 2025', spend: 18.5, revenue: 72.4, leads: 4800, roas: 3.9 },
+    { month: 'May 2025', spend: 22.3, revenue: 86.1, leads: 5600, roas: 3.86 },
+    { month: 'Jun 2025', spend: 26.8, revenue: 101.2, leads: 6900, roas: 3.77 },
+    { month: 'Jul 2025', spend: 28.4, revenue: 108.5, leads: 7200, roas: 3.82 },
+    { month: 'Aug 2025', spend: 30.1, revenue: 115.8, leads: 7800, roas: 3.85 },
+    { month: 'Sep 2025', spend: 32.5, revenue: 128.4, leads: 8400, roas: 3.95 },
+    { month: 'Oct 2025', spend: 34.8, revenue: 136.2, leads: 9000, roas: 3.91 },
+    { month: 'Nov 2025', spend: 36.2, revenue: 144.8, leads: 9200, roas: 4.0 },
+    { month: 'Dec 2025', spend: 38.6, revenue: 156.4, leads: 10100, roas: 4.05 },
+    { month: 'Jan 2026', spend: 42.1, revenue: 168.4, leads: 11200, roas: 4.0 },
+    { month: 'Feb 2026', spend: 44.5, revenue: 172.8, leads: 11800, roas: 3.88 },
+    { month: 'Mar 2026', spend: 48.2, revenue: 183.0, leads: 12840, roas: 3.8 },
+  ],
+  quarterlySpend: [
+    { quarter: 'Q1 (Apr-Jun)', spend: 67.6, revenue: 259.7 },
+    { quarter: 'Q2 (Jul-Sep)', spend: 91.0, revenue: 352.7 },
+    { quarter: 'Q3 (Oct-Dec)', spend: 109.6, revenue: 437.4 },
+    { quarter: 'Q4 (Jan-Mar)', spend: 134.8, revenue: 524.2 },
+  ],
+  projectMonthlyDetails: [
+    { name: 'Prestige Fields', apr: 3.2, may: 4.1, jun: 4.8, jul: 5.2, aug: 5.6, sep: 6.1, oct: 6.5, nov: 7.0, dec: 7.5, jan: 8.2, feb: 8.8, mar: 9.2, total: 76.2 },
+    { name: 'Brigade Orchards', apr: 2.8, may: 3.5, jun: 4.2, jul: 4.5, aug: 4.9, sep: 5.3, oct: 5.7, nov: 6.1, dec: 6.5, jan: 7.0, feb: 7.4, mar: 7.8, total: 65.7 },
+    { name: 'Lodha Palava Phase 3', apr: 2.1, may: 2.6, jun: 3.1, jul: 3.4, aug: 3.7, sep: 4.0, oct: 4.3, nov: 4.6, dec: 5.0, jan: 5.5, feb: 5.9, mar: 6.4, total: 50.6 },
+    { name: 'Sobha Acres', apr: 1.8, may: 2.2, jun: 2.6, jul: 2.8, aug: 3.0, sep: 3.3, oct: 3.6, nov: 3.9, dec: 4.2, jan: 4.6, feb: 4.9, mar: 5.1, total: 42.0 },
+    { name: 'DLF Midtown', apr: 1.5, may: 1.9, jun: 2.2, jul: 2.4, aug: 2.6, sep: 2.8, oct: 3.0, nov: 3.2, dec: 3.5, jan: 3.8, feb: 4.1, mar: 4.7, total: 35.7 },
+    { name: 'Godrej Reserve', apr: 1.2, may: 1.5, jun: 1.8, jul: 2.0, aug: 2.2, sep: 2.4, oct: 2.6, nov: 2.8, dec: 3.0, jan: 3.3, feb: 3.5, mar: 3.8, total: 30.1 },
+  ],
+  quarterlyProjectSpend: [
+    { name: 'Prestige Fields', q1: 12.1, q2: 16.9, q3: 21.0, q4: 26.2, total: 76.2 },
+    { name: 'Brigade Orchards', q1: 10.5, q2: 14.7, q3: 18.3, q4: 22.2, total: 65.7 },
+    { name: 'Lodha Palava Phase 3', q1: 7.8, q2: 11.1, q3: 13.9, q4: 17.8, total: 50.6 },
+    { name: 'Sobha Acres', q1: 6.6, q2: 9.1, q3: 11.7, q4: 14.6, total: 42.0 },
+    { name: 'DLF Midtown', q1: 5.6, q2: 7.8, q3: 9.7, q4: 12.6, total: 35.7 },
+    { name: 'Godrej Reserve', q1: 4.5, q2: 6.6, q3: 8.4, q4: 10.6, total: 30.1 },
+  ],
+};
