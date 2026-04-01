@@ -4,11 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { users, chartData, projects, platforms } from '@/data/mockData';
+import { users, chartData, projects } from '@/data/mockData';
 import { useAuth } from '@/contexts/AuthContext';
 import { Eye, Download, TrendingUp, Users as UsersIcon, DollarSign, Target, BarChart3, ArrowLeft, FolderKanban } from 'lucide-react';
+import ReportFilters from '@/components/shared/ReportFilters';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, ComposedChart, Area, Legend } from 'recharts';
 import GlassTabs from '@/components/shared/GlassTabs';
 
