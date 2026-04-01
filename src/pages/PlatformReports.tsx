@@ -3,12 +3,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { platforms, chartData, platformChartData, projects } from '@/data/mockData';
-import { Download, Eye, Globe, DollarSign, TrendingUp, Target, BarChart3, Layers } from 'lucide-react';
+import { Download, Eye, Globe, DollarSign, TrendingUp, Target, Layers } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, ComposedChart, Line, Area, Legend } from 'recharts';
+import ReportFilters from '@/components/shared/ReportFilters';
 
 const COLORS = ['hsl(22, 80%, 53%)', 'hsl(177, 46%, 44%)', 'hsl(45, 100%, 53%)', 'hsl(192, 28%, 39%)'];
 
@@ -74,41 +73,17 @@ const PlatformReports = () => {
       </div>
 
       {/* Filters */}
-      <Card>
-        <CardContent className="p-4 space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm text-muted-foreground">Select Platforms:</span>
-            <Select value={period} onValueChange={setPeriod}>
-              <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="monthly">Monthly</SelectItem>
-                <SelectItem value="quarterly">Quarterly</SelectItem>
-              </SelectContent>
-            </Select>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>Sort by:</span>
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[130px]"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="spend">Spend</SelectItem>
-                  <SelectItem value="revenue">Revenue</SelectItem>
-                  <SelectItem value="leads">Leads</SelectItem>
-                  <SelectItem value="roas">ROAS</SelectItem>
-                  <SelectItem value="cpa">CPA</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {platforms.map(p => (
-              <label key={p.id} className="flex items-center gap-1.5 text-sm cursor-pointer">
-                <Checkbox checked={selectedPlatforms.length === 0 || selectedPlatforms.includes(p.name)} onCheckedChange={() => togglePlatform(p.name)} />
-                <span>{p.name}</span>
-              </label>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <ReportFilters
+        period={period}
+        onPeriodChange={setPeriod}
+        sortBy={sortBy}
+        onSortByChange={setSortBy}
+        items={platforms.map(p => ({ id: p.name, label: p.name }))}
+        selectedItems={selectedPlatforms}
+        onToggleItem={togglePlatform}
+        onSelectAll={() => setSelectedPlatforms([])}
+        selectLabel="Platforms"
+      />
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
