@@ -156,20 +156,24 @@ export const notifications: Notification[] = [
 
 export const chartData = {
   performanceTrend: [
-    { month: 'Oct', spend: 32, revenue: 128, leads: 8400 },
-    { month: 'Nov', spend: 36, revenue: 144, leads: 9200 },
-    { month: 'Dec', spend: 38, revenue: 156, leads: 10100 },
-    { month: 'Jan', spend: 42, revenue: 168, leads: 11200 },
-    { month: 'Feb', spend: 44, revenue: 172, leads: 11800 },
-    { month: 'Mar', spend: 46, revenue: 178, leads: 12400 },
-    { month: 'Apr', spend: 48, revenue: 183, leads: 12840 },
+    { month: 'Apr 2025', spend: 18.5, revenue: 72.4, leads: 4800, roas: 3.9, cpa: 385 },
+    { month: 'May 2025', spend: 22.3, revenue: 86.1, leads: 5600, roas: 3.86, cpa: 398 },
+    { month: 'Jun 2025', spend: 26.8, revenue: 101.2, leads: 6900, roas: 3.77, cpa: 388 },
+    { month: 'Jul 2025', spend: 28.4, revenue: 108.5, leads: 7200, roas: 3.82, cpa: 394 },
+    { month: 'Aug 2025', spend: 30.1, revenue: 115.8, leads: 7800, roas: 3.85, cpa: 386 },
+    { month: 'Sep 2025', spend: 32.5, revenue: 128.4, leads: 8400, roas: 3.95, cpa: 387 },
+    { month: 'Oct 2025', spend: 34.8, revenue: 136.2, leads: 9000, roas: 3.91, cpa: 387 },
+    { month: 'Nov 2025', spend: 36.2, revenue: 144.8, leads: 9200, roas: 4.0, cpa: 394 },
+    { month: 'Dec 2025', spend: 38.6, revenue: 156.4, leads: 10100, roas: 4.05, cpa: 382 },
+    { month: 'Jan 2026', spend: 42.1, revenue: 168.4, leads: 11200, roas: 4.0, cpa: 376 },
+    { month: 'Feb 2026', spend: 44.5, revenue: 172.8, leads: 11800, roas: 3.88, cpa: 377 },
+    { month: 'Mar 2026', spend: 48.2, revenue: 183.0, leads: 12840, roas: 3.8, cpa: 375 },
   ],
   quarterlySpend: [
-    { quarter: 'Q1 2025', spend: 98, revenue: 392 },
-    { quarter: 'Q2 2025', spend: 112, revenue: 448 },
-    { quarter: 'Q3 2025', spend: 106, revenue: 428 },
-    { quarter: 'Q4 2025', spend: 122, revenue: 502 },
-    { quarter: 'Q1 2026', spend: 132, revenue: 518 },
+    { quarter: 'Q1 (Apr-Jun 2025)', spend: 67.6, revenue: 259.7, users: ['Amit Mehta', 'Priya Sharma', 'Vikram Nair', 'Rahul Kumar', 'Ananya Patel', 'Karan Singh'] },
+    { quarter: 'Q2 (Jul-Sep 2025)', spend: 91.0, revenue: 352.7, users: ['Amit Mehta', 'Priya Sharma', 'Vikram Nair', 'Rahul Kumar', 'Ananya Patel', 'Karan Singh'] },
+    { quarter: 'Q3 (Oct-Dec 2025)', spend: 109.6, revenue: 437.4, users: ['Amit Mehta', 'Priya Sharma', 'Vikram Nair', 'Rahul Kumar', 'Ananya Patel', 'Karan Singh'] },
+    { quarter: 'Q4 (Jan-Mar 2026)', spend: 134.8, revenue: 524.2, users: ['Amit Mehta', 'Priya Sharma', 'Vikram Nair', 'Rahul Kumar', 'Ananya Patel', 'Karan Singh'] },
   ],
   platformSpendShare: [
     { name: 'Google Ads', value: 46, spend: '₹22.4L' },
@@ -177,4 +181,27 @@ export const chartData = {
     { name: 'Bing Ads', value: 12, spend: '₹5.9L' },
     { name: 'LinkedIn', value: 7, spend: '₹3.1L' },
   ],
+  userMonthlySpend: [
+    { name: 'Amit Mehta', apr: 3.88, may: 6.82, jun: 7.17, jul: 9.27, aug: 7.94, sep: 9.09, oct: 9.05, nov: 9.94, dec: 11.76, jan: 8.63, feb: 5.83, mar: 5.21, total: 94.59 },
+    { name: 'Priya Sharma', apr: 19.85, may: 19.63, jun: 16.21, jul: 17.67, aug: 13.43, sep: 14.99, oct: 20.60, nov: 20.48, dec: 20.82, jan: 23.94, feb: 14.63, mar: 5.90, total: 208.14 },
+    { name: 'Vikram Nair', apr: 2.59, may: 1.72, jun: 3.18, jul: 5.35, aug: 6.22, sep: 4.04, oct: 4.55, nov: 6.87, dec: 9.42, jan: 10.74, feb: 10.83, mar: 12.91, total: 78.42 },
+    { name: 'Rahul Kumar', apr: 5.01, may: 4.11, jun: 5.06, jul: 3.06, aug: 6.15, sep: 6.95, oct: 6.53, nov: 7.37, dec: 10.01, jan: 11.48, feb: 6.88, mar: 7.19, total: 79.78 },
+    { name: 'Ananya Patel', apr: 6.57, may: 5.65, jun: 5.89, jul: 6.19, aug: 6.35, sep: 6.50, oct: 7.04, nov: 6.96, dec: 8.64, jan: 10.62, feb: 8.41, mar: 6.28, total: 85.10 },
+    { name: 'Karan Singh', apr: 4.32, may: 5.12, jun: 4.89, jul: 5.78, aug: 7.21, sep: 6.34, oct: 7.89, nov: 8.45, dec: 9.12, jan: 10.23, feb: 7.56, mar: 6.89, total: 83.80 },
+  ],
+  quarterlyUserSpend: [
+    { name: 'Amit Mehta', q1: 17.87, q2: 26.30, q3: 30.75, q4: 19.67, total: 94.59 },
+    { name: 'Priya Sharma', q1: 55.69, q2: 46.09, q3: 61.90, q4: 44.47, total: 208.14 },
+    { name: 'Vikram Nair', q1: 7.49, q2: 15.61, q3: 20.84, q4: 34.48, total: 78.42 },
+    { name: 'Rahul Kumar', q1: 14.18, q2: 16.16, q3: 21.91, q4: 25.55, total: 79.78 },
+    { name: 'Ananya Patel', q1: 18.11, q2: 19.04, q3: 22.64, q4: 25.31, total: 85.10 },
+    { name: 'Karan Singh', q1: 14.33, q2: 19.33, q3: 25.46, q4: 24.68, total: 83.80 },
+  ],
+};
+
+export const platformActiveUsers: Record<string, number> = {
+  'Google Ads': 8,
+  'Meta Ads': 6,
+  'Bing Ads': 3,
+  'LinkedIn Ads': 2,
 };

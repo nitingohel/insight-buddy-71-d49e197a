@@ -18,7 +18,7 @@ import TeamReports from "./pages/TeamReports";
 import PlatformReports from "./pages/PlatformReports";
 import ProjectReports from "./pages/ProjectReports";
 import Settings from "./pages/Settings";
-import Connectors from "./pages/Connectors";
+
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -41,7 +41,7 @@ const ProtectedRoutes = () => {
         <Route path="/reports/platform" element={<PlatformReports />} />
         <Route path="/reports/project" element={<ProjectReports />} />
         <Route path="/settings" element={<Settings />} />
-        <Route path="/connectors" element={<Connectors />} />
+        
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
