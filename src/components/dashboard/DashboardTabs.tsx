@@ -1,5 +1,7 @@
+import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { Users, Globe, FolderKanban } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 interface DashboardTabsProps {
   activeTab: 'users' | 'platforms' | 'projects';
@@ -7,62 +9,87 @@ interface DashboardTabsProps {
 }
 
 const tabs = [
-  { key: 'users' as const, label: 'Users', icon: Users, description: 'View team performance and analytics', count: '9 Teams' },
-  { key: 'platforms' as const, label: 'Platforms', icon: Globe, description: 'Analyze platform performance metrics', count: '4 Platforms' },
-  { key: 'projects' as const, label: 'Projects', icon: FolderKanban, description: 'Manage projects and performance data', count: '54 Projects' },
+  { key: 'users' as const, label: 'Team Reports', icon: Users },
+  { key: 'platforms' as const, label: 'Platform Reports', icon: Globe },
+  { key: 'projects' as const, label: 'Project Reports', icon: FolderKanban },
 ];
 
 const DashboardTabs = ({ activeTab, onChange }: DashboardTabsProps) => {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      {tabs.map((tab) => {
-        const isActive = activeTab === tab.key;
-        return (
-          <button
-            key={tab.key}
-            onClick={() => onChange(tab.key)}
-            className={cn(
-              "relative p-6 rounded-2xl border text-left transition-all duration-300 group overflow-hidden",
-              isActive
-                ? "border-primary/50 bg-primary/5 shadow-lg shadow-primary/10"
-                : "border-border/50 bg-card/40 hover:bg-card/60 hover:border-border"
-            )}
-            style={{
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
-            }}
-          >
-            {/* Glass shine effect */}
-            <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none" />
-            
-            {isActive && (
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-primary/80 to-primary/40 rounded-t-2xl" />
-            )}
+  const containerRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
 
-            <div className="relative z-10">
-              <div className="flex items-center gap-3 mb-2">
-                <tab.icon className={cn(
-                  "w-5 h-5 transition-colors",
-                  isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                )} />
-                <h3 className={cn(
-                  "font-display font-semibold text-lg transition-colors",
-                  isActive ? "text-primary" : "text-foreground"
-                )}>
-                  {tab.label} Reports
-                </h3>
-              </div>
-              <p className="text-sm text-muted-foreground mb-3">{tab.description}</p>
-              <span className={cn(
-                "text-sm font-semibold",
-                isActive ? "text-primary" : "text-muted-foreground"
-              )}>
-                {tab.count}
-              </span>
-            </div>
-          </button>
-        );
-      })}
+  useEffect(() => {
+    const idx = tabs.findIndex(t => t.key === activeTab);
+    const el = tabRefs.current[idx];
+    const container = containerRef.current;
+    if (el && container) {
+      const cRect = container.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      setIndicator({
+        left: eRect.left - cRect.left,
+        width: eRect.width,
+      });
+    }
+  }, [activeTab]);
+
+  return (
+    <div className="flex justify-center">
+      <div
+        ref={containerRef}
+        className="relative inline-flex items-center gap-1 rounded-full p-1.5"
+        style={{
+          background: 'hsl(var(--foreground) / 0.08)',
+          backdropFilter: 'blur(24px)',
+          WebkitBackdropFilter: 'blur(24px)',
+          border: '1px solid hsl(var(--foreground) / 0.08)',
+          boxShadow: 'inset 0 1px 2px hsl(var(--foreground) / 0.06), 0 4px 24px hsl(var(--foreground) / 0.06)',
+        }}
+      >
+        {/* Animated glass indicator */}
+        <motion.div
+          className="absolute top-1 bottom-1 rounded-full"
+          style={{
+            background: 'hsl(var(--primary) / 0.15)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            border: '1px solid hsl(var(--primary) / 0.3)',
+            boxShadow: '0 0 20px hsl(var(--primary) / 0.15), inset 0 1px 1px hsl(var(--background) / 0.3)',
+          }}
+          animate={{
+            left: indicator.left,
+            width: indicator.width,
+          }}
+          transition={{
+            type: 'spring',
+            stiffness: 350,
+            damping: 30,
+          }}
+        />
+
+        {tabs.map((tab, idx) => {
+          const isActive = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              ref={el => { tabRefs.current[idx] = el; }}
+              onClick={() => onChange(tab.key)}
+              className={cn(
+                "relative z-10 flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-colors duration-200",
+                isActive
+                  ? "text-primary"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <tab.icon className={cn(
+                "w-4 h-4 transition-all duration-200",
+                isActive && "scale-110"
+              )} />
+              <span className="whitespace-nowrap">{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 };
