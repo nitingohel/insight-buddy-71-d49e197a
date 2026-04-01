@@ -305,34 +305,46 @@ const PlatformReports = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredPlatforms.map(p => {
-                const share = chartData.platformSpendShare.find(s => s.name === p.name || s.name === p.name.replace(' Ads', ''));
-                return (
-                  <TableRow key={p.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-sm font-bold">{p.icon}</div>
-                        <span className="font-medium">{p.name}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>{p.projects}</TableCell>
-                    <TableCell className="font-semibold">{p.spendMTD}</TableCell>
-                    <TableCell>₹{(parseFloat(p.spendMTD.replace(/[₹L]/g, '')) * parseFloat(p.avgROAS)).toFixed(1)}L</TableCell>
-                    <TableCell className="font-semibold">{p.avgROAS}</TableCell>
-                    <TableCell><Badge variant={p.status === 'Connected' ? 'default' : 'destructive'}>{p.status}</Badge></TableCell>
-                    <TableCell><Badge variant="secondary">{share?.value || 0}%</Badge></TableCell>
-                    <TableCell>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setDetailPlatform(p.name)}>
-                        <Eye className="w-3.5 h-3.5" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
+              {(() => {
+                const paginatedPlatforms = filteredPlatforms.slice((tablePage - 1) * tablePerPage, tablePage * tablePerPage);
+                return paginatedPlatforms.map(p => {
+                  const share = chartData.platformSpendShare.find(s => s.name === p.name || s.name === p.name.replace(' Ads', ''));
+                  return (
+                    <TableRow key={p.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-sm font-bold">{p.icon}</div>
+                          <span className="font-medium">{p.name}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>{p.projects}</TableCell>
+                      <TableCell className="font-semibold">{p.spendMTD}</TableCell>
+                      <TableCell>₹{(parseFloat(p.spendMTD.replace(/[₹L]/g, '')) * parseFloat(p.avgROAS)).toFixed(1)}L</TableCell>
+                      <TableCell className="font-semibold">{p.avgROAS}</TableCell>
+                      <TableCell><Badge variant={p.status === 'Connected' ? 'default' : 'destructive'}>{p.status}</Badge></TableCell>
+                      <TableCell><Badge variant="secondary">{share?.value || 0}%</Badge></TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setDetailPlatform(p.name)}>
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                });
+              })()}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
+
+      <AdvancedPagination
+        page={tablePage}
+        totalPages={Math.max(1, Math.ceil(filteredPlatforms.length / tablePerPage))}
+        totalItems={filteredPlatforms.length}
+        perPage={tablePerPage}
+        onPageChange={setTablePage}
+        onPerPageChange={setTablePerPage}
+      />
 
       {/* Platform Detail Dialog */}
       <Dialog open={!!detailPlatform} onOpenChange={() => setDetailPlatform(null)}>

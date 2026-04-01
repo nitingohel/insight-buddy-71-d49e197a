@@ -301,29 +301,44 @@ const ProjectReports = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredProjects.map((p, i) => (
-                <TableRow key={p.id}>
-                  <TableCell className="font-bold">{i + 1}</TableCell>
-                  <TableCell className="font-medium">{p.name}</TableCell>
-                  <TableCell className="text-sm">{p.client}</TableCell>
-                  <TableCell><Badge variant="outline" className="text-xs">{p.type}</Badge></TableCell>
-                  <TableCell className="font-semibold">{p.spend}</TableCell>
-                  <TableCell>{p.revenue}</TableCell>
-                  <TableCell>{p.leads.toLocaleString()}</TableCell>
-                  <TableCell>{p.cpl}</TableCell>
-                  <TableCell className="font-semibold">{p.roas}</TableCell>
-                  <TableCell><Badge variant={p.status === 'Active' ? 'default' : 'secondary'}>{p.status}</Badge></TableCell>
-                  <TableCell>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/projects/${p.id}`)}>
-                      <Eye className="w-3.5 h-3.5" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {(() => {
+                const paginatedProjects = filteredProjects.slice((tablePage - 1) * tablePerPage, tablePage * tablePerPage);
+                return paginatedProjects.map((p, i) => {
+                  const globalIdx = (tablePage - 1) * tablePerPage + i;
+                  return (
+                    <TableRow key={p.id}>
+                      <TableCell className="font-bold">{globalIdx + 1}</TableCell>
+                      <TableCell className="font-medium">{p.name}</TableCell>
+                      <TableCell className="text-sm">{p.client}</TableCell>
+                      <TableCell><Badge variant="outline" className="text-xs">{p.type}</Badge></TableCell>
+                      <TableCell className="font-semibold">{p.spend}</TableCell>
+                      <TableCell>{p.revenue}</TableCell>
+                      <TableCell>{p.leads.toLocaleString()}</TableCell>
+                      <TableCell>{p.cpl}</TableCell>
+                      <TableCell className="font-semibold">{p.roas}</TableCell>
+                      <TableCell><Badge variant={p.status === 'Active' ? 'default' : 'secondary'}>{p.status}</Badge></TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/projects/${p.id}`)}>
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                });
+              })()}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
+
+      <AdvancedPagination
+        page={tablePage}
+        totalPages={Math.max(1, Math.ceil(filteredProjects.length / tablePerPage))}
+        totalItems={filteredProjects.length}
+        perPage={tablePerPage}
+        onPageChange={setTablePage}
+        onPerPageChange={setTablePerPage}
+      />
     </div>
   );
 };
