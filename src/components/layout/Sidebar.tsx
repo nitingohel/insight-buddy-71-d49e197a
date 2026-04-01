@@ -31,7 +31,7 @@ export const Sidebar = () => {
   const [openGroups, setOpenGroups] = useState<string[]>(['Management']);
   const location = useLocation();
   const { currentUser, proxyUser, logout, exitProxy } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  
   const activeUser = proxyUser || currentUser;
 
   const toggleGroup = (label: string) => {
