@@ -5,15 +5,27 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { projects, projectChartData } from '@/data/mockData';
-import { Download, Eye, DollarSign, TrendingUp, Target, Layers } from 'lucide-react';
+import { Download, Eye, DollarSign, TrendingUp, Target, Layers, BarChart3 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ComposedChart, Line, Area, Legend } from 'recharts';
 import ReportFilters from '@/components/shared/ReportFilters';
+
+const COLORS = [
+  'hsl(0, 70%, 55%)', 'hsl(210, 80%, 55%)', 'hsl(142, 60%, 45%)', 'hsl(45, 90%, 50%)',
+  'hsl(280, 65%, 55%)', 'hsl(30, 80%, 55%)', 'hsl(180, 60%, 45%)', 'hsl(330, 70%, 55%)',
+];
+const SOFT_COLORS = [
+  'hsl(0, 65%, 70%)', 'hsl(210, 70%, 70%)', 'hsl(142, 50%, 65%)', 'hsl(45, 80%, 65%)',
+  'hsl(280, 55%, 70%)', 'hsl(30, 70%, 65%)', 'hsl(180, 50%, 65%)', 'hsl(330, 60%, 70%)',
+];
+
+const months = ['apr','may','jun','jul','aug','sep','oct','nov','dec','jan','feb','mar'] as const;
+const monthLabels = ['Apr 2025','May 2025','Jun 2025','Jul 2025','Aug 2025','Sep 2025','Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026'];
 
 const ProjectReports = () => {
   const navigate = useNavigate();
   const [selectedProjects, setSelectedProjects] = useState<string[]>([]);
-  const [period, setPeriod] = useState('monthly');
   const [sortBy, setSortBy] = useState('spend');
+  const [chartView, setChartView] = useState<'monthly' | 'quarterly'>('monthly');
 
   const toggleProject = (id: string) => {
     setSelectedProjects(prev => prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]);
@@ -31,12 +43,13 @@ const ProjectReports = () => {
     });
   }, [selectedProjects, sortBy]);
 
+  // KPIs use ALL projects
   const kpis = useMemo(() => {
-    const totalSpend = filteredProjects.reduce((a, p) => a + parseFloat(p.spend.replace(/[₹L]/g, '')), 0);
-    const totalRevenue = filteredProjects.reduce((a, p) => a + parseFloat(p.revenue.replace(/[₹L]/g, '')), 0);
-    const totalLeads = filteredProjects.reduce((a, p) => a + p.leads, 0);
-    const avgRoas = filteredProjects.reduce((a, p) => a + parseFloat(p.roas), 0) / (filteredProjects.length || 1);
-    const avgCpa = filteredProjects.reduce((a, p) => a + parseFloat(p.cpl.replace('₹', '')), 0) / (filteredProjects.length || 1);
+    const totalSpend = projects.reduce((a, p) => a + parseFloat(p.spend.replace(/[₹L]/g, '')), 0);
+    const totalRevenue = projects.reduce((a, p) => a + parseFloat(p.revenue.replace(/[₹L]/g, '')), 0);
+    const totalLeads = projects.reduce((a, p) => a + p.leads, 0);
+    const avgRoas = projects.reduce((a, p) => a + parseFloat(p.roas), 0) / (projects.length || 1);
+    const avgCpa = projects.reduce((a, p) => a + parseFloat(p.cpl.replace('₹', '')), 0) / (projects.length || 1);
     return [
       { label: 'Total Spend', value: `₹${totalSpend.toFixed(1)}L`, icon: DollarSign },
       { label: 'Revenue', value: `₹${totalRevenue.toFixed(1)}L`, icon: TrendingUp },
@@ -44,9 +57,55 @@ const ProjectReports = () => {
       { label: 'Avg CPA', value: `₹${Math.round(avgCpa)}`, icon: DollarSign },
       { label: 'Total Leads', value: totalLeads.toLocaleString(), icon: Layers },
     ];
-  }, [filteredProjects]);
+  }, []);
 
-  const trendData = period === 'monthly' ? projectChartData.performanceTrend : projectChartData.quarterlySpend;
+  const filteredProjectNames = filteredProjects.map(p => p.name);
+  const filteredProjectDetails = projectChartData.projectMonthlyDetails.filter(p => filteredProjectNames.includes(p.name));
+
+  const monthlyAgg = useMemo(() => {
+    return monthLabels.map((label, i) => {
+      const key = months[i];
+      let totalSpend = 0;
+      filteredProjectDetails.forEach(p => { totalSpend += p[key] as number; });
+      const perf = projectChartData.performanceTrend[i];
+      const ratio = filteredProjectDetails.length / (projectChartData.projectMonthlyDetails.length || 1);
+      return {
+        month: label,
+        spend: parseFloat(totalSpend.toFixed(2)),
+        revenue: parseFloat((perf.revenue * ratio).toFixed(2)),
+        leads: Math.round(perf.leads * ratio),
+        roas: perf.roas,
+      };
+    });
+  }, [filteredProjectDetails]);
+
+  const quarterlyGrouped = useMemo(() => {
+    const quarters = [
+      { label: 'Q1 (Apr-Jun 2025)', keys: ['apr', 'may', 'jun'] as const },
+      { label: 'Q2 (Jul-Sep 2025)', keys: ['jul', 'aug', 'sep'] as const },
+      { label: 'Q3 (Oct-Dec 2025)', keys: ['oct', 'nov', 'dec'] as const },
+      { label: 'Q4 (Jan-Mar 2026)', keys: ['jan', 'feb', 'mar'] as const },
+    ];
+    return quarters.map(q => {
+      const entry: Record<string, any> = { quarter: q.label };
+      let total = 0;
+      filteredProjectDetails.forEach(p => {
+        const val = q.keys.reduce((sum, k) => sum + (p[k] as number), 0);
+        entry[p.name] = parseFloat(val.toFixed(2));
+        total += val;
+      });
+      entry.total = parseFloat(total.toFixed(2));
+      return entry;
+    });
+  }, [filteredProjectDetails]);
+
+  const tooltipStyle = {
+    background: 'hsl(var(--card))',
+    border: '1px solid hsl(var(--border))',
+    borderRadius: 12,
+    boxShadow: '0 8px 32px hsl(var(--foreground) / 0.1)',
+  };
+  const formatCurrency = (val: number) => `₹${val.toLocaleString('en-IN')}L`;
 
   const topProjectsChart = filteredProjects.slice(0, 6).map(p => ({
     name: p.name.length > 12 ? p.name.slice(0, 12) + '…' : p.name,
@@ -66,8 +125,6 @@ const ProjectReports = () => {
 
       {/* Filters */}
       <ReportFilters
-        period={period}
-        onPeriodChange={setPeriod}
         sortBy={sortBy}
         onSortByChange={setSortBy}
         items={projects.map(p => ({ id: p.id, label: p.name }))}
@@ -77,7 +134,7 @@ const ProjectReports = () => {
         selectLabel="Projects"
       />
 
-      {/* KPIs */}
+      {/* KPIs - always ALL data */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {kpis.map((k, i) => (
           <Card key={i}>
@@ -90,42 +147,137 @@ const ProjectReports = () => {
         ))}
       </div>
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
-          <CardContent className="p-6">
-            <h3 className="font-semibold mb-4">Performance Trend — {period === 'monthly' ? '12 Months' : 'Quarterly'}</h3>
-            <ResponsiveContainer width="100%" height={280}>
-              <ComposedChart data={trendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey={period === 'monthly' ? 'month' : 'quarter'} tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" angle={-30} textAnchor="end" height={50} />
-                <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-                <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8 }} />
-                <Legend />
-                <Area type="monotone" dataKey="spend" fill="hsl(var(--primary) / 0.15)" stroke="hsl(var(--primary))" strokeWidth={2} name="Spend (₹L)" />
-                <Line type="monotone" dataKey="revenue" stroke="hsl(var(--secondary))" strokeWidth={2} name="Revenue (₹L)" dot={{ r: 3 }} />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <h3 className="font-semibold mb-4">Top Projects — Spend vs Revenue</h3>
-            <ResponsiveContainer width="100%" height={280}>
-              <BarChart data={topProjectsChart}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
-                <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-                <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8 }} />
-                <Bar dataKey="spend" fill="hsl(var(--primary))" name="Spend (₹L)" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="revenue" fill="hsl(var(--secondary))" name="Revenue (₹L)" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Top Projects bar chart - filtered */}
+      <Card>
+        <CardContent className="p-6">
+          <h3 className="font-semibold mb-4">Top Projects — Spend vs Revenue</h3>
+          <ResponsiveContainer width="100%" height={280}>
+            <BarChart data={topProjectsChart}>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+              <XAxis dataKey="name" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+              <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Bar dataKey="spend" fill="hsl(var(--primary))" name="Spend (₹L)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="revenue" fill="hsl(var(--secondary))" name="Revenue (₹L)" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
 
-      {/* Project Table */}
+      {/* Main chart with Monthly/Quarterly toggle */}
+      <Card className="border-border/50">
+        <CardContent className="p-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+            <h3 className="font-display font-semibold text-lg">Project Reports - 2026</h3>
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant={chartView === 'monthly' ? 'default' : 'outline'} onClick={() => setChartView('monthly')} className="gap-1.5">
+                <TrendingUp className="w-4 h-4" />
+                Monthly Performance Graph
+              </Button>
+              <Button size="sm" variant={chartView === 'quarterly' ? 'default' : 'outline'} onClick={() => setChartView('quarterly')} className="gap-1.5">
+                <BarChart3 className="w-4 h-4" />
+                Quarterly Team Spend
+              </Button>
+            </div>
+          </div>
+
+          {chartView === 'monthly' ? (
+            <div>
+              <h4 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4" />
+                Performance Metrics (Spend, Revenue, Leads, ROAS)
+              </h4>
+              <ResponsiveContainer width="100%" height={400}>
+                <ComposedChart data={monthlyAgg}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
+                  <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => {
+                    if (name.includes('Spend') || name.includes('Revenue')) return [formatCurrency(val), name];
+                    if (name.includes('Leads')) return [val.toLocaleString('en-IN'), name];
+                    return [val, name];
+                  }} />
+                  <Legend />
+                  <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(0, 70%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" />
+                  <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(142, 60%, 45%)" fill="hsl(142, 60%, 45% / 0.15)" strokeWidth={2} name="Revenue (₹)" />
+                  <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(210, 80%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Leads" />
+                  <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(45, 90%, 50%)" strokeWidth={2} dot={{ r: 3 }} name="ROAS" />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div>
+              <h4 className="text-sm font-medium text-muted-foreground mb-4">Quarterly Project Spend Distribution</h4>
+              <ResponsiveContainer width="100%" height={400}>
+                <ComposedChart data={quarterlyGrouped}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="quarter" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
+                  <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name === 'total' ? 'Total' : name]} />
+                  <Legend />
+                  {filteredProjectDetails.map((p, idx) => (
+                    <Bar key={p.name} yAxisId="left" dataKey={p.name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} />
+                  ))}
+                  <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+
+          {/* Detail table */}
+          <div className="mt-6 overflow-x-auto">
+            {chartView === 'monthly' ? (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left py-2 px-3 font-semibold">Project Name</th>
+                    {monthLabels.map(m => <th key={m} className="text-right py-2 px-2 font-medium text-xs">{m.split(' ')[0]}</th>)}
+                    <th className="text-right py-2 px-3 font-semibold">Total (₹L)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredProjectDetails.map(item => (
+                    <tr key={item.name} className="border-b border-border/50 hover:bg-muted/30">
+                      <td className="py-2 px-3 text-primary font-medium">{item.name}</td>
+                      {months.map(k => <td key={k} className="text-right py-2 px-2 text-xs">{(item[k] as number).toFixed(2)}</td>)}
+                      <td className="text-right py-2 px-3 font-bold text-primary">{item.total.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left py-2 px-3 font-semibold">Project Name</th>
+                    {quarterlyGrouped.map(q => <th key={q.quarter} className="text-right py-2 px-3 font-medium text-xs">{q.quarter}</th>)}
+                    <th className="text-right py-2 px-3 font-semibold">Total (₹L)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredProjectDetails.map(item => {
+                    const qKeys = [['apr','may','jun'],['jul','aug','sep'],['oct','nov','dec'],['jan','feb','mar']];
+                    return (
+                      <tr key={item.name} className="border-b border-border/50 hover:bg-muted/30">
+                        <td className="py-2 px-3 text-primary font-medium">{item.name}</td>
+                        {qKeys.map((keys, qi) => {
+                          const val = keys.reduce((s, k) => s + ((item as any)[k] as number || 0), 0);
+                          return <td key={qi} className="text-right py-2 px-3 text-xs">{val.toFixed(2)}</td>;
+                        })}
+                        <td className="text-right py-2 px-3 font-bold text-primary">{item.total.toFixed(2)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Project Table - filtered */}
       <Card>
         <CardContent className="p-4">
           <h3 className="font-semibold mb-4">Project Details</h3>
