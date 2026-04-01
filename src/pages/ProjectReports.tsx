@@ -4,11 +4,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
-import { projects, projectChartData, chartData } from '@/data/mockData';
-import { Download, Eye, BarChart3, DollarSign, TrendingUp, Target, Layers } from 'lucide-react';
+import { projects, projectChartData } from '@/data/mockData';
+import { Download, Eye, DollarSign, TrendingUp, Target, Layers } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ComposedChart, Line, Area, Legend } from 'recharts';
+import ReportFilters from '@/components/shared/ReportFilters';
 
 const ProjectReports = () => {
   const navigate = useNavigate();
