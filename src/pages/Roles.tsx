@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { roles as allRoles } from '@/data/mockData';
 import { Plus, Edit, Trash2, Shield } from 'lucide-react';
 import type { Role } from '@/data/mockData';
+import AdvancedPagination from '@/components/shared/AdvancedPagination';
 
 const ALL_PERMISSIONS = [
   'View_dashboard', 'View_users', 'Create_users', 'Edit_users',
@@ -92,7 +93,13 @@ const Roles = () => {
     setShowDialog(false);
   };
 
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+
   const deleteRole = (id: string) => { setRoleList(prev => prev.filter(r => r.id !== id)); setDeleteConfirm(null); };
+
+  const totalPages = Math.max(1, Math.ceil(roleList.length / perPage));
+  const paginatedRoles = roleList.slice((page - 1) * perPage, page * perPage);
 
   const groupedPerms = ALL_PERMISSIONS.reduce((acc, p) => {
     const mod = permissionToModule(p);
@@ -125,7 +132,7 @@ const Roles = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {roleList.map(role => (
+              {paginatedRoles.map(role => (
                 <TableRow key={role.id}>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -159,6 +166,8 @@ const Roles = () => {
           </Table>
         </CardContent>
       </Card>
+
+      <AdvancedPagination page={page} totalPages={totalPages} totalItems={roleList.length} perPage={perPage} onPageChange={setPage} onPerPageChange={setPerPage} />
 
       {/* Role Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

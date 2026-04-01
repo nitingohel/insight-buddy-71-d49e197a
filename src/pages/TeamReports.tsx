@@ -11,6 +11,7 @@ import ReportFilters from '@/components/shared/ReportFilters';
 import SwitchUserDropdown from '@/components/shared/SwitchUserDropdown';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, ComposedChart, Area, Legend } from 'recharts';
 import GlassTabs from '@/components/shared/GlassTabs';
+import AdvancedPagination from '@/components/shared/AdvancedPagination';
 
 const COLORS = [
   'hsl(0, 70%, 55%)', 'hsl(210, 80%, 55%)', 'hsl(142, 60%, 45%)', 'hsl(45, 90%, 50%)',
@@ -31,6 +32,8 @@ const TeamReports = () => {
   const [proxyView, setProxyView] = useState<typeof users[0] | null>(null);
   const [proxyTab, setProxyTab] = useState('report');
   const [metricsFilter, setMetricsFilter] = useState('all');
+  const [leaderPage, setLeaderPage] = useState(1);
+  const [leaderPerPage, setLeaderPerPage] = useState(10);
   const { proxyLogin } = useAuth();
 
   const toggleUser = (id: string) => {
@@ -442,40 +445,54 @@ const TeamReports = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredUsers.map((u, i) => {
-                const uData = chartData.userMonthlySpend.find(d => d.name === u.name);
-                const spend = uData?.total || u.projects * 5;
-                const revenue = spend * 3.8;
-                const leads = Math.round(spend * 1000 / 380);
-                const rank = i === 0 ? '🏆' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1);
-                return (
-                  <TableRow key={u.id}>
-                    <TableCell className="text-lg">{rank}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">{u.avatar}</div>
-                        <span className="font-medium">{u.name}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell><Badge variant="outline">{u.role}</Badge></TableCell>
-                    <TableCell>{u.projects}</TableCell>
-                    <TableCell className="font-semibold">₹{spend.toFixed(1)}L</TableCell>
-                    <TableCell>₹{revenue.toFixed(1)}L</TableCell>
-                    <TableCell>{leads.toLocaleString()}</TableCell>
-                    <TableCell className="font-semibold">3.8x</TableCell>
-                    <TableCell>₹380</TableCell>
-                    <TableCell>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setProxyView(u); setProxyTab('report'); }}>
-                        <Eye className="w-3.5 h-3.5" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
+              {(() => {
+                const leaderTotalPages = Math.max(1, Math.ceil(filteredUsers.length / leaderPerPage));
+                const paginatedUsers = filteredUsers.slice((leaderPage - 1) * leaderPerPage, leaderPage * leaderPerPage);
+                return paginatedUsers.map((u, i) => {
+                  const globalIdx = (leaderPage - 1) * leaderPerPage + i;
+                  const uData = chartData.userMonthlySpend.find(d => d.name === u.name);
+                  const spend = uData?.total || u.projects * 5;
+                  const revenue = spend * 3.8;
+                  const leads = Math.round(spend * 1000 / 380);
+                  const rank = globalIdx === 0 ? '🏆' : globalIdx === 1 ? '🥈' : globalIdx === 2 ? '🥉' : String(globalIdx + 1);
+                  return (
+                    <TableRow key={u.id}>
+                      <TableCell className="text-lg">{rank}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">{u.avatar}</div>
+                          <span className="font-medium">{u.name}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell><Badge variant="outline">{u.role}</Badge></TableCell>
+                      <TableCell>{u.projects}</TableCell>
+                      <TableCell className="font-semibold">₹{spend.toFixed(1)}L</TableCell>
+                      <TableCell>₹{revenue.toFixed(1)}L</TableCell>
+                      <TableCell>{leads.toLocaleString()}</TableCell>
+                      <TableCell className="font-semibold">3.8x</TableCell>
+                      <TableCell>₹380</TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setProxyView(u); setProxyTab('report'); }}>
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                });
+              })()}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
+
+      <AdvancedPagination
+        page={leaderPage}
+        totalPages={Math.max(1, Math.ceil(filteredUsers.length / leaderPerPage))}
+        totalItems={filteredUsers.length}
+        perPage={leaderPerPage}
+        onPageChange={setLeaderPage}
+        onPerPageChange={setLeaderPerPage}
+      />
     </div>
   );
 };
