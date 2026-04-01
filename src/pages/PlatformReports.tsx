@@ -10,8 +10,8 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import ReportFilters from '@/components/shared/ReportFilters';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 
-const COLORS = ['hsl(22, 80%, 53%)', 'hsl(177, 46%, 44%)', 'hsl(45, 100%, 53%)', 'hsl(192, 28%, 39%)'];
-const SOFT_COLORS = ['hsl(22, 70%, 70%)', 'hsl(177, 40%, 65%)', 'hsl(45, 85%, 65%)', 'hsl(192, 25%, 60%)'];
+const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))'];
+const SOFT_COLORS = ['hsl(var(--chart-1-soft))', 'hsl(var(--chart-2-soft))', 'hsl(var(--chart-3-soft))', 'hsl(var(--chart-4-soft))'];
 
 const months = ['apr','may','jun','jul','aug','sep','oct','nov','dec','jan','feb','mar'] as const;
 const monthLabels = ['Apr 2025','May 2025','Jun 2025','Jul 2025','Aug 2025','Sep 2025','Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026'];

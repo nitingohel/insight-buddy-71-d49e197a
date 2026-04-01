@@ -63,6 +63,26 @@
     --chart-3: 45 100% 53%;
     --chart-4: 192 28% 39%;
     --chart-5: 350 70% 55%;
+    --chart-6: 280 65% 55%;
+    --chart-7: 30 80% 55%;
+    --chart-8: 180 60% 45%;
+
+    /* Metric-specific colors */
+    --metric-spend: 22 80% 53%;
+    --metric-revenue: 177 46% 44%;
+    --metric-leads: 210 80% 55%;
+    --metric-roas: 45 100% 53%;
+    --metric-cpa: 195 15% 45%;
+
+    /* Soft chart fills (for bar charts) */
+    --chart-1-soft: 22 70% 75%;
+    --chart-2-soft: 177 40% 70%;
+    --chart-3-soft: 45 85% 70%;
+    --chart-4-soft: 192 25% 65%;
+    --chart-5-soft: 350 60% 72%;
+    --chart-6-soft: 280 55% 72%;
+    --chart-7-soft: 30 70% 70%;
+    --chart-8-soft: 180 50% 68%;
   }
 
   .dark {
@@ -115,6 +135,26 @@
     --chart-3: 45 100% 53%;
     --chart-4: 177 46% 44%;
     --chart-5: 22 80% 53%;
+    --chart-6: 280 65% 65%;
+    --chart-7: 30 80% 60%;
+    --chart-8: 160 60% 50%;
+
+    /* Metric-specific colors */
+    --metric-spend: 350 100% 67%;
+    --metric-revenue: 177 46% 55%;
+    --metric-leads: 210 80% 60%;
+    --metric-roas: 45 100% 53%;
+    --metric-cpa: 215 15% 55%;
+
+    /* Soft chart fills (for bar charts) */
+    --chart-1-soft: 350 80% 78%;
+    --chart-2-soft: 210 65% 72%;
+    --chart-3-soft: 45 85% 72%;
+    --chart-4-soft: 177 40% 65%;
+    --chart-5-soft: 22 70% 72%;
+    --chart-6-soft: 280 55% 75%;
+    --chart-7-soft: 30 70% 72%;
+    --chart-8-soft: 160 50% 68%;
   }
 }
 

@@ -14,15 +14,15 @@ interface ChartSectionProps {
 }
 
 const COLORS = [
-  'hsl(0, 70%, 55%)', 'hsl(210, 80%, 55%)', 'hsl(142, 60%, 45%)', 'hsl(45, 90%, 50%)',
-  'hsl(280, 65%, 55%)', 'hsl(30, 80%, 55%)', 'hsl(180, 60%, 45%)', 'hsl(330, 70%, 55%)',
-  'hsl(120, 50%, 40%)', 'hsl(200, 70%, 50%)', 'hsl(60, 75%, 45%)', 'hsl(350, 60%, 50%)',
+  'hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))',
+  'hsl(var(--chart-5))', 'hsl(var(--chart-6))', 'hsl(var(--chart-7))', 'hsl(var(--chart-8))',
+  'hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))',
 ];
 
 const SOFT_COLORS = [
-  'hsl(0, 65%, 70%)', 'hsl(210, 70%, 70%)', 'hsl(142, 50%, 65%)', 'hsl(45, 80%, 65%)',
-  'hsl(280, 55%, 70%)', 'hsl(30, 70%, 65%)', 'hsl(180, 50%, 65%)', 'hsl(330, 60%, 70%)',
-  'hsl(120, 40%, 60%)', 'hsl(200, 60%, 65%)', 'hsl(60, 65%, 60%)', 'hsl(350, 50%, 65%)',
+  'hsl(var(--chart-1-soft))', 'hsl(var(--chart-2-soft))', 'hsl(var(--chart-3-soft))', 'hsl(var(--chart-4-soft))',
+  'hsl(var(--chart-5-soft))', 'hsl(var(--chart-6-soft))', 'hsl(var(--chart-7-soft))', 'hsl(var(--chart-8-soft))',
+  'hsl(var(--chart-1-soft))', 'hsl(var(--chart-2-soft))', 'hsl(var(--chart-3-soft))', 'hsl(var(--chart-4-soft))',
 ];
 
 const ChartSection = ({ activeTab }: ChartSectionProps) => {
@@ -181,11 +181,11 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
             return [val, name];
           }} />
           <Legend />
-          <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(0, 70%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" />
-          <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(142, 60%, 45%)" fill="hsl(142, 60%, 45% / 0.15)" strokeWidth={2} name="Revenue (₹)" />
-          <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(210, 80%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Leads/Conversion" />
-          <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(45, 90%, 50%)" strokeWidth={2} dot={{ r: 3 }} name="ROAS Ratio" />
-          <Line yAxisId="left" type="monotone" dataKey="cpa" stroke="hsl(0, 0%, 55%)" strokeWidth={1.5} strokeDasharray="5 5" dot={{ r: 2 }} name="CPA (₹)" />
+          <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(var(--metric-spend))" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" />
+          <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(var(--metric-revenue))" fill="hsl(var(--metric-revenue) / 0.15)" strokeWidth={2} name="Revenue (₹)" />
+          <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(var(--metric-leads))" strokeWidth={2} dot={{ r: 3 }} name="Leads/Conversion" />
+          <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(var(--metric-roas))" strokeWidth={2} dot={{ r: 3 }} name="ROAS Ratio" />
+          <Line yAxisId="left" type="monotone" dataKey="cpa" stroke="hsl(var(--metric-cpa))" strokeWidth={1.5} strokeDasharray="5 5" dot={{ r: 2 }} name="CPA (₹)" />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -232,10 +232,10 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
             return [val, name];
           }} />
           <Legend />
-          <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(0, 70%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" />
-          <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(142, 60%, 45%)" fill="hsl(142, 60%, 45% / 0.15)" strokeWidth={2} name="Revenue (₹)" />
-          <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(210, 80%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Leads/Conversion" />
-          <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(45, 90%, 50%)" strokeWidth={2} dot={{ r: 3 }} name="ROAS Ratio" />
+          <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(var(--metric-spend))" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" />
+          <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(var(--metric-revenue))" fill="hsl(var(--metric-revenue) / 0.15)" strokeWidth={2} name="Revenue (₹)" />
+          <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(var(--metric-leads))" strokeWidth={2} dot={{ r: 3 }} name="Leads/Conversion" />
+          <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(var(--metric-roas))" strokeWidth={2} dot={{ r: 3 }} name="ROAS Ratio" />
         </ComposedChart>
       </ResponsiveContainer>
     </div>

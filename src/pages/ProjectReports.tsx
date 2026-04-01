@@ -11,12 +11,12 @@ import ReportFilters from '@/components/shared/ReportFilters';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 
 const COLORS = [
-  'hsl(0, 70%, 55%)', 'hsl(210, 80%, 55%)', 'hsl(142, 60%, 45%)', 'hsl(45, 90%, 50%)',
-  'hsl(280, 65%, 55%)', 'hsl(30, 80%, 55%)', 'hsl(180, 60%, 45%)', 'hsl(330, 70%, 55%)',
+  'hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))',
+  'hsl(var(--chart-5))', 'hsl(var(--chart-6))', 'hsl(var(--chart-7))', 'hsl(var(--chart-8))',
 ];
 const SOFT_COLORS = [
-  'hsl(0, 65%, 70%)', 'hsl(210, 70%, 70%)', 'hsl(142, 50%, 65%)', 'hsl(45, 80%, 65%)',
-  'hsl(280, 55%, 70%)', 'hsl(30, 70%, 65%)', 'hsl(180, 50%, 65%)', 'hsl(330, 60%, 70%)',
+  'hsl(var(--chart-1-soft))', 'hsl(var(--chart-2-soft))', 'hsl(var(--chart-3-soft))', 'hsl(var(--chart-4-soft))',
+  'hsl(var(--chart-5-soft))', 'hsl(var(--chart-6-soft))', 'hsl(var(--chart-7-soft))', 'hsl(var(--chart-8-soft))',
 ];
 
 const months = ['apr','may','jun','jul','aug','sep','oct','nov','dec','jan','feb','mar'] as const;
@@ -202,10 +202,10 @@ const ProjectReports = () => {
                     return [val, name];
                   }} />
                   <Legend />
-                  <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(0, 70%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" />
-                  <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(142, 60%, 45%)" fill="hsl(142, 60%, 45% / 0.15)" strokeWidth={2} name="Revenue (₹)" />
-                  <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(210, 80%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Leads" />
-                  <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(45, 90%, 50%)" strokeWidth={2} dot={{ r: 3 }} name="ROAS" />
+                  <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(var(--metric-spend))" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" />
+                  <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(var(--metric-revenue))" fill="hsl(var(--metric-revenue) / 0.15)" strokeWidth={2} name="Revenue (₹)" />
+                  <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(var(--metric-leads))" strokeWidth={2} dot={{ r: 3 }} name="Leads" />
+                  <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(var(--metric-roas))" strokeWidth={2} dot={{ r: 3 }} name="ROAS" />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
