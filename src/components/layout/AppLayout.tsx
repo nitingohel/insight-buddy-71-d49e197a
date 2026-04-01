@@ -1,12 +1,14 @@
 import { ReactNode, useState } from 'react';
 import { Sidebar } from './Sidebar';
 import { useAuth } from '@/contexts/AuthContext';
-import { Bell, Search } from 'lucide-react';
+import { useTheme } from '@/contexts/ThemeContext';
+import { Bell, Search, Moon, Sun } from 'lucide-react';
 import { notifications } from '@/data/mockData';
 import { Badge } from '@/components/ui/badge';
 
 export const AppLayout = ({ children }: { children: ReactNode }) => {
   const { proxyUser, exitProxy } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [showNotifs, setShowNotifs] = useState(false);
   const unread = notifications.filter(n => !n.read).length;
 
@@ -33,6 +35,9 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
               />
             </div>
           </div>
+          <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-muted transition-colors" title="Toggle theme">
+            {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+          </button>
           <div className="relative">
             <button onClick={() => setShowNotifs(!showNotifs)} className="relative p-2 rounded-lg hover:bg-muted transition-colors">
               <Bell className="w-5 h-5" />
