@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 
 export const AppLayout = ({ children }: { children: ReactNode }) => {
   const { proxyUser, exitProxy } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [showNotifs, setShowNotifs] = useState(false);
   const unread = notifications.filter(n => !n.read).length;
 
