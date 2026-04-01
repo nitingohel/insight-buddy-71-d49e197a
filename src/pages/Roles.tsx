@@ -93,7 +93,13 @@ const Roles = () => {
     setShowDialog(false);
   };
 
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+
   const deleteRole = (id: string) => { setRoleList(prev => prev.filter(r => r.id !== id)); setDeleteConfirm(null); };
+
+  const totalPages = Math.max(1, Math.ceil(roleList.length / perPage));
+  const paginatedRoles = roleList.slice((page - 1) * perPage, page * perPage);
 
   const groupedPerms = ALL_PERMISSIONS.reduce((acc, p) => {
     const mod = permissionToModule(p);
