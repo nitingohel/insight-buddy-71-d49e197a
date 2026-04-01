@@ -19,6 +19,12 @@ const COLORS = [
   'hsl(120, 50%, 40%)', 'hsl(200, 70%, 50%)', 'hsl(60, 75%, 45%)', 'hsl(350, 60%, 50%)',
 ];
 
+const SOFT_COLORS = [
+  'hsl(0, 65%, 70%)', 'hsl(210, 70%, 70%)', 'hsl(142, 50%, 65%)', 'hsl(45, 80%, 65%)',
+  'hsl(280, 55%, 70%)', 'hsl(30, 70%, 65%)', 'hsl(180, 50%, 65%)', 'hsl(330, 60%, 70%)',
+  'hsl(120, 40%, 60%)', 'hsl(200, 60%, 65%)', 'hsl(60, 65%, 60%)', 'hsl(350, 50%, 65%)',
+];
+
 const ChartSection = ({ activeTab }: ChartSectionProps) => {
   const navigate = useNavigate();
   const [chartView, setChartView] = useState<'monthly' | 'quarterly'>('monthly');
@@ -248,7 +254,7 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
           <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name === 'total' ? 'Total' : name]} />
           <Legend />
           {userNames.map((name, idx) => (
-            <Bar key={name} yAxisId="left" dataKey={name} fill={COLORS[idx % COLORS.length]} radius={[2, 2, 0, 0]} />
+            <Bar key={name} yAxisId="left" dataKey={name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} />
           ))}
           <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
         </ComposedChart>
@@ -268,7 +274,7 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
           <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name === 'total' ? 'Total' : name]} />
           <Legend />
           {platformNames.map((name, idx) => (
-            <Bar key={name} yAxisId="left" dataKey={name} fill={COLORS[idx % COLORS.length]} radius={[2, 2, 0, 0]} />
+            <Bar key={name} yAxisId="left" dataKey={name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} />
           ))}
           <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
         </ComposedChart>
@@ -288,7 +294,7 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
           <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name === 'total' ? 'Total' : name]} />
           <Legend />
           {projectNames.map((name, idx) => (
-            <Bar key={name} yAxisId="left" dataKey={name} fill={COLORS[idx % COLORS.length]} radius={[2, 2, 0, 0]} />
+            <Bar key={name} yAxisId="left" dataKey={name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} />
           ))}
           <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
         </ComposedChart>
