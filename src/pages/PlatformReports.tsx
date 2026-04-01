@@ -21,6 +21,8 @@ const PlatformReports = () => {
   const [sortBy, setSortBy] = useState('spend');
   const [chartView, setChartView] = useState<'monthly' | 'quarterly'>('monthly');
   const [detailPlatform, setDetailPlatform] = useState<string | null>(null);
+  const [tablePage, setTablePage] = useState(1);
+  const [tablePerPage, setTablePerPage] = useState(10);
 
   const togglePlatform = (name: string) => {
     setSelectedPlatforms(prev => prev.includes(name) ? prev.filter(f => f !== name) : [...prev, name]);
