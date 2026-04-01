@@ -32,6 +32,8 @@ const TeamReports = () => {
   const [proxyView, setProxyView] = useState<typeof users[0] | null>(null);
   const [proxyTab, setProxyTab] = useState('report');
   const [metricsFilter, setMetricsFilter] = useState('all');
+  const [leaderPage, setLeaderPage] = useState(1);
+  const [leaderPerPage, setLeaderPerPage] = useState(10);
   const { proxyLogin } = useAuth();
 
   const toggleUser = (id: string) => {
