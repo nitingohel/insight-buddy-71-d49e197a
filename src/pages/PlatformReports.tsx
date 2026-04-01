@@ -5,16 +5,20 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { platforms, chartData, platformChartData, projects } from '@/data/mockData';
-import { Download, Eye, Globe, DollarSign, TrendingUp, Target, Layers } from 'lucide-react';
+import { Download, Eye, Globe, DollarSign, TrendingUp, Target, Layers, BarChart3 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, ComposedChart, Line, Area, Legend } from 'recharts';
 import ReportFilters from '@/components/shared/ReportFilters';
 
 const COLORS = ['hsl(22, 80%, 53%)', 'hsl(177, 46%, 44%)', 'hsl(45, 100%, 53%)', 'hsl(192, 28%, 39%)'];
+const SOFT_COLORS = ['hsl(22, 70%, 70%)', 'hsl(177, 40%, 65%)', 'hsl(45, 85%, 65%)', 'hsl(192, 25%, 60%)'];
+
+const months = ['apr','may','jun','jul','aug','sep','oct','nov','dec','jan','feb','mar'] as const;
+const monthLabels = ['Apr 2025','May 2025','Jun 2025','Jul 2025','Aug 2025','Sep 2025','Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026'];
 
 const PlatformReports = () => {
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
-  const [period, setPeriod] = useState('monthly');
   const [sortBy, setSortBy] = useState('spend');
+  const [chartView, setChartView] = useState<'monthly' | 'quarterly'>('monthly');
   const [detailPlatform, setDetailPlatform] = useState<string | null>(null);
 
   const togglePlatform = (name: string) => {
@@ -31,30 +35,73 @@ const PlatformReports = () => {
     });
   }, [selectedPlatforms, sortBy]);
 
+  // KPIs use ALL platforms
   const kpis = useMemo(() => {
-    const totalSpend = filteredPlatforms.reduce((a, p) => a + parseFloat(p.spendMTD.replace(/[₹L]/g, '')), 0);
-    const connected = filteredPlatforms.filter(p => p.status === 'Connected').length;
-    const totalProjects = filteredPlatforms.reduce((a, p) => a + p.projects, 0);
-    const avgRoas = filteredPlatforms.reduce((a, p) => a + parseFloat(p.avgROAS.replace('x', '')), 0) / (filteredPlatforms.length || 1);
+    const totalSpend = platforms.reduce((a, p) => a + parseFloat(p.spendMTD.replace(/[₹L]/g, '')), 0);
+    const connected = platforms.filter(p => p.status === 'Connected').length;
+    const totalProjects = platforms.reduce((a, p) => a + p.projects, 0);
+    const avgRoas = platforms.reduce((a, p) => a + parseFloat(p.avgROAS.replace('x', '')), 0) / (platforms.length || 1);
     return [
-      { label: 'Avg Spend', value: `₹${(totalSpend / (filteredPlatforms.length || 1)).toFixed(1)}L`, icon: DollarSign },
+      { label: 'Avg Spend', value: `₹${(totalSpend / (platforms.length || 1)).toFixed(1)}L`, icon: DollarSign },
       { label: 'Total Spend', value: `₹${totalSpend.toFixed(1)}L`, icon: DollarSign },
       { label: 'Avg ROAS', value: `${avgRoas.toFixed(1)}x`, icon: TrendingUp },
-      { label: 'Connected', value: `${connected}/${filteredPlatforms.length}`, icon: Globe },
+      { label: 'Connected', value: `${connected}/${platforms.length}`, icon: Globe },
       { label: 'Total Projects', value: totalProjects.toString(), icon: Layers },
       { label: 'Avg CPA', value: '₹380', icon: Target },
     ];
-  }, [filteredPlatforms]);
+  }, []);
 
-  const budgetData = platforms.map(p => ({
+  const filteredPlatformNames = filteredPlatforms.map(p => p.name);
+  const filteredPlatformDetails = platformChartData.platformMonthlyDetails.filter(p => filteredPlatformNames.includes(p.name));
+
+  const monthlyAgg = useMemo(() => {
+    return monthLabels.map((label, i) => {
+      const key = months[i];
+      const entry: Record<string, any> = { month: label };
+      let total = 0;
+      filteredPlatformDetails.forEach(p => {
+        entry[p.name] = p[key];
+        total += p[key] as number;
+      });
+      entry.total = parseFloat(total.toFixed(2));
+      return entry;
+    });
+  }, [filteredPlatformDetails]);
+
+  const quarterlyGrouped = useMemo(() => {
+    const quarters = [
+      { label: 'Q1 (Apr-Jun 2025)', keys: ['apr', 'may', 'jun'] as const },
+      { label: 'Q2 (Jul-Sep 2025)', keys: ['jul', 'aug', 'sep'] as const },
+      { label: 'Q3 (Oct-Dec 2025)', keys: ['oct', 'nov', 'dec'] as const },
+      { label: 'Q4 (Jan-Mar 2026)', keys: ['jan', 'feb', 'mar'] as const },
+    ];
+    return quarters.map(q => {
+      const entry: Record<string, any> = { quarter: q.label };
+      let total = 0;
+      filteredPlatformDetails.forEach(p => {
+        const val = q.keys.reduce((sum, k) => sum + (p[k] as number), 0);
+        entry[p.name] = parseFloat(val.toFixed(2));
+        total += val;
+      });
+      entry.total = parseFloat(total.toFixed(2));
+      return entry;
+    });
+  }, [filteredPlatformDetails]);
+
+  const tooltipStyle = {
+    background: 'hsl(var(--card))',
+    border: '1px solid hsl(var(--border))',
+    borderRadius: 12,
+    boxShadow: '0 8px 32px hsl(var(--foreground) / 0.1)',
+  };
+  const formatCurrency = (val: number) => `₹${val.toLocaleString('en-IN')}L`;
+
+  const budgetData = filteredPlatforms.map(p => ({
     name: p.name.replace(' Ads', ''),
     budget: parseFloat(p.spendMTD.replace(/[₹L]/g, '')) * 1.15,
     actual: parseFloat(p.spendMTD.replace(/[₹L]/g, '')),
   }));
 
-  const trendData = period === 'monthly' ? platformChartData.performanceTrend : platformChartData.quarterlySpend;
-
-  // Detail view for a platform
   const detailData = useMemo(() => {
     if (!detailPlatform) return null;
     const p = platforms.find(pl => pl.name === detailPlatform);
@@ -74,8 +121,6 @@ const PlatformReports = () => {
 
       {/* Filters */}
       <ReportFilters
-        period={period}
-        onPeriodChange={setPeriod}
         sortBy={sortBy}
         onSortByChange={setSortBy}
         items={platforms.map(p => ({ id: p.name, label: p.name }))}
@@ -85,7 +130,7 @@ const PlatformReports = () => {
         selectLabel="Platforms"
       />
 
-      {/* KPIs */}
+      {/* KPIs - always ALL data */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {kpis.map((k, i) => (
           <Card key={i}>
@@ -98,7 +143,7 @@ const PlatformReports = () => {
         ))}
       </div>
 
-      {/* Charts */}
+      {/* Budget & Pie charts - filtered */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
           <CardContent className="p-6">
@@ -108,7 +153,7 @@ const PlatformReports = () => {
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
                 <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-                <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8 }} />
+                <Tooltip contentStyle={tooltipStyle} />
                 <Bar dataKey="budget" fill="hsl(var(--muted))" name="Budget (₹L)" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="actual" fill="hsl(var(--primary))" name="Actual (₹L)" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -130,27 +175,116 @@ const PlatformReports = () => {
         </Card>
       </div>
 
-      {/* Platform Performance Trend */}
-      <Card>
+      {/* Main chart with Monthly/Quarterly toggle */}
+      <Card className="border-border/50">
         <CardContent className="p-6">
-          <h3 className="font-semibold mb-4">Platform Spend Trend — {period === 'monthly' ? '12 Months' : 'Quarterly'}</h3>
-          <ResponsiveContainer width="100%" height={280}>
-            <ComposedChart data={trendData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-              <XAxis dataKey={period === 'monthly' ? 'month' : 'quarter'} tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" angle={-30} textAnchor="end" height={50} />
-              <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-              <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8 }} />
-              <Legend />
-              <Area type="monotone" dataKey="google" fill="hsl(22, 80%, 53%, 0.15)" stroke="hsl(22, 80%, 53%)" strokeWidth={2} name="Google" />
-              <Line type="monotone" dataKey="meta" stroke="hsl(177, 46%, 44%)" strokeWidth={2} name="Meta" dot={{ r: 2 }} />
-              <Line type="monotone" dataKey="bing" stroke="hsl(45, 100%, 53%)" strokeWidth={2} name="Bing" dot={{ r: 2 }} />
-              <Line type="monotone" dataKey="linkedin" stroke="hsl(192, 28%, 39%)" strokeWidth={2} name="LinkedIn" dot={{ r: 2 }} />
-            </ComposedChart>
-          </ResponsiveContainer>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+            <h3 className="font-display font-semibold text-lg">Platform Reports - 2026</h3>
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant={chartView === 'monthly' ? 'default' : 'outline'} onClick={() => setChartView('monthly')} className="gap-1.5">
+                <TrendingUp className="w-4 h-4" />
+                Monthly Performance Graph
+              </Button>
+              <Button size="sm" variant={chartView === 'quarterly' ? 'default' : 'outline'} onClick={() => setChartView('quarterly')} className="gap-1.5">
+                <BarChart3 className="w-4 h-4" />
+                Quarterly Team Spend
+              </Button>
+            </div>
+          </div>
+
+          {chartView === 'monthly' ? (
+            <div>
+              <h4 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4" />
+                Platform Spend Trend (Monthly)
+              </h4>
+              <ResponsiveContainer width="100%" height={400}>
+                <ComposedChart data={monthlyAgg}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
+                  <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name]} />
+                  <Legend />
+                  {filteredPlatformDetails.map((p, idx) => (
+                    <Area key={p.name} yAxisId="left" type="monotone" dataKey={p.name} stroke={COLORS[idx % COLORS.length]} fill={COLORS[idx % COLORS.length].replace(')', ' / 0.1)')} strokeWidth={2} name={p.name} />
+                  ))}
+                  <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2} dot={false} strokeDasharray="5 5" name="Total" />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div>
+              <h4 className="text-sm font-medium text-muted-foreground mb-4">Quarterly Platform Spend Distribution</h4>
+              <ResponsiveContainer width="100%" height={400}>
+                <ComposedChart data={quarterlyGrouped}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="quarter" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
+                  <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name === 'total' ? 'Total' : name]} />
+                  <Legend />
+                  {filteredPlatformDetails.map((p, idx) => (
+                    <Bar key={p.name} yAxisId="left" dataKey={p.name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} />
+                  ))}
+                  <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+
+          {/* Detail table */}
+          <div className="mt-6 overflow-x-auto">
+            {chartView === 'monthly' ? (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left py-2 px-3 font-semibold">Platform</th>
+                    {monthLabels.map(m => <th key={m} className="text-right py-2 px-2 font-medium text-xs">{m.split(' ')[0]}</th>)}
+                    <th className="text-right py-2 px-3 font-semibold">Total (₹L)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredPlatformDetails.map(item => (
+                    <tr key={item.name} className="border-b border-border/50 hover:bg-muted/30">
+                      <td className="py-2 px-3 text-primary font-medium">{item.name}</td>
+                      {months.map(k => <td key={k} className="text-right py-2 px-2 text-xs">{(item[k] as number).toFixed(2)}</td>)}
+                      <td className="text-right py-2 px-3 font-bold text-primary">{item.total.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left py-2 px-3 font-semibold">Platform</th>
+                    {quarterlyGrouped.map(q => <th key={q.quarter} className="text-right py-2 px-3 font-medium text-xs">{q.quarter}</th>)}
+                    <th className="text-right py-2 px-3 font-semibold">Total (₹L)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredPlatformDetails.map(item => {
+                    const qKeys = [['apr','may','jun'],['jul','aug','sep'],['oct','nov','dec'],['jan','feb','mar']];
+                    return (
+                      <tr key={item.name} className="border-b border-border/50 hover:bg-muted/30">
+                        <td className="py-2 px-3 text-primary font-medium">{item.name}</td>
+                        {qKeys.map((keys, qi) => {
+                          const val = keys.reduce((s, k) => s + ((item as any)[k] as number || 0), 0);
+                          return <td key={qi} className="text-right py-2 px-3 text-xs">{val.toFixed(2)}</td>;
+                        })}
+                        <td className="text-right py-2 px-3 font-bold text-primary">{item.total.toFixed(2)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
         </CardContent>
       </Card>
 
-      {/* Platform Table */}
+      {/* Platform Table - filtered */}
       <Card>
         <CardContent className="p-4">
           <h3 className="font-semibold mb-4">Platform Details</h3>
@@ -168,7 +302,7 @@ const PlatformReports = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredPlatforms.map((p, i) => {
+              {filteredPlatforms.map(p => {
                 const share = chartData.platformSpendShare.find(s => s.name === p.name || s.name === p.name.replace(' Ads', ''));
                 return (
                   <TableRow key={p.id}>

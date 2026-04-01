@@ -4,7 +4,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ChevronDown } from 'lucide-react';
-import GlassTabs from './GlassTabs';
 
 interface FilterItem {
   id: string;
@@ -12,8 +11,6 @@ interface FilterItem {
 }
 
 interface Props {
-  period: string;
-  onPeriodChange: (v: string) => void;
   sortBy: string;
   onSortByChange: (v: string) => void;
   items: FilterItem[];
@@ -23,23 +20,13 @@ interface Props {
   selectLabel: string;
 }
 
-const ReportFilters = ({ period, onPeriodChange, sortBy, onSortByChange, items, selectedItems, onToggleItem, onSelectAll, selectLabel }: Props) => {
+const ReportFilters = ({ sortBy, onSortByChange, items, selectedItems, onToggleItem, onSelectAll, selectLabel }: Props) => {
   const [open, setOpen] = useState(false);
   const allSelected = selectedItems.length === 0;
   const selectedCount = allSelected ? items.length : selectedItems.length;
 
   return (
     <div className="flex flex-wrap items-center gap-4">
-      {/* Period tabs - glass style like dashboard */}
-      <GlassTabs
-        tabs={[
-          { key: 'monthly', label: 'Monthly' },
-          { key: 'quarterly', label: 'Quarterly' },
-        ]}
-        activeTab={period}
-        onChange={onPeriodChange}
-      />
-
       {/* Select dropdown with checkboxes */}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
