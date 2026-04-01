@@ -73,41 +73,17 @@ const PlatformReports = () => {
       </div>
 
       {/* Filters */}
-      <Card>
-        <CardContent className="p-4 space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm text-muted-foreground">Select Platforms:</span>
-            <Select value={period} onValueChange={setPeriod}>
-              <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="monthly">Monthly</SelectItem>
-                <SelectItem value="quarterly">Quarterly</SelectItem>
-              </SelectContent>
-            </Select>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>Sort by:</span>
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[130px]"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="spend">Spend</SelectItem>
-                  <SelectItem value="revenue">Revenue</SelectItem>
-                  <SelectItem value="leads">Leads</SelectItem>
-                  <SelectItem value="roas">ROAS</SelectItem>
-                  <SelectItem value="cpa">CPA</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {platforms.map(p => (
-              <label key={p.id} className="flex items-center gap-1.5 text-sm cursor-pointer">
-                <Checkbox checked={selectedPlatforms.length === 0 || selectedPlatforms.includes(p.name)} onCheckedChange={() => togglePlatform(p.name)} />
-                <span>{p.name}</span>
-              </label>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <ReportFilters
+        period={period}
+        onPeriodChange={setPeriod}
+        sortBy={sortBy}
+        onSortByChange={setSortBy}
+        items={platforms.map(p => ({ id: p.name, label: p.name }))}
+        selectedItems={selectedPlatforms}
+        onToggleItem={togglePlatform}
+        onSelectAll={() => setSelectedPlatforms([])}
+        selectLabel="Platforms"
+      />
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">

@@ -65,41 +65,17 @@ const ProjectReports = () => {
       </div>
 
       {/* Filters */}
-      <Card>
-        <CardContent className="p-4 space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm text-muted-foreground">Select Projects:</span>
-            <Select value={period} onValueChange={setPeriod}>
-              <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="monthly">Monthly</SelectItem>
-                <SelectItem value="quarterly">Quarterly</SelectItem>
-              </SelectContent>
-            </Select>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>Sort by:</span>
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[130px]"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="spend">Spend</SelectItem>
-                  <SelectItem value="revenue">Revenue</SelectItem>
-                  <SelectItem value="leads">Leads</SelectItem>
-                  <SelectItem value="roas">ROAS</SelectItem>
-                  <SelectItem value="cpa">CPA</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {projects.map(p => (
-              <label key={p.id} className="flex items-center gap-1.5 text-sm cursor-pointer">
-                <Checkbox checked={selectedProjects.length === 0 || selectedProjects.includes(p.id)} onCheckedChange={() => toggleProject(p.id)} />
-                <span className="truncate max-w-[120px]">{p.name}</span>
-              </label>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <ReportFilters
+        period={period}
+        onPeriodChange={setPeriod}
+        sortBy={sortBy}
+        onSortByChange={setSortBy}
+        items={projects.map(p => ({ id: p.id, label: p.name }))}
+        selectedItems={selectedProjects}
+        onToggleItem={toggleProject}
+        onSelectAll={() => setSelectedProjects([])}
+        selectLabel="Projects"
+      />
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
