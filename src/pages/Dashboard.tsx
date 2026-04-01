@@ -31,7 +31,7 @@ const Dashboard = () => {
       <ChartSection activeTab={activeTab} />
 
       {/* Info Grids */}
-      <InfoGrids />
+      <InfoGrids activeTab={activeTab} />
     </div>
   );
 };
