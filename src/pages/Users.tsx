@@ -171,10 +171,10 @@ const Users = () => {
                     <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
                     <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8 }} />
                     <Legend />
-                    {(metricsFilter === 'all' || metricsFilter === 'spend') && <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(0, 70%, 55%)" strokeWidth={2} name="Spend (₹)" dot={{ r: 3 }} />}
-                    {(metricsFilter === 'all' || metricsFilter === 'revenue') && <Area yAxisId="left" type="monotone" dataKey="revenue" fill="hsl(142, 71%, 45%, 0.15)" stroke="hsl(142, 71%, 45%)" strokeWidth={2} name="Revenue (₹)" />}
-                    {(metricsFilter === 'all' || metricsFilter === 'leads') && <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(210, 80%, 55%)" strokeWidth={2} name="Leads/Conversion" dot={{ r: 3 }} />}
-                    {(metricsFilter === 'all' || metricsFilter === 'roas') && <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(45, 100%, 53%)" strokeWidth={2} name="ROAS" dot={{ r: 3 }} />}
+                    {(metricsFilter === 'all' || metricsFilter === 'spend') && <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(var(--metric-spend))" strokeWidth={2} name="Spend (₹)" dot={{ r: 3 }} />}
+                    {(metricsFilter === 'all' || metricsFilter === 'revenue') && <Area yAxisId="left" type="monotone" dataKey="revenue" fill="hsl(var(--metric-revenue) / 0.15)" stroke="hsl(var(--metric-revenue))" strokeWidth={2} name="Revenue (₹)" />}
+                    {(metricsFilter === 'all' || metricsFilter === 'leads') && <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(var(--metric-leads))" strokeWidth={2} name="Leads/Conversion" dot={{ r: 3 }} />}
+                    {(metricsFilter === 'all' || metricsFilter === 'roas') && <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(var(--metric-roas))" strokeWidth={2} name="ROAS" dot={{ r: 3 }} />}
                     {(metricsFilter === 'all' || metricsFilter === 'cpa') && <Line yAxisId="right" type="monotone" dataKey="cpa" stroke="hsl(var(--muted-foreground))" strokeWidth={2} strokeDasharray="5 5" name="CPA (₹)" dot={{ r: 2 }} />}
                   </ComposedChart>
                 </ResponsiveContainer>
