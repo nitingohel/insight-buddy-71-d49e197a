@@ -48,7 +48,7 @@ export const Sidebar = () => {
     }}>
       {/* Logo */}
       <div className="p-4 flex items-center gap-3 border-b border-sidebar-border/50">
-        <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm shrink-0">
+        <div className="w-8 h-8 rounded-lg bg-sidebar-primary flex items-center justify-center text-sidebar-primary-foreground font-bold text-sm shrink-0">
           A
         </div>
         {!collapsed && (
@@ -61,9 +61,9 @@ export const Sidebar = () => {
 
       {/* Proxy Banner */}
       {proxyUser && !collapsed && (
-        <div className="mx-3 mt-3 p-2 rounded-lg border border-primary/30 bg-primary/10">
-          <p className="text-[10px] text-primary font-medium">Viewing as: {proxyUser.name}</p>
-          <button onClick={exitProxy} className="text-[10px] text-primary hover:underline mt-0.5">← Back to Admin</button>
+        <div className="mx-3 mt-3 p-2 rounded-lg border border-sidebar-primary/30 bg-sidebar-primary/10">
+          <p className="text-[10px] text-sidebar-primary font-medium">Viewing as: {proxyUser.name}</p>
+          <button onClick={exitProxy} className="text-[10px] text-sidebar-primary hover:underline mt-0.5">← Back to Admin</button>
         </div>
       )}
 
@@ -80,7 +80,7 @@ export const Sidebar = () => {
                   onClick={() => toggleGroup(item.label)}
                   className={cn(
                     "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200",
-                    "hover:bg-sidebar-accent/60",
+                    "text-sidebar-foreground hover:bg-sidebar-accent/60",
                     isChildActive && "text-sidebar-primary"
                   )}
                   style={isChildActive ? {
@@ -114,8 +114,9 @@ export const Sidebar = () => {
                             to={child.path}
                             className={cn(
                               "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-200 relative",
-                              "hover:bg-sidebar-accent/40",
-                              isActive ? "text-sidebar-primary-foreground font-medium" : "text-sidebar-foreground/70"
+                              isActive
+                                ? "text-sidebar-primary-foreground font-medium"
+                                : "text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/40"
                             )}
                           >
                             {isActive && (
@@ -150,8 +151,9 @@ export const Sidebar = () => {
                 to={item.path}
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 relative",
-                  "hover:bg-sidebar-accent/40",
-                  isActive ? "text-sidebar-primary-foreground font-medium" : "text-sidebar-foreground/80"
+                  isActive
+                    ? "text-sidebar-primary-foreground font-medium"
+                    : "text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent/40"
                 )}
               >
                 {isActive && (
@@ -178,20 +180,20 @@ export const Sidebar = () => {
       {/* Footer */}
       <div className="border-t border-sidebar-border/50 p-3 space-y-2">
         <div className="flex items-center justify-end">
-          <button onClick={() => setCollapsed(!collapsed)} className="p-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors">
+          <button onClick={() => setCollapsed(!collapsed)} className="p-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground/60 hover:text-sidebar-foreground">
             {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>
         </div>
         {!collapsed && activeUser && (
           <div className="flex items-center gap-3 px-2">
-            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs font-bold shrink-0">
+            <div className="w-8 h-8 rounded-full bg-sidebar-primary flex items-center justify-center text-sidebar-primary-foreground text-xs font-bold shrink-0">
               {activeUser.avatar}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-medium truncate">{activeUser.name}</p>
+              <p className="text-xs font-medium text-sidebar-foreground truncate">{activeUser.name}</p>
               <p className="text-[10px] text-sidebar-foreground/60 truncate">{activeUser.email}</p>
             </div>
-            <button onClick={logout} className="p-1.5 rounded hover:bg-sidebar-accent/50 text-sidebar-foreground/60 hover:text-destructive">
+            <button onClick={logout} className="p-1.5 rounded hover:bg-sidebar-accent/50 text-sidebar-foreground/60 hover:text-destructive transition-colors">
               <LogOut className="w-3.5 h-3.5" />
             </button>
           </div>

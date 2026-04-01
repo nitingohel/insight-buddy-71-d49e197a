@@ -23,22 +23,24 @@ const GlassTabs = ({ tabs, activeTab, onChange }: Props) => {
 
   const activeIdx = tabs.findIndex(t => t.key === activeTab);
 
-  useEffect(() => {
-    const el = tabRefs.current[activeIdx];
-    if (el && containerRef.current) {
-      const cr = containerRef.current.getBoundingClientRect();
-      const er = el.getBoundingClientRect();
-      setIndicator({ left: er.left - cr.left, width: er.width });
-    }
-  }, [activeIdx, tabs]);
-
-  const handleHover = (idx: number) => {
+  const calcPosition = (idx: number) => {
     const el = tabRefs.current[idx];
     if (el && containerRef.current) {
       const cr = containerRef.current.getBoundingClientRect();
       const er = el.getBoundingClientRect();
-      setHoverIndicator({ left: er.left - cr.left, width: er.width });
+      return { left: er.left - cr.left, width: er.width };
     }
+    return null;
+  };
+
+  useEffect(() => {
+    const pos = calcPosition(activeIdx);
+    if (pos) setIndicator(pos);
+  }, [activeIdx, tabs]);
+
+  const handleHover = (idx: number) => {
+    const pos = calcPosition(idx);
+    if (pos) setHoverIndicator(pos);
   };
 
   const displayIndicator = hoverIndicator || indicator;
@@ -46,28 +48,45 @@ const GlassTabs = ({ tabs, activeTab, onChange }: Props) => {
   return (
     <div
       ref={containerRef}
-      className="relative inline-flex items-center gap-1 p-1 rounded-2xl"
+      className="relative inline-flex items-center gap-1 rounded-full p-1.5"
       style={{
-        background: 'hsl(var(--muted) / 0.5)',
-        border: '1px solid hsl(var(--border) / 0.5)',
-        backdropFilter: 'blur(16px)',
+        background: 'hsl(var(--foreground) / 0.05)',
+        backdropFilter: 'blur(40px)',
+        WebkitBackdropFilter: 'blur(40px)',
+        border: '1px solid hsl(var(--foreground) / 0.1)',
+        boxShadow: 'inset 0 1px 3px hsl(var(--background) / 0.4), inset 0 -1px 2px hsl(var(--foreground) / 0.05), 0 8px 32px hsl(var(--foreground) / 0.08)',
       }}
       onMouseLeave={() => setHoverIndicator(null)}
     >
+      {/* Glass pill indicator */}
       <motion.div
-        className="absolute top-1 bottom-1 rounded-xl"
+        className="absolute top-1.5 bottom-1.5 rounded-full"
         style={{
-          background: 'hsl(var(--background) / 0.9)',
-          boxShadow: '0 2px 16px hsl(var(--primary) / 0.15), inset 0 1px 0 hsl(var(--background) / 0.5)',
-          border: '1px solid hsl(var(--border) / 0.4)',
-          backdropFilter: 'blur(24px)',
+          background: 'linear-gradient(135deg, hsl(var(--primary) / 0.12), hsl(var(--primary) / 0.06))',
+          backdropFilter: 'blur(30px)',
+          WebkitBackdropFilter: 'blur(30px)',
+          border: !hoverIndicator ? '1.5px solid hsl(var(--primary) / 0.5)' : '1px solid hsl(var(--primary) / 0.15)',
+          boxShadow: !hoverIndicator
+            ? '0 0 24px hsl(var(--primary) / 0.15), inset 0 1px 2px hsl(var(--background) / 0.5)'
+            : '0 0 12px hsl(var(--primary) / 0.08), inset 0 1px 2px hsl(var(--background) / 0.3)',
         }}
-        animate={{ left: displayIndicator.left, width: displayIndicator.width }}
-        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+        animate={{
+          left: displayIndicator.left,
+          width: displayIndicator.width,
+          opacity: 1,
+        }}
+        transition={{
+          type: 'spring',
+          stiffness: 400,
+          damping: 28,
+          mass: 0.8,
+        }}
       />
+
       {tabs.map((tab, i) => {
         const Icon = tab.icon;
         const isActive = tab.key === activeTab;
+        const isHovered = hoverIndicator && !isActive;
         return (
           <button
             key={tab.key}
@@ -75,12 +94,17 @@ const GlassTabs = ({ tabs, activeTab, onChange }: Props) => {
             onClick={() => onChange(tab.key)}
             onMouseEnter={() => handleHover(i)}
             className={cn(
-              "relative z-10 flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200",
-              isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+              "relative z-10 flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-colors duration-200",
+              isActive
+                ? "text-primary"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
-            {Icon && <Icon className="w-4 h-4" />}
-            <span>{tab.label}</span>
+            {Icon && <Icon className={cn(
+              "w-4 h-4 transition-all duration-200",
+              isActive && "scale-110"
+            )} />}
+            <span className="whitespace-nowrap">{tab.label}</span>
           </button>
         );
       })}
