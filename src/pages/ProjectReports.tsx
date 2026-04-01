@@ -8,6 +8,7 @@ import { projects, projectChartData } from '@/data/mockData';
 import { Download, Eye, DollarSign, TrendingUp, Target, Layers, BarChart3 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ComposedChart, Line, Area, Legend } from 'recharts';
 import ReportFilters from '@/components/shared/ReportFilters';
+import AdvancedPagination from '@/components/shared/AdvancedPagination';
 
 const COLORS = [
   'hsl(0, 70%, 55%)', 'hsl(210, 80%, 55%)', 'hsl(142, 60%, 45%)', 'hsl(45, 90%, 50%)',
