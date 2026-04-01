@@ -121,23 +121,17 @@ const Users = () => {
   if (proxyView) {
     return (
       <div className="space-y-6 animate-fade-in">
-        {/* Proxy Banner */}
-        <div className="bg-success/10 border border-success/30 rounded-lg p-3 flex items-center justify-between">
-          <p className="text-sm font-medium">Now logged in as <strong>{proxyView.name}</strong></p>
-          <Button size="sm" variant="outline" onClick={() => setProxyView(null)}>
-            <ArrowLeft className="w-4 h-4 mr-1" /> Back to Admin
-          </Button>
-        </div>
-        <div className="bg-info/10 border border-info/30 rounded-lg p-3 flex items-center justify-between">
-          <p className="text-sm"><strong>Admin Mode:</strong> You are currently logged in as a user <strong>{proxyView.name}</strong>.</p>
-          <Button size="sm" variant="outline" onClick={() => setProxyView(null)}>← Switch Back to Admin</Button>
-        </div>
-
-        <div className="flex items-center justify-between">
+        {/* Switch User Bar */}
+        <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h1 className="text-2xl font-display font-bold">Dashboard</h1>
-            <p className="text-sm text-muted-foreground">Welcome back, {proxyView.name}! <Badge>{proxyView.role}</Badge></p>
+            <p className="text-sm text-muted-foreground">Welcome back, {proxyView.name}!</p>
           </div>
+          <SwitchUserDropdown
+            currentProxyUser={proxyView}
+            onSwitchUser={(u) => { setProxyView(u); setProxyTab('report'); }}
+            onBackToAdmin={() => setProxyView(null)}
+          />
         </div>
 
         {/* Tabs */}
