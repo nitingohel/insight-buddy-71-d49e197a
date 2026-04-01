@@ -38,6 +38,8 @@ const ProjectDetail = () => {
     });
   }, [project]);
 
+  if (!project) return <div className="p-8 text-center"><p>Project not found</p><Button onClick={() => navigate('/projects')}>Back</Button></div>;
+
   const kpis = [
     { label: 'Total Spend', value: project.spend, icon: DollarSign },
     { label: 'Revenue', value: project.revenue, icon: TrendingUp },
