@@ -19,7 +19,7 @@ const navItems = [
   ]},
   { path: '/performance', label: 'Performance Entry', icon: BarChart3 },
   { label: 'Reports', type: 'group' as const, icon: FileText, children: [
-    { path: '/reports/team', label: 'Team Reports', icon: Users },
+    { path: '/reports/team', label: 'User Reports', icon: Users },
     { path: '/reports/platform', label: 'Platform Reports', icon: Globe },
     { path: '/reports/project', label: 'Project Reports', icon: FolderKanban },
   ]},
