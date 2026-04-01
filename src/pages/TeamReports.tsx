@@ -8,6 +8,7 @@ import { users, chartData, projects } from '@/data/mockData';
 import { useAuth } from '@/contexts/AuthContext';
 import { Eye, Download, TrendingUp, Users as UsersIcon, DollarSign, Target, BarChart3, ArrowLeft, FolderKanban } from 'lucide-react';
 import ReportFilters from '@/components/shared/ReportFilters';
+import SwitchUserDropdown from '@/components/shared/SwitchUserDropdown';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, ComposedChart, Area, Legend } from 'recharts';
 import GlassTabs from '@/components/shared/GlassTabs';
 
@@ -83,11 +84,16 @@ const TeamReports = () => {
   if (proxyView) {
     return (
       <div className="space-y-6 animate-fade-in">
-        <div className="bg-primary/10 border border-primary/30 rounded-lg p-3 flex items-center justify-between">
-          <p className="text-sm font-medium">Viewing report as <strong>{proxyView.name}</strong> ({proxyView.role})</p>
-          <Button size="sm" variant="outline" onClick={() => setProxyView(null)}>
-            <ArrowLeft className="w-4 h-4 mr-1" /> Back to Team Reports
-          </Button>
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h1 className="text-2xl font-display font-bold">{proxyView.name} — Report</h1>
+            <p className="text-sm text-muted-foreground">Viewing user performance details</p>
+          </div>
+          <SwitchUserDropdown
+            currentProxyUser={proxyView}
+            onSwitchUser={(u) => { setProxyView(u); setProxyTab('report'); }}
+            onBackToAdmin={() => setProxyView(null)}
+          />
         </div>
 
         <GlassTabs
