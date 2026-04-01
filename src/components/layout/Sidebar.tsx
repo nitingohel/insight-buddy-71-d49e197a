@@ -24,8 +24,8 @@ const navItems = [
   { path: '/reports/team', label: 'Team Reports', icon: Users },
   { path: '/reports/platform', label: 'Platform Reports', icon: Globe },
   { path: '/reports/project', label: 'Project Reports', icon: FolderKanban },
-  { label: 'INTEGRATIONS', type: 'section' as const },
-  { path: '/connectors', label: 'Connectors', icon: Plug },
+
+
   { label: 'SETTINGS', type: 'section' as const },
   { path: '/settings', label: 'Settings', icon: Settings },
 ];
