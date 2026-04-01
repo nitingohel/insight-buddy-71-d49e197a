@@ -27,6 +27,8 @@ const ProjectReports = () => {
   const [selectedProjects, setSelectedProjects] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState('spend');
   const [chartView, setChartView] = useState<'monthly' | 'quarterly'>('monthly');
+  const [tablePage, setTablePage] = useState(1);
+  const [tablePerPage, setTablePerPage] = useState(10);
 
   const toggleProject = (id: string) => {
     setSelectedProjects(prev => prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]);
