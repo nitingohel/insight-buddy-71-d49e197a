@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import {
   LayoutDashboard, Users, Shield, Globe, FolderKanban,
   BarChart3, FileText, TrendingUp, Settings,
-  LogOut, ChevronLeft, ChevronRight, ChevronDown, Moon, Sun
+  LogOut, ChevronLeft, ChevronRight, ChevronDown
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
