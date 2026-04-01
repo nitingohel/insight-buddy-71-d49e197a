@@ -1,16 +1,37 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode, useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Bell, Search, Moon, Sun } from 'lucide-react';
+import { Bell, Search, Moon, Sun, User } from 'lucide-react';
 import { notifications } from '@/data/mockData';
 import { Badge } from '@/components/ui/badge';
 
 export const AppLayout = ({ children }: { children: ReactNode }) => {
-  const { proxyUser, exitProxy } = useAuth();
+  const { proxyUser, exitProxy, currentUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const navigate = useNavigate();
   const [showNotifs, setShowNotifs] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
   const unread = notifications.filter(n => !n.read).length;
+
+  // Close notifs on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) setShowNotifs(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const typeIcon = (type: string) => {
+    switch (type) {
+      case 'warning': return '⚠️';
+      case 'error': return '🔴';
+      case 'success': return '✅';
+      default: return 'ℹ️';
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -38,7 +59,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
           <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-muted transition-colors" title="Toggle theme">
             {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
           </button>
-          <div className="relative">
+          <div className="relative" ref={notifRef}>
             <button onClick={() => setShowNotifs(!showNotifs)} className="relative p-2 rounded-lg hover:bg-muted transition-colors">
               <Bell className="w-5 h-5" />
               {unread > 0 && (
@@ -46,21 +67,38 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
               )}
             </button>
             {showNotifs && (
-              <div className="absolute right-0 top-12 w-80 bg-card border border-border rounded-xl shadow-xl z-50">
-                <div className="p-3 border-b border-border">
+              <div className="absolute right-0 top-12 w-96 bg-card border border-border rounded-xl shadow-xl z-50">
+                <div className="p-3 border-b border-border flex items-center justify-between">
                   <h3 className="font-display font-semibold text-sm">Notifications</h3>
+                  <Badge variant="secondary" className="text-[10px]">{unread} unread</Badge>
                 </div>
-                <div className="max-h-64 overflow-y-auto">
+                <div className="max-h-80 overflow-y-auto">
                   {notifications.map(n => (
-                    <div key={n.id} className={`p-3 border-b border-border last:border-0 text-sm ${!n.read ? 'bg-muted/50' : ''}`}>
-                      <p>{n.message}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{n.time}</p>
+                    <div key={n.id} className={`p-3 border-b border-border last:border-0 text-sm flex items-start gap-2 ${!n.read ? 'bg-muted/50' : ''}`}>
+                      <span className="text-base mt-0.5">{typeIcon(n.type)}</span>
+                      <div className="flex-1">
+                        <p className="text-sm">{n.message}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{n.time}</p>
+                      </div>
+                      {!n.read && <div className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" />}
                     </div>
                   ))}
+                </div>
+                <div className="p-2 border-t border-border text-center">
+                  <button className="text-xs text-primary hover:underline">Mark all as read</button>
                 </div>
               </div>
             )}
           </div>
+          {/* Profile quick access */}
+          <button
+            onClick={() => navigate('/settings')}
+            className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-muted transition-colors"
+          >
+            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs font-bold">
+              {currentUser?.avatar || 'U'}
+            </div>
+          </button>
         </header>
         {/* Content */}
         <main className="flex-1 p-6 overflow-auto">
