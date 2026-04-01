@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
-import { useTheme } from '@/contexts/ThemeContext';
 import {
   LayoutDashboard, Users, Shield, Globe, FolderKanban,
   BarChart3, FileText, TrendingUp, Settings,
