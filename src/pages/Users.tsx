@@ -24,7 +24,7 @@ const Users = () => {
   const { proxyLogin } = useAuth();
   const perPage = 8;
 
-  const [formData, setFormData] = useState({ name: '', email: '', role: 'Media Buyer', status: 'Active' as const });
+  const [formData, setFormData] = useState({ name: '', email: '', role: 'Media Buyer', status: 'Active' as 'Active' | 'Inactive' | 'Pending' });
 
   let filtered = userList.filter(u => {
     const matchSearch = u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());

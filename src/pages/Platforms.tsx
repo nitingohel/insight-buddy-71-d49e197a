@@ -19,7 +19,7 @@ const Platforms = () => {
   const [page, setPage] = useState(1);
   const perPage = 4;
 
-  const [formData, setFormData] = useState({ name: '', channels: '', status: 'Connected' as const });
+  const [formData, setFormData] = useState({ name: '', channels: '', status: 'Connected' as 'Connected' | 'Disconnected' | 'Expiring' });
 
   let filtered = platList.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
   filtered = [...filtered].sort((a, b) => {

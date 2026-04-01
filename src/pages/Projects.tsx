@@ -27,7 +27,7 @@ const Projects = () => {
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const perPage = 6;
 
-  const [formData, setFormData] = useState({ name: '', client: '', type: 'Real Estate', manager: '', budget: '', status: 'Active' as const, country: 'India' });
+  const [formData, setFormData] = useState({ name: '', client: '', type: 'Real Estate', manager: '', budget: '', status: 'Active' as 'Active' | 'On Hold' | 'Completed' | 'Budget Warning', country: 'India' });
 
   let filtered = projectList.filter(p => {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || p.client.toLowerCase().includes(search.toLowerCase());
