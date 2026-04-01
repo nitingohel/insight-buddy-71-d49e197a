@@ -190,7 +190,7 @@ const TeamReports = () => {
                     <Legend />
                     {(metricsFilter === 'all' || metricsFilter === 'spend') && <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(var(--primary))" strokeWidth={2} name="Spend (₹)" dot={{ r: 3 }} />}
                     {(metricsFilter === 'all' || metricsFilter === 'revenue') && <Area yAxisId="left" type="monotone" dataKey="revenue" fill="hsl(var(--secondary) / 0.15)" stroke="hsl(var(--secondary))" strokeWidth={2} name="Revenue (₹)" />}
-                    {(metricsFilter === 'all' || metricsFilter === 'leads') && <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(210, 80%, 55%)" strokeWidth={2} name="Leads" dot={{ r: 3 }} />}
+                    {(metricsFilter === 'all' || metricsFilter === 'leads') && <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(var(--metric-leads))" strokeWidth={2} name="Leads" dot={{ r: 3 }} />}
                     {(metricsFilter === 'all' || metricsFilter === 'roas') && <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(var(--accent))" strokeWidth={2} name="ROAS" dot={{ r: 3 }} />}
                     {(metricsFilter === 'all' || metricsFilter === 'cpa') && <Line yAxisId="right" type="monotone" dataKey="cpa" stroke="hsl(var(--muted-foreground))" strokeWidth={2} strokeDasharray="5 5" name="CPA (₹)" dot={{ r: 2 }} />}
                   </ComposedChart>
