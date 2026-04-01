@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { chartData, platformChartData, projectChartData } from '@/data/mockData';
@@ -13,6 +13,12 @@ interface ChartSectionProps {
   activeTab: 'users' | 'platforms' | 'projects';
 }
 
+const COLORS = [
+  'hsl(0, 70%, 55%)', 'hsl(210, 80%, 55%)', 'hsl(142, 60%, 45%)', 'hsl(45, 90%, 50%)',
+  'hsl(280, 65%, 55%)', 'hsl(30, 80%, 55%)', 'hsl(180, 60%, 45%)', 'hsl(330, 70%, 55%)',
+  'hsl(120, 50%, 40%)', 'hsl(200, 70%, 50%)', 'hsl(60, 75%, 45%)', 'hsl(350, 60%, 50%)',
+];
+
 const ChartSection = ({ activeTab }: ChartSectionProps) => {
   const navigate = useNavigate();
   const [chartView, setChartView] = useState<'monthly' | 'quarterly'>('monthly');
@@ -23,74 +29,228 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
     else navigate('/reports/project');
   };
 
-  const getChartTitle = () => {
-    if (activeTab === 'users') return 'Team Reports - 2026';
-    if (activeTab === 'platforms') return 'Platform Reports - 2026';
-    return 'Project Reports - 2026';
+  // ===== COMPUTED DATA FROM DETAIL ARRAYS =====
+  const months = ['apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'jan', 'feb', 'mar'] as const;
+  const monthLabels = ['Apr 2025', 'May 2025', 'Jun 2025', 'Jul 2025', 'Aug 2025', 'Sep 2025', 'Oct 2025', 'Nov 2025', 'Dec 2025', 'Jan 2026', 'Feb 2026', 'Mar 2026'];
+
+  // Build quarterly grouped data from detail arrays
+  const usersQuarterlyGrouped = useMemo(() => {
+    const quarters = [
+      { label: 'Q1 (Apr-Jun 2025)', keys: ['apr', 'may', 'jun'] as const },
+      { label: 'Q2 (Jul-Sep 2025)', keys: ['jul', 'aug', 'sep'] as const },
+      { label: 'Q3 (Oct-Dec 2025)', keys: ['oct', 'nov', 'dec'] as const },
+      { label: 'Q4 (Jan-Mar 2026)', keys: ['jan', 'feb', 'mar'] as const },
+    ];
+    return quarters.map(q => {
+      const entry: Record<string, any> = { quarter: q.label };
+      let total = 0;
+      chartData.userMonthlySpend.forEach(u => {
+        const val = q.keys.reduce((sum, k) => sum + (u[k] as number), 0);
+        entry[u.name] = parseFloat(val.toFixed(2));
+        total += val;
+      });
+      entry.total = parseFloat(total.toFixed(2));
+      return entry;
+    });
+  }, []);
+
+  const platformsQuarterlyGrouped = useMemo(() => {
+    const quarters = [
+      { label: 'Q1 (Apr-Jun 2025)', keys: ['apr', 'may', 'jun'] as const },
+      { label: 'Q2 (Jul-Sep 2025)', keys: ['jul', 'aug', 'sep'] as const },
+      { label: 'Q3 (Oct-Dec 2025)', keys: ['oct', 'nov', 'dec'] as const },
+      { label: 'Q4 (Jan-Mar 2026)', keys: ['jan', 'feb', 'mar'] as const },
+    ];
+    return quarters.map(q => {
+      const entry: Record<string, any> = { quarter: q.label };
+      let total = 0;
+      platformChartData.platformMonthlyDetails.forEach(p => {
+        const val = q.keys.reduce((sum, k) => sum + (p[k] as number), 0);
+        entry[p.name] = parseFloat(val.toFixed(2));
+        total += val;
+      });
+      entry.total = parseFloat(total.toFixed(2));
+      return entry;
+    });
+  }, []);
+
+  const projectsQuarterlyGrouped = useMemo(() => {
+    const quarters = [
+      { label: 'Q1 (Apr-Jun 2025)', keys: ['apr', 'may', 'jun'] as const },
+      { label: 'Q2 (Jul-Sep 2025)', keys: ['jul', 'aug', 'sep'] as const },
+      { label: 'Q3 (Oct-Dec 2025)', keys: ['oct', 'nov', 'dec'] as const },
+      { label: 'Q4 (Jan-Mar 2026)', keys: ['jan', 'feb', 'mar'] as const },
+    ];
+    return quarters.map(q => {
+      const entry: Record<string, any> = { quarter: q.label };
+      let total = 0;
+      projectChartData.projectMonthlyDetails.forEach(p => {
+        const val = q.keys.reduce((sum, k) => sum + (p[k] as number), 0);
+        entry[p.name] = parseFloat(val.toFixed(2));
+        total += val;
+      });
+      entry.total = parseFloat(total.toFixed(2));
+      return entry;
+    });
+  }, []);
+
+  // Monthly aggregated from detail arrays
+  const usersMonthlyAgg = useMemo(() => {
+    return monthLabels.map((label, i) => {
+      const key = months[i];
+      let totalSpend = 0;
+      chartData.userMonthlySpend.forEach(u => { totalSpend += u[key] as number; });
+      const perf = chartData.performanceTrend[i];
+      return {
+        month: label,
+        spend: parseFloat(totalSpend.toFixed(2)),
+        revenue: perf.revenue,
+        leads: perf.leads,
+        roas: perf.roas,
+        cpa: perf.cpa,
+      };
+    });
+  }, []);
+
+  const platformsMonthlyAgg = useMemo(() => {
+    return monthLabels.map((label, i) => {
+      const key = months[i];
+      const entry: Record<string, any> = { month: label };
+      let total = 0;
+      platformChartData.platformMonthlyDetails.forEach(p => {
+        entry[p.name] = p[key];
+        total += p[key] as number;
+      });
+      entry.total = parseFloat(total.toFixed(2));
+      return entry;
+    });
+  }, []);
+
+  const projectsMonthlyAgg = useMemo(() => {
+    return monthLabels.map((label, i) => {
+      const key = months[i];
+      let totalSpend = 0;
+      projectChartData.projectMonthlyDetails.forEach(p => { totalSpend += p[key] as number; });
+      const perf = projectChartData.performanceTrend[i];
+      return {
+        month: label,
+        spend: parseFloat(totalSpend.toFixed(2)),
+        revenue: perf.revenue,
+        leads: perf.leads,
+        roas: perf.roas,
+      };
+    });
+  }, []);
+
+  const userNames = chartData.userMonthlySpend.map(u => u.name);
+  const platformNames = platformChartData.platformMonthlyDetails.map(p => p.name);
+  const projectNames = projectChartData.projectMonthlyDetails.map(p => p.name);
+
+  // ===== TOOLTIP FORMATTER =====
+  const tooltipStyle = {
+    background: 'hsl(var(--card))',
+    border: '1px solid hsl(var(--border))',
+    borderRadius: 12,
+    boxShadow: '0 8px 32px hsl(var(--foreground) / 0.1)',
   };
 
-  // ===== USERS TAB CHARTS =====
+  const formatCurrency = (val: number) => `₹${val.toLocaleString('en-IN')}L`;
+
+  // ===== MONTHLY CHARTS =====
   const renderUsersMonthly = () => (
     <div>
       <h4 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
         <TrendingUp className="w-4 h-4" />
-        Team Performance Metrics (All Platforms & Projects)
+        Performance Metrics (All Platforms & Projects)
       </h4>
-      <ResponsiveContainer width="100%" height={380}>
-        <ComposedChart data={chartData.performanceTrend}>
+      <ResponsiveContainer width="100%" height={400}>
+        <ComposedChart data={usersMonthlyAgg}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-          <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-          <YAxis yAxisId="left" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" label={{ value: 'Amount (₹L)', angle: -90, position: 'insideLeft', style: { fontSize: 11 } }} />
-          <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" label={{ value: 'Leads / ROAS', angle: 90, position: 'insideRight', style: { fontSize: 11 } }} />
-          <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 12, boxShadow: '0 8px 32px hsl(var(--foreground) / 0.1)' }} />
+          <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+          <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Amount (₹)', angle: -90, position: 'insideLeft', style: { fontSize: 10 } }} />
+          <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" label={{ value: 'Leads / ROAS', angle: 90, position: 'insideRight', style: { fontSize: 10 } }} />
+          <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => {
+            if (name.includes('Spend') || name.includes('Revenue') || name.includes('CPA')) return [formatCurrency(val), name];
+            if (name.includes('Leads')) return [val.toLocaleString('en-IN'), name];
+            return [val, name];
+          }} />
           <Legend />
-          <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(0, 70%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹L)" />
-          <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(142, 60%, 45%)" fill="hsl(142, 60%, 45% / 0.1)" strokeWidth={2} name="Revenue (₹L)" />
+          <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(0, 70%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" />
+          <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(142, 60%, 45%)" fill="hsl(142, 60%, 45% / 0.15)" strokeWidth={2} name="Revenue (₹)" />
           <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(210, 80%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Leads/Conversion" />
           <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(45, 90%, 50%)" strokeWidth={2} dot={{ r: 3 }} name="ROAS Ratio" />
-          <Line yAxisId="left" type="monotone" dataKey="cpa" stroke="hsl(0, 0%, 60%)" strokeWidth={1.5} strokeDasharray="5 5" dot={{ r: 2 }} name="CPA (₹)" />
+          <Line yAxisId="left" type="monotone" dataKey="cpa" stroke="hsl(0, 0%, 55%)" strokeWidth={1.5} strokeDasharray="5 5" dot={{ r: 2 }} name="CPA (₹)" />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
   );
 
-  const renderUsersQuarterly = () => (
-    <div>
-      <h4 className="text-sm font-medium text-muted-foreground mb-4">Quarterly Team Spend Distribution</h4>
-      <ResponsiveContainer width="100%" height={380}>
-        <ComposedChart data={chartData.quarterlySpend}>
-          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-          <XAxis dataKey="quarter" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
-          <YAxis yAxisId="left" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" label={{ value: 'Spend (₹L)', angle: -90, position: 'insideLeft', style: { fontSize: 11 } }} />
-          <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" label={{ value: 'Total (₹L)', angle: 90, position: 'insideRight', style: { fontSize: 11 } }} />
-          <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 12 }} />
-          <Legend />
-          <Bar yAxisId="left" dataKey="spend" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Spend (₹L)" />
-          <Bar yAxisId="left" dataKey="revenue" fill="hsl(var(--secondary))" radius={[4, 4, 0, 0]} name="Revenue (₹L)" />
-          <Line yAxisId="right" type="monotone" dataKey="revenue" stroke="hsl(var(--foreground))" strokeWidth={2} dot={{ r: 4 }} name="Total Trend" />
-        </ComposedChart>
-      </ResponsiveContainer>
-    </div>
-  );
-
-  // ===== PLATFORMS TAB CHARTS =====
   const renderPlatformsMonthly = () => (
     <div>
       <h4 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
         <TrendingUp className="w-4 h-4" />
-        Platform-wise Monthly Spend Trend
+        Performance Metrics (All Platforms & Projects)
       </h4>
-      <ResponsiveContainer width="100%" height={380}>
-        <ComposedChart data={platformChartData.performanceTrend}>
+      <ResponsiveContainer width="100%" height={400}>
+        <ComposedChart data={platformsMonthlyAgg}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-          <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-          <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" label={{ value: 'Spend (₹L)', angle: -90, position: 'insideLeft', style: { fontSize: 11 } }} />
-          <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 12 }} />
+          <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+          <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Amount (₹)', angle: -90, position: 'insideLeft', style: { fontSize: 10 } }} />
+          <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
+          <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name]} />
           <Legend />
-          <Area type="monotone" dataKey="google" stroke="hsl(var(--chart-1))" fill="hsl(var(--chart-1) / 0.1)" strokeWidth={2} name="Google Ads" />
-          <Area type="monotone" dataKey="meta" stroke="hsl(var(--chart-2))" fill="hsl(var(--chart-2) / 0.1)" strokeWidth={2} name="Meta Ads" />
-          <Line type="monotone" dataKey="bing" stroke="hsl(var(--chart-3))" strokeWidth={2} dot={{ r: 3 }} name="Bing Ads" />
-          <Line type="monotone" dataKey="linkedin" stroke="hsl(var(--chart-4))" strokeWidth={2} dot={{ r: 3 }} name="LinkedIn Ads" />
+          {platformNames.map((name, idx) => (
+            <Area key={name} yAxisId="left" type="monotone" dataKey={name} stroke={COLORS[idx]} fill={COLORS[idx].replace(')', ' / 0.1)')} strokeWidth={2} name={name} />
+          ))}
+          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2} dot={false} strokeDasharray="5 5" name="Total" />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </div>
+  );
+
+  const renderProjectsMonthly = () => (
+    <div>
+      <h4 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
+        <TrendingUp className="w-4 h-4" />
+        Performance Metrics (All Platforms & Projects)
+      </h4>
+      <ResponsiveContainer width="100%" height={400}>
+        <ComposedChart data={projectsMonthlyAgg}>
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+          <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+          <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Amount (₹)', angle: -90, position: 'insideLeft', style: { fontSize: 10 } }} />
+          <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+          <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => {
+            if (name.includes('Spend') || name.includes('Revenue')) return [formatCurrency(val), name];
+            if (name.includes('Leads')) return [val.toLocaleString('en-IN'), name];
+            return [val, name];
+          }} />
+          <Legend />
+          <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(0, 70%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" />
+          <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(142, 60%, 45%)" fill="hsl(142, 60%, 45% / 0.15)" strokeWidth={2} name="Revenue (₹)" />
+          <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(210, 80%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Leads/Conversion" />
+          <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(45, 90%, 50%)" strokeWidth={2} dot={{ r: 3 }} name="ROAS Ratio" />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </div>
+  );
+
+  // ===== QUARTERLY CHARTS (grouped bars + total trend line) =====
+  const renderUsersQuarterly = () => (
+    <div>
+      <h4 className="text-sm font-medium text-muted-foreground mb-4">Quarterly Team Spend Distribution</h4>
+      <ResponsiveContainer width="100%" height={400}>
+        <ComposedChart data={usersQuarterlyGrouped}>
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+          <XAxis dataKey="quarter" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
+          <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Individual Team Spend (₹)', angle: -90, position: 'insideLeft', style: { fontSize: 9 } }} />
+          <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Total Spend (₹)', angle: 90, position: 'insideRight', style: { fontSize: 9 } }} />
+          <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name === 'total' ? 'Total' : name]} />
+          <Legend />
+          {userNames.map((name, idx) => (
+            <Bar key={name} yAxisId="left" dataKey={name} fill={COLORS[idx % COLORS.length]} radius={[2, 2, 0, 0]} />
+          ))}
+          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -98,42 +258,19 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
 
   const renderPlatformsQuarterly = () => (
     <div>
-      <h4 className="text-sm font-medium text-muted-foreground mb-4">Quarterly Platform Spend Comparison</h4>
-      <ResponsiveContainer width="100%" height={380}>
-        <BarChart data={platformChartData.quarterlySpend}>
+      <h4 className="text-sm font-medium text-muted-foreground mb-4">Quarterly Platform Spend Distribution</h4>
+      <ResponsiveContainer width="100%" height={400}>
+        <ComposedChart data={platformsQuarterlyGrouped}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-          <XAxis dataKey="quarter" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
-          <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" label={{ value: 'Spend (₹L)', angle: -90, position: 'insideLeft', style: { fontSize: 11 } }} />
-          <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 12 }} />
+          <XAxis dataKey="quarter" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
+          <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Individual Platform Spend (₹)', angle: -90, position: 'insideLeft', style: { fontSize: 9 } }} />
+          <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Total Spend (₹)', angle: 90, position: 'insideRight', style: { fontSize: 9 } }} />
+          <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name === 'total' ? 'Total' : name]} />
           <Legend />
-          <Bar dataKey="google" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} name="Google Ads" />
-          <Bar dataKey="meta" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} name="Meta Ads" />
-          <Bar dataKey="bing" fill="hsl(var(--chart-3))" radius={[4, 4, 0, 0]} name="Bing Ads" />
-          <Bar dataKey="linkedin" fill="hsl(var(--chart-4))" radius={[4, 4, 0, 0]} name="LinkedIn Ads" />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  );
-
-  // ===== PROJECTS TAB CHARTS =====
-  const renderProjectsMonthly = () => (
-    <div>
-      <h4 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
-        <TrendingUp className="w-4 h-4" />
-        Project Spend vs Revenue Trend
-      </h4>
-      <ResponsiveContainer width="100%" height={380}>
-        <ComposedChart data={projectChartData.performanceTrend}>
-          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-          <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-          <YAxis yAxisId="left" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" label={{ value: 'Amount (₹L)', angle: -90, position: 'insideLeft', style: { fontSize: 11 } }} />
-          <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" label={{ value: 'Leads / ROAS', angle: 90, position: 'insideRight', style: { fontSize: 11 } }} />
-          <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 12 }} />
-          <Legend />
-          <Bar yAxisId="left" dataKey="spend" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Spend (₹L)" />
-          <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(142, 60%, 45%)" fill="hsl(142, 60%, 45% / 0.1)" strokeWidth={2} name="Revenue (₹L)" />
-          <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(210, 80%, 55%)" strokeWidth={2} dot={{ r: 3 }} name="Leads" />
-          <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(45, 90%, 50%)" strokeWidth={2} dot={{ r: 3 }} name="ROAS" />
+          {platformNames.map((name, idx) => (
+            <Bar key={name} yAxisId="left" dataKey={name} fill={COLORS[idx % COLORS.length]} radius={[2, 2, 0, 0]} />
+          ))}
+          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -141,213 +278,83 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
 
   const renderProjectsQuarterly = () => (
     <div>
-      <h4 className="text-sm font-medium text-muted-foreground mb-4">Quarterly Project Spend vs Revenue</h4>
-      <ResponsiveContainer width="100%" height={380}>
-        <ComposedChart data={projectChartData.quarterlySpend}>
+      <h4 className="text-sm font-medium text-muted-foreground mb-4">Quarterly Project Spend Distribution</h4>
+      <ResponsiveContainer width="100%" height={400}>
+        <ComposedChart data={projectsQuarterlyGrouped}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-          <XAxis dataKey="quarter" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
-          <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" label={{ value: 'Amount (₹L)', angle: -90, position: 'insideLeft', style: { fontSize: 11 } }} />
-          <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 12 }} />
+          <XAxis dataKey="quarter" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
+          <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Individual Project Spend (₹)', angle: -90, position: 'insideLeft', style: { fontSize: 9 } }} />
+          <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Total Spend (₹)', angle: 90, position: 'insideRight', style: { fontSize: 9 } }} />
+          <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name === 'total' ? 'Total' : name]} />
           <Legend />
-          <Bar dataKey="spend" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Spend (₹L)" />
-          <Bar dataKey="revenue" fill="hsl(142, 60%, 45%)" radius={[4, 4, 0, 0]} name="Revenue (₹L)" />
+          {projectNames.map((name, idx) => (
+            <Bar key={name} yAxisId="left" dataKey={name} fill={COLORS[idx % COLORS.length]} radius={[2, 2, 0, 0]} />
+          ))}
+          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
   );
 
-  // ===== DATA TABLES =====
-  const renderUsersTable = () => (
-    <div className="mt-6 overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border">
-            <th className="text-left py-2 px-3 font-semibold">Team Name</th>
-            {chartData.performanceTrend.map(d => (
-              <th key={d.month} className="text-right py-2 px-2 font-medium text-xs">{d.month.split(' ')[0]}</th>
-            ))}
-            <th className="text-right py-2 px-3 font-semibold">Total Spend(₹L)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {chartData.userMonthlySpend.map((user) => (
-            <tr key={user.name} className="border-b border-border/50 hover:bg-muted/30">
-              <td className="py-2 px-3 text-primary font-medium cursor-pointer hover:underline">{user.name}</td>
-              <td className="text-right py-2 px-2 text-xs">{user.apr}</td>
-              <td className="text-right py-2 px-2 text-xs">{user.may}</td>
-              <td className="text-right py-2 px-2 text-xs">{user.jun}</td>
-              <td className="text-right py-2 px-2 text-xs">{user.jul}</td>
-              <td className="text-right py-2 px-2 text-xs">{user.aug}</td>
-              <td className="text-right py-2 px-2 text-xs">{user.sep}</td>
-              <td className="text-right py-2 px-2 text-xs">{user.oct}</td>
-              <td className="text-right py-2 px-2 text-xs">{user.nov}</td>
-              <td className="text-right py-2 px-2 text-xs">{user.dec}</td>
-              <td className="text-right py-2 px-2 text-xs">{user.jan}</td>
-              <td className="text-right py-2 px-2 text-xs">{user.feb}</td>
-              <td className="text-right py-2 px-2 text-xs">{user.mar}</td>
-              <td className="text-right py-2 px-3 font-bold text-primary">{user.total.toFixed(2)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+  // ===== DATA TABLES (computed from detail arrays) =====
+  const renderDetailTable = (
+    label: string,
+    details: Array<Record<string, any>>,
+    isQuarterly: boolean
+  ) => {
+    if (isQuarterly) {
+      const quarters = ['Q1 (Apr-Jun 2025)', 'Q2 (Jul-Sep 2025)', 'Q3 (Oct-Dec 2025)', 'Q4 (Jan-Mar 2026)'];
+      const qKeys = [['apr', 'may', 'jun'], ['jul', 'aug', 'sep'], ['oct', 'nov', 'dec'], ['jan', 'feb', 'mar']];
+      return (
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left py-2 px-3 font-semibold">{label}</th>
+                {quarters.map(q => <th key={q} className="text-right py-2 px-3 font-medium text-xs">{q}</th>)}
+                <th className="text-right py-2 px-3 font-semibold">Total Spend(₹L)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {details.map(item => (
+                <tr key={item.name} className="border-b border-border/50 hover:bg-muted/30">
+                  <td className="py-2 px-3 text-primary font-medium cursor-pointer hover:underline">{item.name}</td>
+                  {qKeys.map((keys, qi) => {
+                    const val = keys.reduce((s: number, k: string) => s + (item[k] as number || 0), 0);
+                    return <td key={qi} className="text-right py-2 px-3 text-xs">{val.toFixed(2)}</td>;
+                  })}
+                  <td className="text-right py-2 px-3 font-bold text-primary">{item.total.toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
 
-  const renderUsersQuarterlyTable = () => (
-    <div className="mt-6 overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border">
-            <th className="text-left py-2 px-3 font-semibold">Team Name</th>
-            {chartData.quarterlySpend.map(d => (
-              <th key={d.quarter} className="text-right py-2 px-3 font-medium text-xs">{d.quarter}</th>
-            ))}
-            <th className="text-right py-2 px-3 font-semibold">Total Spend(₹L)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {chartData.quarterlyUserSpend.map((user) => (
-            <tr key={user.name} className="border-b border-border/50 hover:bg-muted/30">
-              <td className="py-2 px-3 text-primary font-medium cursor-pointer hover:underline">{user.name}</td>
-              <td className="text-right py-2 px-3 text-xs">{user.q1.toFixed(2)}</td>
-              <td className="text-right py-2 px-3 text-xs">{user.q2.toFixed(2)}</td>
-              <td className="text-right py-2 px-3 text-xs">{user.q3.toFixed(2)}</td>
-              <td className="text-right py-2 px-3 text-xs">{user.q4.toFixed(2)}</td>
-              <td className="text-right py-2 px-3 font-bold text-primary">{user.total.toFixed(2)}</td>
+    return (
+      <div className="mt-6 overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border">
+              <th className="text-left py-2 px-3 font-semibold">{label}</th>
+              {monthLabels.map(m => <th key={m} className="text-right py-2 px-2 font-medium text-xs">{m.split(' ')[0]}</th>)}
+              <th className="text-right py-2 px-3 font-semibold">Total Spend(₹L)</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-
-  const renderPlatformsTable = () => (
-    <div className="mt-6 overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border">
-            <th className="text-left py-2 px-3 font-semibold">Platform</th>
-            {platformChartData.performanceTrend.map(d => (
-              <th key={d.month} className="text-right py-2 px-2 font-medium text-xs">{d.month.split(' ')[0]}</th>
+          </thead>
+          <tbody>
+            {details.map(item => (
+              <tr key={item.name} className="border-b border-border/50 hover:bg-muted/30">
+                <td className="py-2 px-3 text-primary font-medium cursor-pointer hover:underline">{item.name}</td>
+                {months.map(k => <td key={k} className="text-right py-2 px-2 text-xs">{(item[k] as number).toFixed(2)}</td>)}
+                <td className="text-right py-2 px-3 font-bold text-primary">{item.total.toFixed(2)}</td>
+              </tr>
             ))}
-            <th className="text-right py-2 px-3 font-semibold">Total Spend(₹L)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {platformChartData.platformMonthlyDetails.map((p) => (
-            <tr key={p.name} className="border-b border-border/50 hover:bg-muted/30">
-              <td className="py-2 px-3 text-primary font-medium cursor-pointer hover:underline">{p.name}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.apr}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.may}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.jun}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.jul}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.aug}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.sep}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.oct}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.nov}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.dec}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.jan}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.feb}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.mar}</td>
-              <td className="text-right py-2 px-3 font-bold text-primary">{p.total.toFixed(2)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-
-  const renderPlatformsQuarterlyTable = () => (
-    <div className="mt-6 overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border">
-            <th className="text-left py-2 px-3 font-semibold">Platform</th>
-            {platformChartData.quarterlySpend.map(d => (
-              <th key={d.quarter} className="text-right py-2 px-3 font-medium text-xs">{d.quarter}</th>
-            ))}
-            <th className="text-right py-2 px-3 font-semibold">Total Spend(₹L)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {platformChartData.quarterlyPlatformSpend.map((p) => (
-            <tr key={p.name} className="border-b border-border/50 hover:bg-muted/30">
-              <td className="py-2 px-3 text-primary font-medium cursor-pointer hover:underline">{p.name}</td>
-              <td className="text-right py-2 px-3 text-xs">{p.q1.toFixed(2)}</td>
-              <td className="text-right py-2 px-3 text-xs">{p.q2.toFixed(2)}</td>
-              <td className="text-right py-2 px-3 text-xs">{p.q3.toFixed(2)}</td>
-              <td className="text-right py-2 px-3 text-xs">{p.q4.toFixed(2)}</td>
-              <td className="text-right py-2 px-3 font-bold text-primary">{p.total.toFixed(2)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-
-  const renderProjectsTable = () => (
-    <div className="mt-6 overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border">
-            <th className="text-left py-2 px-3 font-semibold">Project</th>
-            {projectChartData.performanceTrend.map(d => (
-              <th key={d.month} className="text-right py-2 px-2 font-medium text-xs">{d.month.split(' ')[0]}</th>
-            ))}
-            <th className="text-right py-2 px-3 font-semibold">Total Spend(₹L)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {projectChartData.projectMonthlyDetails.map((p) => (
-            <tr key={p.name} className="border-b border-border/50 hover:bg-muted/30">
-              <td className="py-2 px-3 text-primary font-medium cursor-pointer hover:underline">{p.name}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.apr}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.may}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.jun}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.jul}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.aug}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.sep}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.oct}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.nov}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.dec}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.jan}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.feb}</td>
-              <td className="text-right py-2 px-2 text-xs">{p.mar}</td>
-              <td className="text-right py-2 px-3 font-bold text-primary">{p.total.toFixed(2)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-
-  const renderProjectsQuarterlyTable = () => (
-    <div className="mt-6 overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border">
-            <th className="text-left py-2 px-3 font-semibold">Project</th>
-            {projectChartData.quarterlySpend.map(d => (
-              <th key={d.quarter} className="text-right py-2 px-3 font-medium text-xs">{d.quarter}</th>
-            ))}
-            <th className="text-right py-2 px-3 font-semibold">Total Spend(₹L)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {projectChartData.quarterlyProjectSpend.map((p) => (
-            <tr key={p.name} className="border-b border-border/50 hover:bg-muted/30">
-              <td className="py-2 px-3 text-primary font-medium cursor-pointer hover:underline">{p.name}</td>
-              <td className="text-right py-2 px-3 text-xs">{p.q1.toFixed(2)}</td>
-              <td className="text-right py-2 px-3 text-xs">{p.q2.toFixed(2)}</td>
-              <td className="text-right py-2 px-3 text-xs">{p.q3.toFixed(2)}</td>
-              <td className="text-right py-2 px-3 text-xs">{p.q4.toFixed(2)}</td>
-              <td className="text-right py-2 px-3 font-bold text-primary">{p.total.toFixed(2)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+          </tbody>
+        </table>
+      </div>
+    );
+  };
 
   const renderChart = () => {
     if (activeTab === 'users') return chartView === 'monthly' ? renderUsersMonthly() : renderUsersQuarterly();
@@ -356,28 +363,35 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
   };
 
   const renderTable = () => {
-    if (activeTab === 'users') return chartView === 'monthly' ? renderUsersTable() : renderUsersQuarterlyTable();
-    if (activeTab === 'platforms') return chartView === 'monthly' ? renderPlatformsTable() : renderPlatformsQuarterlyTable();
-    return chartView === 'monthly' ? renderProjectsTable() : renderProjectsQuarterlyTable();
+    const isQ = chartView === 'quarterly';
+    if (activeTab === 'users') return renderDetailTable('Team Name', chartData.userMonthlySpend, isQ);
+    if (activeTab === 'platforms') return renderDetailTable('Platform', platformChartData.platformMonthlyDetails, isQ);
+    return renderDetailTable('Project Name', projectChartData.projectMonthlyDetails, isQ);
+  };
+
+  const getTitle = () => {
+    if (activeTab === 'users') return 'Team Reports - 2026';
+    if (activeTab === 'platforms') return 'Platform Reports - 2026';
+    return 'Project Reports - 2026';
   };
 
   const getMonthlyLabel = () => {
     if (activeTab === 'users') return 'Monthly Performance Graph';
-    if (activeTab === 'platforms') return 'Monthly Platform Spend';
-    return 'Monthly Project Spend';
+    if (activeTab === 'platforms') return 'Monthly Performance Graph';
+    return 'Monthly Performance Graph';
   };
 
   const getQuarterlyLabel = () => {
     if (activeTab === 'users') return 'Quarterly Team Spend';
-    if (activeTab === 'platforms') return 'Quarterly Platform Spend';
-    return 'Quarterly Project Spend';
+    if (activeTab === 'platforms') return 'Quarterly Team Spend';
+    return 'Quarterly Team Spend';
   };
 
   return (
     <Card className="border-border/50">
       <CardContent className="p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-          <h3 className="font-display font-semibold text-lg">{getChartTitle()}</h3>
+          <h3 className="font-display font-semibold text-lg">{getTitle()}</h3>
           <div className="flex items-center gap-2 flex-wrap">
             <Button size="sm" variant={chartView === 'monthly' ? 'default' : 'outline'} onClick={() => setChartView('monthly')} className="gap-1.5">
               <TrendingUp className="w-4 h-4" />
