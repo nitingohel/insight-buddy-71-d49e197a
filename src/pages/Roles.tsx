@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { roles as allRoles } from '@/data/mockData';
 import { Plus, Edit, Trash2, Shield } from 'lucide-react';
 import type { Role } from '@/data/mockData';
+import AdvancedPagination from '@/components/shared/AdvancedPagination';
 
 const ALL_PERMISSIONS = [
   'View_dashboard', 'View_users', 'Create_users', 'Edit_users',
