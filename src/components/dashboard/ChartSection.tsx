@@ -19,6 +19,12 @@ const COLORS = [
   'hsl(120, 50%, 40%)', 'hsl(200, 70%, 50%)', 'hsl(60, 75%, 45%)', 'hsl(350, 60%, 50%)',
 ];
 
+const SOFT_COLORS = [
+  'hsl(0, 65%, 70%)', 'hsl(210, 70%, 70%)', 'hsl(142, 50%, 65%)', 'hsl(45, 80%, 65%)',
+  'hsl(280, 55%, 70%)', 'hsl(30, 70%, 65%)', 'hsl(180, 50%, 65%)', 'hsl(330, 60%, 70%)',
+  'hsl(120, 40%, 60%)', 'hsl(200, 60%, 65%)', 'hsl(60, 65%, 60%)', 'hsl(350, 50%, 65%)',
+];
+
 const ChartSection = ({ activeTab }: ChartSectionProps) => {
   const navigate = useNavigate();
   const [chartView, setChartView] = useState<'monthly' | 'quarterly'>('monthly');
