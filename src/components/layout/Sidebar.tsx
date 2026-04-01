@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import {
   LayoutDashboard, Users, Shield, Globe, FolderKanban,
-  BarChart3, FileText, TrendingUp, Plug, Settings,
+  BarChart3, FileText, TrendingUp, Settings,
   LogOut, ChevronLeft, ChevronRight, Moon, Sun
 } from 'lucide-react';
 
