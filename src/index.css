@@ -83,6 +83,11 @@
     --chart-6-soft: 280 55% 72%;
     --chart-7-soft: 30 70% 70%;
     --chart-8-soft: 180 50% 68%;
+
+    /* Scrollbar */
+    --scrollbar-track: 30 20% 94%;
+    --scrollbar-thumb: 22 60% 70%;
+    --scrollbar-thumb-hover: 22 80% 53%;
   }
 
   .dark {
@@ -155,6 +160,11 @@
     --chart-6-soft: 280 55% 75%;
     --chart-7-soft: 30 70% 72%;
     --chart-8-soft: 160 50% 68%;
+
+    /* Scrollbar */
+    --scrollbar-track: 220 20% 18%;
+    --scrollbar-thumb: 350 60% 45%;
+    --scrollbar-thumb-hover: 350 100% 67%;
   }
 }
 
@@ -174,16 +184,58 @@
 }
 
 @layer utilities {
+  /* Custom themed scrollbar - used everywhere */
+  .scrollbar-themed,
   .scrollbar-thin {
     scrollbar-width: thin;
+    scrollbar-color: hsl(var(--scrollbar-thumb)) hsl(var(--scrollbar-track));
   }
+  .scrollbar-themed::-webkit-scrollbar,
   .scrollbar-thin::-webkit-scrollbar {
     width: 6px;
+    height: 6px;
   }
+  .scrollbar-themed::-webkit-scrollbar-track,
   .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
+    background: hsl(var(--scrollbar-track));
+    border-radius: 999px;
   }
+  .scrollbar-themed::-webkit-scrollbar-thumb,
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    @apply bg-border rounded-full;
+    background: hsl(var(--scrollbar-thumb));
+    border-radius: 999px;
+    transition: background 0.2s ease;
   }
+  .scrollbar-themed::-webkit-scrollbar-thumb:hover,
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--scrollbar-thumb-hover));
+  }
+
+  /* Hide scrollbar variant */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Global scrollbar for the page */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--scrollbar-thumb)) hsl(var(--scrollbar-track));
+}
+html::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+html::-webkit-scrollbar-track {
+  background: hsl(var(--scrollbar-track));
+}
+html::-webkit-scrollbar-thumb {
+  background: hsl(var(--scrollbar-thumb));
+  border-radius: 999px;
+}
+html::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--scrollbar-thumb-hover));
 }

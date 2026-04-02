@@ -10,15 +10,12 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import ReportFilters from '@/components/shared/ReportFilters';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 import InteractiveLegend, { useHiddenSeries } from '@/components/shared/InteractiveLegend';
+import ScrollableChartTooltip from '@/components/dashboard/ScrollableChartTooltip';
 
-const COLORS = [
-  'hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))',
-  'hsl(var(--chart-5))', 'hsl(var(--chart-6))', 'hsl(var(--chart-7))', 'hsl(var(--chart-8))',
-];
-const SOFT_COLORS = [
-  'hsl(var(--chart-1-soft))', 'hsl(var(--chart-2-soft))', 'hsl(var(--chart-3-soft))', 'hsl(var(--chart-4-soft))',
-  'hsl(var(--chart-5-soft))', 'hsl(var(--chart-6-soft))', 'hsl(var(--chart-7-soft))', 'hsl(var(--chart-8-soft))',
-];
+// Extended color palette - 16 distinct colors to avoid repetition for 54 projects
+const EXTENDED_HUES = [22, 177, 45, 192, 350, 280, 30, 160, 120, 250, 10, 200, 60, 310, 80, 140];
+const COLORS = EXTENDED_HUES.map((h, i) => `hsl(${h}, ${70 + (i % 3) * 10}%, ${50 + (i % 2) * 8}%)`);
+const SOFT_COLORS = EXTENDED_HUES.map((h, i) => `hsl(${h}, ${50 + (i % 3) * 10}%, ${72 + (i % 2) * 5}%)`);
 
 const months = ['apr','may','jun','jul','aug','sep','oct','nov','dec','jan','feb','mar'] as const;
 const monthLabels = ['Apr 2025','May 2025','Jun 2025','Jul 2025','Aug 2025','Sep 2025','Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026'];
@@ -198,11 +195,11 @@ const ProjectReports = () => {
                   <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
                   <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
                   <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
-                  <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => {
-                    if (name.includes('Spend') || name.includes('Revenue')) return [formatCurrency(val), name];
-                    if (name.includes('Leads')) return [val.toLocaleString('en-IN'), name];
-                    return [val, name];
-                  }} />
+                  <Tooltip content={<ScrollableChartTooltip valueFormatter={(val, name) => {
+                    if (name.includes('Spend') || name.includes('Revenue')) return formatCurrency(val);
+                    if (name.includes('Leads')) return val.toLocaleString('en-IN');
+                    return String(val);
+                  }} />} wrapperStyle={{ zIndex: 50 }} />
                   <Legend content={<InteractiveLegend hiddenSeries={hiddenSeries} onToggle={toggleSeries} />} />
                   <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(var(--metric-spend))" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" hide={hiddenSeries.has('Spend (₹)')} />
                   <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(var(--metric-revenue))" fill="hsl(var(--metric-revenue) / 0.15)" strokeWidth={2} name="Revenue (₹)" hide={hiddenSeries.has('Revenue (₹)')} />
@@ -220,7 +217,7 @@ const ProjectReports = () => {
                   <XAxis dataKey="quarter" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
                   <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
                   <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
-                  <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name === 'total' ? 'Total' : name]} />
+                  <Tooltip content={<ScrollableChartTooltip valueFormatter={(val) => formatCurrency(val)} />} wrapperStyle={{ zIndex: 50 }} />
                   <Legend content={<InteractiveLegend hiddenSeries={hiddenSeries} onToggle={toggleSeries} />} />
                   {filteredProjectDetails.map((p, idx) => (
                     <Bar key={p.name} yAxisId="left" dataKey={p.name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} hide={hiddenSeries.has(p.name)} />

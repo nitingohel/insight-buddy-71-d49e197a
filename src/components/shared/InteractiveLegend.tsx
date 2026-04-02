@@ -13,14 +13,15 @@ interface InteractiveLegendProps {
 
 /**
  * Reusable interactive legend for Recharts.
- * Click a legend item to toggle series visibility.
+ * Horizontal scrollable, click to toggle series visibility.
+ * Uses many distinct colors — no repetition within reason.
  */
 const InteractiveLegend = ({ payload, hiddenSeries, onToggle }: InteractiveLegendProps) => {
   if (!payload) return null;
 
   return (
-    <div className="mt-4 max-h-24 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
-      <div className="flex flex-wrap items-center justify-center gap-1.5">
+    <div className="mt-4 overflow-x-auto overflow-y-hidden scrollbar-themed pb-1">
+      <div className="flex items-center gap-1.5 w-max px-1">
         {payload.map((entry, index) => {
           const key = entry.value || entry.dataKey || '';
           const isHidden = hiddenSeries.has(key);
@@ -29,7 +30,7 @@ const InteractiveLegend = ({ payload, hiddenSeries, onToggle }: InteractiveLegen
             <button
               key={index}
               onClick={() => onToggle(key)}
-              className="flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium transition-all duration-200 hover:scale-[1.02] select-none"
+              className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-all duration-200 hover:scale-[1.02] select-none whitespace-nowrap shrink-0"
               style={{
                 opacity: isHidden ? 0.35 : 1,
                 background: isHidden ? 'hsl(var(--muted))' : `${entry.color}15`,
