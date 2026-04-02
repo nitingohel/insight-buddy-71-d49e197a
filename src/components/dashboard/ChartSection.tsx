@@ -8,6 +8,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, Legend, ComposedChart, Area
 } from 'recharts';
+import InteractiveLegend, { useHiddenSeries } from '@/components/shared/InteractiveLegend';
 
 interface ChartSectionProps {
   activeTab: 'users' | 'platforms' | 'projects';
