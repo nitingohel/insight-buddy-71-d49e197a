@@ -1,26 +1,28 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { roles as allRoles } from '@/data/mockData';
-import { Plus, Edit, Trash2, Shield } from 'lucide-react';
+import { Plus, Edit, Trash2, Shield, Eye } from 'lucide-react';
 import type { Role } from '@/data/mockData';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 
 const ALL_PERMISSIONS = [
-  'View_dashboard', 'View_users', 'Create_users', 'Edit_users',
-  'View_roles', 'Create_roles', 'Edit_roles',
+  'View_dashboard', 'Manage_dashboard',
+  'View_users', 'Create_users', 'Edit_users', 'Delete_users',
+  'View_roles', 'Create_roles', 'Edit_roles', 'Delete_roles',
   'View_projects', 'Create_projects', 'Edit_projects', 'Delete_projects',
-  'View_platforms',
+  'View_platforms', 'Edit_platforms', 'Delete_platforms',
   'View_performance_entries', 'Create_performance_entries', 'Edit_performance_entries', 'Delete_performance_entries',
-  'Team_spend', 'Spend_chart', 'Spend_chart_report', 'Platform_spend_report',
-  'Monthly_spend', 'Quarterly_spend_report', 'Project_spend_report',
   'Export_performance_entries', 'Import_performance_entries',
-  'Team_spend_report', 'View_reports',
+  'Team_spend', 'Spend_chart', 'Spend_chart_report', 'Platform_spend_report',
+  'Monthly_spend', 'Quarterly_spend', 'Quarterly_spend_report', 'Project_spend_report',
+  'Team_spend_report', 'View_reports', 'View_email_histories',
 ];
 
 const permissionToModule = (perm: string) => {
@@ -29,8 +31,8 @@ const permissionToModule = (perm: string) => {
   if (perm.includes('roles')) return 'Roles';
   if (perm.includes('projects')) return 'Projects';
   if (perm.includes('platforms')) return 'Platforms';
-  if (perm.includes('performance')) return 'Performance';
-  if (perm.includes('report') || perm.includes('spend') || perm.includes('chart')) return 'Reports';
+  if (perm.includes('performance') || perm.includes('Export') || perm.includes('Import')) return 'Performance';
+  if (perm.includes('report') || perm.includes('spend') || perm.includes('chart') || perm.includes('email')) return 'Reports';
   return 'Other';
 };
 
@@ -39,8 +41,8 @@ const Roles = () => {
     allRoles.map(r => ({
       ...r,
       detailedPermissions: Object.entries(r.permissions)
-        .filter(([, v]) => v === 'Full')
-        .flatMap(([k]) => ALL_PERMISSIONS.filter(p => permissionToModule(p) === k))
+        .filter(([, v]) => v !== 'None')
+        .map(([k]) => k)
     }))
   );
   const [showDialog, setShowDialog] = useState(false);
@@ -48,6 +50,7 @@ const Roles = () => {
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [formName, setFormName] = useState('');
   const [formPerms, setFormPerms] = useState<string[]>([]);
+  const [selectedRoleId, setSelectedRoleId] = useState<string>('all');
 
   const openCreate = () => {
     setEditRole(null);
@@ -98,8 +101,13 @@ const Roles = () => {
 
   const deleteRole = (id: string) => { setRoleList(prev => prev.filter(r => r.id !== id)); setDeleteConfirm(null); };
 
-  const totalPages = Math.max(1, Math.ceil(roleList.length / perPage));
-  const paginatedRoles = roleList.slice((page - 1) * perPage, page * perPage);
+  const displayedRoles = useMemo(() => {
+    if (selectedRoleId === 'all') return roleList;
+    return roleList.filter(r => r.id === selectedRoleId);
+  }, [roleList, selectedRoleId]);
+
+  const totalPages = Math.max(1, Math.ceil(displayedRoles.length / perPage));
+  const paginatedRoles = displayedRoles.slice((page - 1) * perPage, page * perPage);
 
   const groupedPerms = ALL_PERMISSIONS.reduce((acc, p) => {
     const mod = permissionToModule(p);
@@ -108,6 +116,12 @@ const Roles = () => {
     return acc;
   }, {} as Record<string, string[]>);
 
+  // Selected role for detail view
+  const selectedRoleDetail = useMemo(() => {
+    if (selectedRoleId === 'all') return null;
+    return roleList.find(r => r.id === selectedRoleId) || null;
+  }, [roleList, selectedRoleId]);
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
@@ -115,8 +129,63 @@ const Roles = () => {
           <h1 className="text-2xl font-display font-bold">Roles & Permissions</h1>
           <p className="text-sm text-muted-foreground">Define access levels for each role</p>
         </div>
-        <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Create Role</Button>
+        <div className="flex items-center gap-3">
+          <Select value={selectedRoleId} onValueChange={v => { setSelectedRoleId(v); setPage(1); }}>
+            <SelectTrigger className="w-[200px]">
+              <SelectValue placeholder="Filter by role" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Roles</SelectItem>
+              {roleList.map(r => (
+                <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Create Role</Button>
+        </div>
       </div>
+
+      {/* Selected Role Permission Detail */}
+      {selectedRoleDetail && (
+        <Card className="border-primary/20 bg-primary/5">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <Shield className="w-5 h-5 text-primary" />
+                <div>
+                  <h3 className="font-display font-semibold text-lg">{selectedRoleDetail.name}</h3>
+                  <p className="text-xs text-muted-foreground">{selectedRoleDetail.type} Role — {selectedRoleDetail.userCount} user{selectedRoleDetail.userCount !== 1 ? 's' : ''}</p>
+                </div>
+              </div>
+              <Badge variant={selectedRoleDetail.type === 'System' ? 'default' : 'secondary'}>{selectedRoleDetail.type}</Badge>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+              {Object.entries(groupedPerms).map(([module, perms]) => (
+                <div key={module} className="space-y-1">
+                  <h4 className="text-xs font-semibold text-primary uppercase tracking-wider">{module}</h4>
+                  {perms.map(perm => {
+                    const level = selectedRoleDetail.permissions[perm] || selectedRoleDetail.detailedPermissions?.includes(perm) ? 'Full' : 'None';
+                    const hasIt = selectedRoleDetail.detailedPermissions?.includes(perm) ||
+                      selectedRoleDetail.permissions[perm] === 'Full' ||
+                      selectedRoleDetail.permissions[perm] === 'View';
+                    return (
+                      <div key={perm} className="flex items-center justify-between py-1 px-2 rounded bg-background/60">
+                        <span className="text-[11px]">{perm.replace(/_/g, ' ')}</span>
+                        <Badge
+                          variant={hasIt ? 'default' : 'outline'}
+                          className={`text-[9px] h-4 ${!hasIt ? 'text-muted-foreground opacity-50' : ''}`}
+                        >
+                          {hasIt ? '✓' : 'None'}
+                        </Badge>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Role List */}
       <Card>
@@ -143,17 +212,23 @@ const Roles = () => {
                   <TableCell><Badge variant={role.type === 'System' ? 'default' : 'secondary'}>{role.type}</Badge></TableCell>
                   <TableCell className="text-sm">{role.userCount} user{role.userCount !== 1 ? 's' : ''}</TableCell>
                   <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {Object.entries(role.permissions).filter(([, v]) => v !== 'None').slice(0, 5).map(([k, v]) => (
-                        <Badge key={k} variant={v === 'Full' ? 'default' : 'outline'} className="text-[10px]">{k}: {v}</Badge>
+                    <div className="flex flex-wrap gap-1 max-w-md">
+                      {Object.entries(role.permissions).map(([k, v]) => (
+                        <Badge
+                          key={k}
+                          variant={v === 'Full' ? 'default' : v === 'View' ? 'secondary' : 'outline'}
+                          className={`text-[10px] ${v === 'None' ? 'opacity-40' : ''}`}
+                        >
+                          {k}: {v}
+                        </Badge>
                       ))}
-                      {Object.entries(role.permissions).filter(([, v]) => v !== 'None').length > 5 && (
-                        <Badge variant="outline" className="text-[10px]">+{Object.entries(role.permissions).filter(([, v]) => v !== 'None').length - 5} more</Badge>
-                      )}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-1">
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedRoleId(role.id)} title="View permissions">
+                        <Eye className="w-3.5 h-3.5" />
+                      </Button>
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(role)}><Edit className="w-3.5 h-3.5" /></Button>
                       {role.type !== 'System' && (
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(role.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
@@ -167,36 +242,11 @@ const Roles = () => {
         </CardContent>
       </Card>
 
-      <AdvancedPagination page={page} totalPages={totalPages} totalItems={roleList.length} perPage={perPage} onPageChange={setPage} onPerPageChange={setPerPage} />
-
-      {/* Role Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {roleList.map(role => (
-          <Card key={role.id} className="hover:shadow-md transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="font-display font-semibold text-lg">{role.name}</h3>
-                  <p className="text-xs text-muted-foreground">{role.type} Role — {role.userCount} user{role.userCount > 1 ? 's' : ''}</p>
-                </div>
-                <Badge variant={role.type === 'System' ? 'default' : 'secondary'}>{role.type}</Badge>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {Object.entries(role.permissions).map(([module, level]) => (
-                  <div key={module} className="flex items-center justify-between py-1.5 px-2 rounded bg-muted/50">
-                    <span className="text-xs font-medium">{module}</span>
-                    <Badge variant={level === 'Full' ? 'default' : level === 'View' ? 'secondary' : 'outline'} className="text-[10px] h-5">{level}</Badge>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <AdvancedPagination page={page} totalPages={totalPages} totalItems={displayedRoles.length} perPage={perPage} onPageChange={setPage} onPerPageChange={setPerPage} />
 
       {/* Create/Edit Dialog */}
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto scrollbar-themed">
           <DialogHeader><DialogTitle>{editRole ? 'Edit Role' : 'Create New Role'}</DialogTitle></DialogHeader>
           <div className="space-y-6">
             <div>
