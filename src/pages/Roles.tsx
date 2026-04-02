@@ -11,6 +11,7 @@ import { roles as allRoles } from '@/data/mockData';
 import { Plus, Edit, Trash2, Shield, Eye } from 'lucide-react';
 import type { Role } from '@/data/mockData';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
+import PermissionGate from '@/components/shared/PermissionGate';
 
 const ALL_PERMISSIONS = [
   'View_dashboard', 'Manage_dashboard',
