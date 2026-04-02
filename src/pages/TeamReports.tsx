@@ -283,8 +283,8 @@ const TeamReports = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold">User Reports</h1>
-          <p className="text-sm text-muted-foreground">Performance breakdown by team member</p>
+          <h1 className="text-2xl font-display font-bold">Team Reports</h1>
+          <p className="text-sm text-muted-foreground">Performance breakdown by team</p>
         </div>
         <Button variant="outline" size="sm"><Download className="w-4 h-4 mr-1" />Export CSV</Button>
       </div>
