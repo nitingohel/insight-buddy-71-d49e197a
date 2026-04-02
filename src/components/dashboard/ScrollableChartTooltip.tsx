@@ -11,6 +11,11 @@ interface ScrollableChartTooltipProps {
   valueFormatter?: (value: number, name: string) => string;
 }
 
+/**
+ * Scrollable chart tooltip - NOT sticky.
+ * Uses position: relative (default) so it flows with the chart cursor.
+ * Fixed max-height with scrollbar for large datasets.
+ */
 const ScrollableChartTooltip = ({
   active,
   label,
@@ -26,13 +31,13 @@ const ScrollableChartTooltip = ({
   if (!items.length) return null;
 
   return (
-    <div className="w-[280px] overflow-hidden rounded-xl border border-border bg-card/95 shadow-xl backdrop-blur-sm">
+    <div className="w-[280px] overflow-hidden rounded-xl border border-border bg-card/95 shadow-xl backdrop-blur-sm pointer-events-auto">
       <div className="border-b border-border/60 px-3 py-2">
         <p className="text-sm font-semibold text-foreground">{label}</p>
         <p className="text-[11px] text-muted-foreground">{items.length} visible values</p>
       </div>
 
-      <div className="max-h-64 overflow-y-auto scrollbar-thin px-3 py-2">
+      <div className="max-h-48 overflow-y-auto scrollbar-themed px-3 py-2">
         <div className="space-y-1.5">
           {items.map((item, index) => {
             const rawValue = typeof item.value === 'number' ? item.value : Number(item.value ?? 0);
