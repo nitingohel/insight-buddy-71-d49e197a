@@ -3,19 +3,21 @@ import { useNavigate } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Bell, Search, Moon, Sun, User } from 'lucide-react';
-import { notifications } from '@/data/mockData';
+import { useAppSelector, useAppDispatch } from '@/store';
+import { markAllAsRead } from '@/store/slices/notificationsSlice';
+import { Bell, Search, Moon, Sun } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 export const AppLayout = ({ children }: { children: ReactNode }) => {
   const { proxyUser, exitProxy, currentUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const notifications = useAppSelector(state => state.notifications.list);
   const [showNotifs, setShowNotifs] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
   const unread = notifications.filter(n => !n.read).length;
 
-  // Close notifs on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) setShowNotifs(false);
@@ -37,14 +39,12 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
     <div className="flex min-h-screen bg-background">
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Proxy banner */}
         {proxyUser && (
           <div className="bg-warning text-warning-foreground px-4 py-2 text-sm flex items-center justify-between">
             <span>👁 Viewing as <strong>{proxyUser.name}</strong> ({proxyUser.role})</span>
             <button onClick={exitProxy} className="underline font-medium">Exit Proxy</button>
           </div>
         )}
-        {/* Top bar */}
         <header className="sticky top-0 z-30 bg-background/80 backdrop-blur border-b border-border px-6 py-3 flex items-center gap-4">
           <div className="flex-1 flex items-center gap-3">
             <div className="relative max-w-md flex-1">
@@ -85,12 +85,11 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
                   ))}
                 </div>
                 <div className="p-2 border-t border-border text-center">
-                  <button className="text-xs text-primary hover:underline">Mark all as read</button>
+                  <button onClick={() => dispatch(markAllAsRead())} className="text-xs text-primary hover:underline">Mark all as read</button>
                 </div>
               </div>
             )}
           </div>
-          {/* Profile quick access */}
           <button
             onClick={() => navigate('/settings')}
             className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-muted transition-colors"
@@ -100,7 +99,6 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
             </div>
           </button>
         </header>
-        {/* Content */}
         <main className="flex-1 p-6 overflow-auto">
           {children}
         </main>
