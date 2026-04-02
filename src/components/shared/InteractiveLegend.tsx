@@ -19,8 +19,8 @@ const InteractiveLegend = ({ payload, hiddenSeries, onToggle }: InteractiveLegen
   if (!payload) return null;
 
   return (
-    <div className="mt-4 max-h-[140px] overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent pr-1">
-      <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="mt-4 max-h-24 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         {payload.map((entry, index) => {
           const key = entry.value || entry.dataKey || '';
           const isHidden = hiddenSeries.has(key);
@@ -29,7 +29,7 @@ const InteractiveLegend = ({ payload, hiddenSeries, onToggle }: InteractiveLegen
             <button
               key={index}
               onClick={() => onToggle(key)}
-              className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium transition-all duration-200 cursor-pointer hover:scale-105 select-none"
+              className="flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium transition-all duration-200 hover:scale-[1.02] select-none"
               style={{
                 opacity: isHidden ? 0.35 : 1,
                 background: isHidden ? 'hsl(var(--muted))' : `${entry.color}15`,
@@ -39,7 +39,7 @@ const InteractiveLegend = ({ payload, hiddenSeries, onToggle }: InteractiveLegen
               }}
             >
               <span
-                className="w-2 h-2 rounded-full shrink-0"
+                className="h-2 w-2 shrink-0 rounded-full"
                 style={{
                   background: isHidden ? 'hsl(var(--muted-foreground))' : entry.color,
                 }}
