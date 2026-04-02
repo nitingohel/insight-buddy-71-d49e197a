@@ -36,6 +36,7 @@ const TeamReports = () => {
   const [leaderPage, setLeaderPage] = useState(1);
   const [leaderPerPage, setLeaderPerPage] = useState(10);
   const { proxyLogin } = useAuth();
+  const { hiddenSeries, toggleSeries } = useHiddenSeries();
 
   const toggleUser = (id: string) => {
     setSelectedUsers(prev => prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]);
