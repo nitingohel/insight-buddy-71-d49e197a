@@ -297,7 +297,7 @@ const TeamReports = () => {
         selectedItems={selectedUsers}
         onToggleItem={toggleUser}
         onSelectAll={() => setSelectedUsers([])}
-        selectLabel="Users"
+        selectLabel="Team Members"
       />
 
       {/* KPI Cards - always show ALL data */}
