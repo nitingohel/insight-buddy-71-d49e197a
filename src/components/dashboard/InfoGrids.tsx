@@ -116,8 +116,8 @@ const InfoGrids = () => {
       </Card>
 
       {/* Top Spend Projects Chart */}
-      <Card className="border-border/50">
-        <CardContent className="p-5">
+      <Card className="border-border/50 h-full">
+        <CardContent className="p-5 h-full">
           <div className="flex items-center gap-2 mb-4">
             <TrendingUp className="w-4 h-4 text-primary" />
             <h4 className="font-display font-semibold">Top Spenders</h4>
