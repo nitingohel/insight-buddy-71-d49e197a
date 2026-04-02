@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/badge';
 import KpiCards from '@/components/dashboard/KpiCards';
 import DashboardTabs from '@/components/dashboard/DashboardTabs';
 import ChartSection from '@/components/dashboard/ChartSection';
-import InfoGrids from '@/components/dashboard/InfoGrids';
 
 const Dashboard = () => {
   const { currentUser, proxyUser } = useAuth();
@@ -29,9 +28,6 @@ const Dashboard = () => {
 
       {/* Chart Section */}
       <ChartSection activeTab={activeTab} />
-
-      {/* Info Grids */}
-      <InfoGrids activeTab={activeTab} />
     </div>
   );
 };
