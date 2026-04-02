@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePermissions } from "@/hooks/usePermissions";
 import {
   LayoutDashboard,
   Users,
@@ -19,28 +20,36 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-const navItems = [
-  { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+interface NavItem {
+  path?: string;
+  label: string;
+  icon: any;
+  type?: 'group';
+  children?: NavItem[];
+  permKey?: string; // permission key required to view this item
+}
+
+const allNavItems: NavItem[] = [
+  { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard, permKey: "View_dashboard" },
   {
     label: "Management",
-    type: "group" as const,
+    type: "group",
     icon: Settings,
     children: [
-      { path: "/users", label: "Users", icon: Users },
-      { path: "/roles", label: "Roles & Permissions", icon: Shield },
-      { path: "/platforms", label: "Platforms", icon: Globe },
-      { path: "/projects", label: "Projects", icon: FolderKanban },
+      { path: "/users", label: "Users", icon: Users, permKey: "View_users" },
+      { path: "/roles", label: "Roles & Permissions", icon: Shield, permKey: "View_roles" },
+      { path: "/platforms", label: "Platforms", icon: Globe, permKey: "View_platforms" },
+      { path: "/projects", label: "Projects", icon: FolderKanban, permKey: "View_projects" },
     ],
   },
-  // { path: '/performance', label: 'Performance Entry', icon: BarChart3 },
   {
     label: "Reports",
-    type: "group" as const,
+    type: "group",
     icon: FileText,
     children: [
-      { path: "/reports/team", label: "Team Reports", icon: Users },
-      { path: "/reports/platform", label: "Platform Reports", icon: Globe },
-      { path: "/reports/project", label: "Project Reports", icon: FolderKanban },
+      { path: "/reports/team", label: "Team Reports", icon: Users, permKey: "Team_spend_report" },
+      { path: "/reports/platform", label: "Platform Reports", icon: Globe, permKey: "Platform_spend_report" },
+      { path: "/reports/project", label: "Project Reports", icon: FolderKanban, permKey: "Project_spend_report" },
     ],
   },
   { path: "/settings", label: "Settings", icon: Settings },
@@ -51,8 +60,27 @@ export const Sidebar = () => {
   const [openGroups, setOpenGroups] = useState<string[]>(["Management"]);
   const location = useLocation();
   const { currentUser, proxyUser, logout, exitProxy } = useAuth();
+  const { canView, isSuperAdmin } = usePermissions();
 
   const activeUser = proxyUser || currentUser;
+
+  // Filter nav items based on permissions
+  const navItems = useMemo(() => {
+    // Super admins and admins see everything
+    if (isSuperAdmin) return allNavItems;
+
+    return allNavItems.map(item => {
+      if (item.type === 'group' && item.children) {
+        const visibleChildren = item.children.filter(child =>
+          !child.permKey || canView(child.permKey)
+        );
+        if (visibleChildren.length === 0) return null;
+        return { ...item, children: visibleChildren };
+      }
+      if (item.permKey && !canView(item.permKey)) return null;
+      return item;
+    }).filter(Boolean) as NavItem[];
+  }, [isSuperAdmin, canView]);
 
   const toggleGroup = (label: string) => {
     setOpenGroups((prev) => (prev.includes(label) ? prev.filter((g) => g !== label) : [...prev, label]));
@@ -94,7 +122,7 @@ export const Sidebar = () => {
       )}
 
       {/* Nav */}
-      <nav className="flex-1 overflow-y-auto scrollbar-thin py-3 px-2 space-y-0.5">
+      <nav className="flex-1 overflow-y-auto scrollbar-themed py-3 px-2 space-y-0.5">
         {navItems.map((item, i) => {
           if (item.type === "group" && item.children) {
             const Icon = item.icon!;
@@ -144,7 +172,7 @@ export const Sidebar = () => {
                         return (
                           <Link
                             key={j}
-                            to={child.path}
+                            to={child.path!}
                             className={cn(
                               "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-200 relative",
                               isActive
