@@ -4,7 +4,7 @@
  * In production, replace mock logic with real API calls
  */
 
-import { users } from '@/data/mockData';
+import { users, roles } from '@/data/mockData';
 import type { User, AuthTokens } from '@/types';
 import {
   generateTokens,
