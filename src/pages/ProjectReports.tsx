@@ -10,6 +10,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import ReportFilters from '@/components/shared/ReportFilters';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 import InteractiveLegend, { useHiddenSeries } from '@/components/shared/InteractiveLegend';
+import ScrollableChartTooltip from '@/components/dashboard/ScrollableChartTooltip';
 
 // Extended color palette - 16 distinct colors to avoid repetition for 54 projects
 const EXTENDED_HUES = [22, 177, 45, 192, 350, 280, 30, 160, 120, 250, 10, 200, 60, 310, 80, 140];
