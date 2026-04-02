@@ -12,6 +12,7 @@ import SwitchUserDropdown from '@/components/shared/SwitchUserDropdown';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, ComposedChart, Area, Legend } from 'recharts';
 import GlassTabs from '@/components/shared/GlassTabs';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
+import InteractiveLegend, { useHiddenSeries } from '@/components/shared/InteractiveLegend';
 
 const COLORS = [
   'hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))',

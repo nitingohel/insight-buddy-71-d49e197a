@@ -9,6 +9,7 @@ import { Download, Eye, DollarSign, TrendingUp, Target, Layers, BarChart3 } from
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ComposedChart, Line, Area, Legend } from 'recharts';
 import ReportFilters from '@/components/shared/ReportFilters';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
+import InteractiveLegend, { useHiddenSeries } from '@/components/shared/InteractiveLegend';
 
 const COLORS = [
   'hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))',
