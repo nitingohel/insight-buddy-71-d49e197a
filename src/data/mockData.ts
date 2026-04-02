@@ -197,7 +197,7 @@ export const roles: Role[] = [
     View_dashboard: 'View', View_users: 'View', Create_users: 'Full', Edit_users: 'Full', Delete_users: 'Full',
     View_projects: 'View', Create_projects: 'Full', Edit_projects: 'Full', Delete_projects: 'Full', View_platforms: 'View'
   }},
-  { id: '4', name: 'Super-admin', type: 'System', userCount: 1, permissions: {
+  { id: '4', name: 'Super Admin', type: 'System', userCount: 1, permissions: {
     View_dashboard: 'Full', Manage_dashboard: 'Full', View_users: 'Full', Create_users: 'Full', Edit_users: 'Full', Delete_users: 'Full',
     View_roles: 'Full', Create_roles: 'Full', Edit_roles: 'Full', Delete_roles: 'Full',
     View_projects: 'Full', Create_projects: 'Full', Edit_projects: 'Full', Delete_projects: 'Full',
