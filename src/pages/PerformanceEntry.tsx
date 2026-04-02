@@ -10,6 +10,7 @@ import { performanceEntries as allEntries, projects, platforms } from '@/data/mo
 import { Search, Plus, Upload, Download, Edit, Trash2, Eye, FileDown } from 'lucide-react';
 import type { PerformanceEntry } from '@/data/mockData';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
+import PermissionGate from '@/components/shared/PermissionGate';
 
 // Generate more mock data
 const generateEntries = (): PerformanceEntry[] => {
