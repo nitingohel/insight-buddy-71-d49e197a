@@ -11,6 +11,7 @@ import { users as allUsers, platforms, roles, projects, chartData } from "@/data
 import { useAuth } from "@/contexts/AuthContext";
 import { Search, Plus, Download, Edit, Trash2, Eye, ArrowLeft, TrendingUp, FolderKanban } from "lucide-react";
 import SwitchUserDropdown from "@/components/shared/SwitchUserDropdown";
+import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
 import AdvancedPagination from "@/components/shared/AdvancedPagination";
 import GlassTabs from "@/components/shared/GlassTabs";
