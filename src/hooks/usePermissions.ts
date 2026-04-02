@@ -25,7 +25,7 @@ export const usePermissions = () => {
   const canView = (permKey: string) => hasPermission(permKey, 'View');
   const canEdit = (permKey: string) => hasPermission(permKey, 'Full');
 
-  const isSuperAdmin = activeRole?.name === 'Super-admin' || activeRole?.name === 'Admin';
+  const isSuperAdmin = activeRole?.name === 'Super Admin' || activeRole?.name === 'Super-admin' || activeRole?.name === 'Admin';
 
   return { activeUser, activeRole, hasPermission, canView, canEdit, isSuperAdmin };
 };
