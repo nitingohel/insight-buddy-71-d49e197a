@@ -142,9 +142,9 @@ const InfoGrids = ({ activeTab }: InfoGridsProps) => {
       <Card className="border-border/50">
         <CardContent className="p-5">
           <h4 className="font-display font-semibold mb-4">Platform Spend Share</h4>
-          <ResponsiveContainer width="100%" height={180}>
+          <ResponsiveContainer width="100%" height={200}>
             <PieChart>
-              <Pie data={chartData.platformSpendShare} cx="50%" cy="50%" outerRadius={70} innerRadius={40} dataKey="value" label={({ name, value }) => `${name} ${value}%`} labelLine={{ strokeWidth: 1 }}>
+              <Pie data={chartData.platformSpendShare} cx="50%" cy="50%" outerRadius={75} innerRadius={45} dataKey="value" paddingAngle={2} label={({ name, value }) => `${value}%`} labelLine={{ strokeWidth: 1 }}>
                 {chartData.platformSpendShare.map((_, i) => (<Cell key={i} fill={COLORS[i % COLORS.length]} />))}
               </Pie>
               <Tooltip />
