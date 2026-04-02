@@ -122,7 +122,7 @@ const InfoGrids = () => {
             <TrendingUp className="w-4 h-4 text-primary" />
             <h4 className="font-display font-semibold">Top Spenders</h4>
           </div>
-          <ResponsiveContainer width="100%" height={200}>
+          <ResponsiveContainer width="100%" height={220}>
             <BarChart data={topSpendChart} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" horizontal={false} />
               <XAxis
