@@ -137,7 +137,7 @@ const InfoGrids = () => {
                   dataKey="name"
                   tick={{ fontSize: 10 }}
                   stroke="hsl(var(--muted-foreground))"
-                  width={80}
+                  width={90}
                 />
                 <Tooltip contentStyle={tooltipStyle} formatter={(v: any) => [`₹${v}L`, "Spend"]} />
                 <Bar dataKey="spend" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
