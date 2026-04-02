@@ -19,34 +19,36 @@ const InteractiveLegend = ({ payload, hiddenSeries, onToggle }: InteractiveLegen
   if (!payload) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
-      {payload.map((entry, index) => {
-        const key = entry.value || entry.dataKey || '';
-        const isHidden = hiddenSeries.has(key);
+    <div className="mt-4 max-h-[140px] overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent pr-1">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {payload.map((entry, index) => {
+          const key = entry.value || entry.dataKey || '';
+          const isHidden = hiddenSeries.has(key);
 
-        return (
-          <button
-            key={index}
-            onClick={() => onToggle(key)}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all duration-200 cursor-pointer hover:scale-105 select-none"
-            style={{
-              opacity: isHidden ? 0.35 : 1,
-              background: isHidden ? 'hsl(var(--muted))' : `${entry.color}15`,
-              border: `1.5px solid ${isHidden ? 'hsl(var(--border))' : entry.color}`,
-              textDecoration: isHidden ? 'line-through' : 'none',
-              color: isHidden ? 'hsl(var(--muted-foreground))' : entry.color,
-            }}
-          >
-            <span
-              className="w-2.5 h-2.5 rounded-full shrink-0"
+          return (
+            <button
+              key={index}
+              onClick={() => onToggle(key)}
+              className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium transition-all duration-200 cursor-pointer hover:scale-105 select-none"
               style={{
-                background: isHidden ? 'hsl(var(--muted-foreground))' : entry.color,
+                opacity: isHidden ? 0.35 : 1,
+                background: isHidden ? 'hsl(var(--muted))' : `${entry.color}15`,
+                border: `1.5px solid ${isHidden ? 'hsl(var(--border))' : entry.color}`,
+                textDecoration: isHidden ? 'line-through' : 'none',
+                color: isHidden ? 'hsl(var(--muted-foreground))' : entry.color,
               }}
-            />
-            {key}
-          </button>
-        );
-      })}
+            >
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{
+                  background: isHidden ? 'hsl(var(--muted-foreground))' : entry.color,
+                }}
+              />
+              {key}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 };
