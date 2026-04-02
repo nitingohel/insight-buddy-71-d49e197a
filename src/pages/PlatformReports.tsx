@@ -210,9 +210,9 @@ const PlatformReports = () => {
                   <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name]} />
                   <Legend />
                   {filteredPlatformDetails.map((p, idx) => (
-                    <Area key={p.name} yAxisId="left" type="monotone" dataKey={p.name} stroke={COLORS[idx % COLORS.length]} fill={COLORS[idx % COLORS.length].replace(')', ' / 0.1)')} strokeWidth={2} name={p.name} />
+                    <Area key={p.name} yAxisId="left" type="monotone" dataKey={p.name} stroke={COLORS[idx % COLORS.length]} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.25} strokeWidth={2} name={p.name} />
                   ))}
-                  <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2} dot={false} strokeDasharray="5 5" name="Total" />
+                  <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} strokeDasharray="5 5" name="Total" />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
