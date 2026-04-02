@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useState, useCallback } from 'react';
 
 interface InteractiveLegendProps {
   payload?: Array<{
@@ -70,5 +70,3 @@ export const useHiddenSeries = () => {
 
   return { hiddenSeries, toggleSeries };
 };
-
-import { useState } from 'react';
