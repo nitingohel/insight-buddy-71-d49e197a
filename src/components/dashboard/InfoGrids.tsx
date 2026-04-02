@@ -149,7 +149,7 @@ const InfoGrids = () => {
       <Card className="border-border/50">
         <CardContent className="p-5">
           <h4 className="font-display font-semibold mb-4">Platform Spend Share</h4>
-          <ResponsiveContainer width="100%" height={180}>
+          <ResponsiveContainer width="100%" height={220}>
             <PieChart>
               <Pie
                 data={chartData.platformSpendShare}
