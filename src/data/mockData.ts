@@ -182,10 +182,35 @@ export const performanceEntries: PerformanceEntry[] = [
 ];
 
 export const roles: Role[] = [
-  { id: '1', name: 'Super Admin', type: 'System', userCount: 1, permissions: { Dashboard: 'Full', Users: 'Full', Roles: 'Full', Platforms: 'Full', Projects: 'Full', Performance: 'Full', Reports: 'Full', Settings: 'Full', Connectors: 'Full' } },
-  { id: '2', name: 'Account Manager', type: 'Custom', userCount: 6, permissions: { Dashboard: 'View', Users: 'View', Roles: 'None', Platforms: 'View', Projects: 'Full', Performance: 'Full', Reports: 'View', Settings: 'View', Connectors: 'Full' } },
-  { id: '3', name: 'Media Buyer', type: 'Custom', userCount: 10, permissions: { Dashboard: 'View', Users: 'None', Roles: 'None', Platforms: 'View', Projects: 'View', Performance: 'Full', Reports: 'View', Settings: 'None', Connectors: 'None' } },
-  { id: '4', name: 'Data Analyst', type: 'Custom', userCount: 5, permissions: { Dashboard: 'View', Users: 'None', Roles: 'None', Platforms: 'View', Projects: 'View', Performance: 'View', Reports: 'Full', Settings: 'None', Connectors: 'None' } },
+  { id: '1', name: 'Admin', type: 'System', userCount: 2, permissions: {
+    View_dashboard: 'Full', View_users: 'Full', Create_users: 'Full', Edit_users: 'Full', View_roles: 'Full', Create_roles: 'Full', Edit_roles: 'Full',
+    View_projects: 'Full', Create_projects: 'Full', Edit_projects: 'Full', Delete_projects: 'Full', View_platforms: 'Full',
+    View_performance_entries: 'Full', Create_performance_entries: 'Full', Edit_performance_entries: 'Full', Delete_performance_entries: 'Full',
+    Team_spend: 'Full', Spend_chart: 'Full', Monthly_spend: 'Full', Team_spend_report: 'Full', Spend_chart_report: 'Full',
+    Project_spend_report: 'Full', Quarterly_spend_report: 'Full', View_reports: 'Full', Platform_spend_report: 'Full',
+    Export_performance_entries: 'Full', Import_performance_entries: 'Full'
+  }},
+  { id: '2', name: 'Client', type: 'Custom', userCount: 3, permissions: {
+    View_dashboard: 'View', View_platforms: 'View'
+  }},
+  { id: '3', name: 'Manager', type: 'Custom', userCount: 6, permissions: {
+    View_dashboard: 'View', View_users: 'View', Create_users: 'Full', Edit_users: 'Full', Delete_users: 'Full',
+    View_projects: 'View', Create_projects: 'Full', Edit_projects: 'Full', Delete_projects: 'Full', View_platforms: 'View'
+  }},
+  { id: '4', name: 'Super-admin', type: 'System', userCount: 1, permissions: {
+    View_dashboard: 'Full', Manage_dashboard: 'Full', View_users: 'Full', Create_users: 'Full', Edit_users: 'Full', Delete_users: 'Full',
+    View_roles: 'Full', Create_roles: 'Full', Edit_roles: 'Full', Delete_roles: 'Full',
+    View_projects: 'Full', Create_projects: 'Full', Edit_projects: 'Full', Delete_projects: 'Full',
+    View_platforms: 'Full', Edit_platforms: 'Full', Delete_platforms: 'Full',
+    View_performance_entries: 'Full', Create_performance_entries: 'Full', Edit_performance_entries: 'Full', Delete_performance_entries: 'Full',
+    Team_spend: 'Full', Spend_chart: 'Full', Monthly_spend: 'Full', Quarterly_spend: 'Full',
+    Team_spend_report: 'Full', Spend_chart_report: 'Full', Project_spend_report: 'Full',
+    View_reports: 'Full', Platform_spend_report: 'Full',
+    Export_performance_entries: 'Full', Import_performance_entries: 'Full', View_email_histories: 'Full'
+  }},
+  { id: '5', name: 'User', type: 'Custom', userCount: 12, permissions: {
+    View_dashboard: 'View', View_performance_entries: 'View', Spend_chart: 'View', Monthly_spend: 'View'
+  }},
 ];
 
 export const notifications: Notification[] = [
