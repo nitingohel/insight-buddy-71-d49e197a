@@ -11,14 +11,10 @@ import ReportFilters from '@/components/shared/ReportFilters';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 import InteractiveLegend, { useHiddenSeries } from '@/components/shared/InteractiveLegend';
 
-const COLORS = [
-  'hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))',
-  'hsl(var(--chart-5))', 'hsl(var(--chart-6))', 'hsl(var(--chart-7))', 'hsl(var(--chart-8))',
-];
-const SOFT_COLORS = [
-  'hsl(var(--chart-1-soft))', 'hsl(var(--chart-2-soft))', 'hsl(var(--chart-3-soft))', 'hsl(var(--chart-4-soft))',
-  'hsl(var(--chart-5-soft))', 'hsl(var(--chart-6-soft))', 'hsl(var(--chart-7-soft))', 'hsl(var(--chart-8-soft))',
-];
+// Extended color palette - 16 distinct colors to avoid repetition for 54 projects
+const EXTENDED_HUES = [22, 177, 45, 192, 350, 280, 30, 160, 120, 250, 10, 200, 60, 310, 80, 140];
+const COLORS = EXTENDED_HUES.map((h, i) => `hsl(${h}, ${70 + (i % 3) * 10}%, ${50 + (i % 2) * 8}%)`);
+const SOFT_COLORS = EXTENDED_HUES.map((h, i) => `hsl(${h}, ${50 + (i % 3) * 10}%, ${72 + (i % 2) * 5}%)`);
 
 const months = ['apr','may','jun','jul','aug','sep','oct','nov','dec','jan','feb','mar'] as const;
 const monthLabels = ['Apr 2025','May 2025','Jun 2025','Jul 2025','Aug 2025','Sep 2025','Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026'];
