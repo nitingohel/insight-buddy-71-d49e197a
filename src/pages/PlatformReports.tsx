@@ -230,7 +230,7 @@ const PlatformReports = () => {
                   {filteredPlatformDetails.map((p, idx) => (
                     <Bar key={p.name} yAxisId="left" dataKey={p.name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} />
                   ))}
-                  <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
+                  <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
