@@ -766,7 +766,7 @@ const Users = () => {
           <DialogHeader>
             <DialogTitle>{editUser ? "Edit User" : "Create New User"}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 max-h-[60vh] px-1 overflow-y-auto">
+          <div className="space-y-4 max-h-[60vh] px-1 pb-1 overflow-y-auto">
             <div>
               <label className="text-sm font-medium mb-1 block">Full Name *</label>
               <Input value={formData.name} onChange={(e) => setFormData((f) => ({ ...f, name: e.target.value }))} />
