@@ -123,16 +123,7 @@ const PlatformReports = () => {
         <Button variant="outline" size="sm"><Download className="w-4 h-4 mr-1" />Export CSV</Button>
       </div>
 
-      {/* Filters */}
-      <ReportFilters
-        sortBy={sortBy}
-        onSortByChange={setSortBy}
-        items={platforms.map(p => ({ id: p.name, label: p.name }))}
-        selectedItems={selectedPlatforms}
-        onToggleItem={togglePlatform}
-        onSelectAll={() => setSelectedPlatforms([])}
-        selectLabel="Platforms"
-      />
+      {/* KPIs - always ALL data */}
 
       {/* KPIs - always ALL data */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -184,15 +175,25 @@ const PlatformReports = () => {
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
             <h3 className="font-display font-semibold text-lg">Platform Reports - 2026</h3>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button size="sm" variant={chartView === 'monthly' ? 'default' : 'outline'} onClick={() => setChartView('monthly')} className="gap-1.5">
                 <TrendingUp className="w-4 h-4" />
                 Monthly Performance Graph
               </Button>
               <Button size="sm" variant={chartView === 'quarterly' ? 'default' : 'outline'} onClick={() => setChartView('quarterly')} className="gap-1.5">
                 <BarChart3 className="w-4 h-4" />
-                Quarterly Team Spend
+                Quarterly Platform Spend
               </Button>
+              <div className="h-6 w-px bg-border mx-1" />
+              <ReportFilters
+                sortBy={sortBy}
+                onSortByChange={setSortBy}
+                items={platforms.map(p => ({ id: p.name, label: p.name }))}
+                selectedItems={selectedPlatforms}
+                onToggleItem={togglePlatform}
+                onSelectAll={() => setSelectedPlatforms([])}
+                selectLabel="Platforms"
+              />
             </div>
           </div>
 

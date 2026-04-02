@@ -145,7 +145,7 @@ const Roles = () => {
         </div>
       </div>
 
-      {/* Selected Role Permission Detail */}
+      {/* Selected Role Permission Detail — show ALL permissions with None */}
       {selectedRoleDetail && (
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="p-6">
@@ -159,23 +159,23 @@ const Roles = () => {
               </div>
               <Badge variant={selectedRoleDetail.type === 'System' ? 'default' : 'secondary'}>{selectedRoleDetail.type}</Badge>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {Object.entries(groupedPerms).map(([module, perms]) => (
-                <div key={module} className="space-y-1">
-                  <h4 className="text-xs font-semibold text-primary uppercase tracking-wider">{module}</h4>
+                <div key={module} className="space-y-1.5">
+                  <h4 className="text-xs font-semibold text-primary uppercase tracking-wider border-b border-primary/20 pb-1">{module}</h4>
                   {perms.map(perm => {
-                    const level = selectedRoleDetail.permissions[perm] || selectedRoleDetail.detailedPermissions?.includes(perm) ? 'Full' : 'None';
                     const hasIt = selectedRoleDetail.detailedPermissions?.includes(perm) ||
                       selectedRoleDetail.permissions[perm] === 'Full' ||
                       selectedRoleDetail.permissions[perm] === 'View';
+                    const level = selectedRoleDetail.permissions[perm] || 'None';
                     return (
                       <div key={perm} className="flex items-center justify-between py-1 px-2 rounded bg-background/60">
                         <span className="text-[11px]">{perm.replace(/_/g, ' ')}</span>
                         <Badge
                           variant={hasIt ? 'default' : 'outline'}
-                          className={`text-[9px] h-4 ${!hasIt ? 'text-muted-foreground opacity-50' : ''}`}
+                          className={`text-[9px] h-4 ${!hasIt ? 'text-muted-foreground opacity-50 border-destructive/30' : ''}`}
                         >
-                          {hasIt ? '✓' : 'None'}
+                          {hasIt ? (level === 'Full' ? 'Full' : level === 'View' ? 'View' : '✓') : 'None'}
                         </Badge>
                       </div>
                     );
@@ -201,42 +201,62 @@ const Roles = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedRoles.map(role => (
-                <TableRow key={role.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Shield className="w-4 h-4 text-primary" />
-                      <span className="font-medium">{role.name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell><Badge variant={role.type === 'System' ? 'default' : 'secondary'}>{role.type}</Badge></TableCell>
-                  <TableCell className="text-sm">{role.userCount} user{role.userCount !== 1 ? 's' : ''}</TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1 max-w-md">
-                      {Object.entries(role.permissions).map(([k, v]) => (
-                        <Badge
-                          key={k}
-                          variant={v === 'Full' ? 'default' : v === 'View' ? 'secondary' : 'outline'}
-                          className={`text-[10px] ${v === 'None' ? 'opacity-40' : ''}`}
-                        >
-                          {k}: {v}
-                        </Badge>
-                      ))}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex gap-1">
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedRoleId(role.id)} title="View permissions">
-                        <Eye className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(role)}><Edit className="w-3.5 h-3.5" /></Button>
-                      {role.type !== 'System' && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(role.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {paginatedRoles.map(role => {
+                // Show ALL permissions with proper levels
+                const allPermEntries = ALL_PERMISSIONS.map(perm => {
+                  const level = role.permissions[perm] || 'None';
+                  const hasIt = role.detailedPermissions?.includes(perm) || level === 'Full' || level === 'View';
+                  return { perm, level: hasIt ? level : 'None' };
+                });
+                // Group by module for summary
+                const moduleSummary: Record<string, string> = {};
+                Object.entries(groupedPerms).forEach(([mod, perms]) => {
+                  const granted = perms.filter(p => {
+                    const lvl = role.permissions[p];
+                    return lvl === 'Full' || lvl === 'View' || role.detailedPermissions?.includes(p);
+                  });
+                  if (granted.length === 0) moduleSummary[mod] = 'None';
+                  else if (granted.length === perms.length) moduleSummary[mod] = 'Full';
+                  else moduleSummary[mod] = 'View';
+                });
+
+                return (
+                  <TableRow key={role.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Shield className="w-4 h-4 text-primary" />
+                        <span className="font-medium">{role.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell><Badge variant={role.type === 'System' ? 'default' : 'secondary'}>{role.type}</Badge></TableCell>
+                    <TableCell className="text-sm">{role.userCount} user{role.userCount !== 1 ? 's' : ''}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1 max-w-md">
+                        {Object.entries(moduleSummary).map(([k, v]) => (
+                          <Badge
+                            key={k}
+                            variant={v === 'Full' ? 'default' : v === 'View' ? 'secondary' : 'outline'}
+                            className={`text-[10px] ${v === 'None' ? 'opacity-40 border-destructive/30' : ''}`}
+                          >
+                            {k}: {v}
+                          </Badge>
+                        ))}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedRoleId(role.id)} title="View permissions">
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(role)}><Edit className="w-3.5 h-3.5" /></Button>
+                        {role.type !== 'System' && (
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(role.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>
