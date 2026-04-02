@@ -195,11 +195,11 @@ const ProjectReports = () => {
                   <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
                   <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
                   <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
-                  <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => {
-                    if (name.includes('Spend') || name.includes('Revenue')) return [formatCurrency(val), name];
-                    if (name.includes('Leads')) return [val.toLocaleString('en-IN'), name];
-                    return [val, name];
-                  }} />
+                  <Tooltip content={<ScrollableChartTooltip valueFormatter={(val, name) => {
+                    if (name.includes('Spend') || name.includes('Revenue')) return formatCurrency(val);
+                    if (name.includes('Leads')) return val.toLocaleString('en-IN');
+                    return String(val);
+                  }} />} wrapperStyle={{ zIndex: 50 }} />
                   <Legend content={<InteractiveLegend hiddenSeries={hiddenSeries} onToggle={toggleSeries} />} />
                   <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(var(--metric-spend))" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" hide={hiddenSeries.has('Spend (₹)')} />
                   <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(var(--metric-revenue))" fill="hsl(var(--metric-revenue) / 0.15)" strokeWidth={2} name="Revenue (₹)" hide={hiddenSeries.has('Revenue (₹)')} />
