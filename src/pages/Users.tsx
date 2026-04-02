@@ -747,12 +747,16 @@ const Users = () => {
                   <Eye className="w-3 h-3 mr-1" />
                   View
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => openEdit(u)}>
-                  Edit
-                </Button>
-                <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteConfirm(u.id)}>
-                  Delete
-                </Button>
+                <PermissionGate permission="Edit_users">
+                  <Button variant="outline" size="sm" onClick={() => openEdit(u)}>
+                    Edit
+                  </Button>
+                </PermissionGate>
+                <PermissionGate permission="Delete_users">
+                  <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteConfirm(u.id)}>
+                    Delete
+                  </Button>
+                </PermissionGate>
               </div>
             </CardContent>
           </Card>
