@@ -122,26 +122,28 @@ const InfoGrids = () => {
             <TrendingUp className="w-4 h-4 text-primary" />
             <h4 className="font-display font-semibold">Top Spenders</h4>
           </div>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={topSpendChart} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" horizontal={false} />
-              <XAxis
-                type="number"
-                tick={{ fontSize: 10 }}
-                stroke="hsl(var(--muted-foreground))"
-                tickFormatter={(v) => `₹${v}L`}
-              />
-              <YAxis
-                type="category"
-                dataKey="name"
-                tick={{ fontSize: 10 }}
-                stroke="hsl(var(--muted-foreground))"
-                width={80}
-              />
-              <Tooltip contentStyle={tooltipStyle} formatter={(v: any) => [`₹${v}L`, "Spend"]} />
-              <Bar dataKey="spend" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <div className="h-full flex justify-center items-center">
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={topSpendChart} layout="vertical">
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" horizontal={false} />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 10 }}
+                  stroke="hsl(var(--muted-foreground))"
+                  tickFormatter={(v) => `₹${v}L`}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  tick={{ fontSize: 10 }}
+                  stroke="hsl(var(--muted-foreground))"
+                  width={80}
+                />
+                <Tooltip contentStyle={tooltipStyle} formatter={(v: any) => [`₹${v}L`, "Spend"]} />
+                <Bar dataKey="spend" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </CardContent>
       </Card>
 
