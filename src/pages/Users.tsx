@@ -548,14 +548,18 @@ const Users = () => {
           <p className="text-sm text-muted-foreground">Manage team members, roles and access permissions</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={exportCSV}>
-            <Download className="w-4 h-4 mr-1" />
-            Export CSV
-          </Button>
-          <Button size="sm" onClick={openCreate}>
-            <Plus className="w-4 h-4 mr-1" />
-            Create User
-          </Button>
+          <PermissionGate permission="Export_performance_entries">
+            <Button variant="outline" size="sm" onClick={exportCSV}>
+              <Download className="w-4 h-4 mr-1" />
+              Export CSV
+            </Button>
+          </PermissionGate>
+          <PermissionGate permission="Create_users">
+            <Button size="sm" onClick={openCreate}>
+              <Plus className="w-4 h-4 mr-1" />
+              Create User
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
