@@ -206,9 +206,9 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
           <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name]} />
           <Legend />
           {platformNames.map((name, idx) => (
-            <Area key={name} yAxisId="left" type="monotone" dataKey={name} stroke={COLORS[idx]} fill={COLORS[idx].replace(')', ' / 0.1)')} strokeWidth={2} name={name} />
+            <Area key={name} yAxisId="left" type="monotone" dataKey={name} stroke={COLORS[idx]} fill={SOFT_COLORS[idx]} fillOpacity={0.25} strokeWidth={2} name={name} />
           ))}
-          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--foreground))" strokeWidth={2} dot={false} strokeDasharray="5 5" name="Total" />
+          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} strokeDasharray="5 5" name="Total" />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
