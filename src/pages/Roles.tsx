@@ -142,7 +142,9 @@ const Roles = () => {
               ))}
             </SelectContent>
           </Select>
-          <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Create Role</Button>
+          <PermissionGate permission="Create_roles">
+            <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Create Role</Button>
+          </PermissionGate>
         </div>
       </div>
 
