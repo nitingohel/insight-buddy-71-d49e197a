@@ -79,8 +79,7 @@ export const hasPermission = (
   module: string,
   requiredLevel: 'View' | 'Full'
 ): boolean => {
-  const { roles } = await import('@/data/mockData') as any;
-  const role = roles.find((r: any) => r.name === userRole);
+  const role = roles.find((r) => r.name === userRole);
   if (!role) return false;
 
   const permission = role.permissions[module];
