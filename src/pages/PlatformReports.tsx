@@ -24,7 +24,7 @@ const PlatformReports = () => {
   const [detailPlatform, setDetailPlatform] = useState<string | null>(null);
   const [tablePage, setTablePage] = useState(1);
   const [tablePerPage, setTablePerPage] = useState(10);
-
+  const { hiddenSeries, toggleSeries } = useHiddenSeries();
   const togglePlatform = (name: string) => {
     setSelectedPlatforms(prev => prev.includes(name) ? prev.filter(f => f !== name) : [...prev, name]);
   };
