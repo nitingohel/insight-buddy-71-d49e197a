@@ -1,10 +1,24 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
-import { users } from '@/data/mockData';
+/**
+ * AuthContext - Bridges Redux auth state with React Context API
+ * This provides backward compatibility while Redux manages the state
+ */
+import { createContext, useContext, ReactNode, useCallback } from 'react';
+import { useAppDispatch, useAppSelector } from '@/store';
+import {
+  loginStart,
+  loginSuccess,
+  loginFailure,
+  logout as logoutAction,
+  setProxyUser,
+  clearProxyUser,
+} from '@/store/slices/authSlice';
+import { loginUser, logoutUser } from '@/services/auth.service';
+import type { User } from '@/types';
 
 interface AuthContextType {
   isLoggedIn: boolean;
-  currentUser: typeof users[0] | null;
-  proxyUser: typeof users[0] | null;
+  currentUser: User | null;
+  proxyUser: User | null;
   login: (email: string, password: string) => boolean;
   logout: () => void;
   proxyLogin: (userId: string) => void;
@@ -16,45 +30,32 @@ const AuthContext = createContext<AuthContextType>({} as AuthContextType);
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem('pms-logged-in') === 'true');
-  const [currentUser, setCurrentUser] = useState<typeof users[0] | null>(() => {
-    const saved = localStorage.getItem('pms-user');
-    return saved ? JSON.parse(saved) : null;
-  });
-  const [proxyUser, setProxyUser] = useState<typeof users[0] | null>(null);
+  const dispatch = useAppDispatch();
+  const { isLoggedIn, currentUser, proxyUser } = useAppSelector(state => state.auth);
 
-  const login = (email: string, _password: string) => {
-    const user = users.find(u => u.email === email);
-    if (user) {
-      setIsLoggedIn(true);
-      setCurrentUser(user);
-      localStorage.setItem('pms-logged-in', 'true');
-      localStorage.setItem('pms-user', JSON.stringify(user));
+  const login = useCallback((email: string, password: string): boolean => {
+    dispatch(loginStart());
+    const result = loginUser(email, password);
+    if (result.success && result.user && result.tokens) {
+      dispatch(loginSuccess({ user: result.user, tokens: result.tokens }));
       return true;
     }
-    // Allow any email for demo
-    const demoUser = { ...users[0], email, name: email.split('@')[0] };
-    setIsLoggedIn(true);
-    setCurrentUser(demoUser);
-    localStorage.setItem('pms-logged-in', 'true');
-    localStorage.setItem('pms-user', JSON.stringify(demoUser));
-    return true;
-  };
+    dispatch(loginFailure(result.error || 'Login failed'));
+    return false;
+  }, [dispatch]);
 
-  const logout = () => {
-    setIsLoggedIn(false);
-    setCurrentUser(null);
-    setProxyUser(null);
-    localStorage.removeItem('pms-logged-in');
-    localStorage.removeItem('pms-user');
-  };
+  const logout = useCallback(() => {
+    logoutUser();
+    dispatch(logoutAction());
+  }, [dispatch]);
 
-  const proxyLogin = (userId: string) => {
-    const user = users.find(u => u.id === userId);
-    if (user) setProxyUser(user);
-  };
+  const proxyLogin = useCallback((userId: string) => {
+    dispatch(setProxyUser(userId));
+  }, [dispatch]);
 
-  const exitProxy = () => setProxyUser(null);
+  const exitProxy = useCallback(() => {
+    dispatch(clearProxyUser());
+  }, [dispatch]);
 
   return (
     <AuthContext.Provider value={{ isLoggedIn, currentUser, proxyUser, login, logout, proxyLogin, exitProxy }}>
