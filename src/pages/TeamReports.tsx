@@ -317,7 +317,7 @@ const TeamReports = () => {
       <Card className="border-border/50">
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-            <h3 className="font-display font-semibold text-lg">User Reports - 2026</h3>
+            <h3 className="font-display font-semibold text-lg">Team Reports - 2026</h3>
             <div className="flex items-center gap-2">
               <Button size="sm" variant={chartView === 'monthly' ? 'default' : 'outline'} onClick={() => setChartView('monthly')} className="gap-1.5">
                 <TrendingUp className="w-4 h-4" />
