@@ -1,79 +1,95 @@
-import { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { Users, FolderKanban, DollarSign, TrendingUp } from 'lucide-react';
-import { users, projects, platformActiveUsers } from '@/data/mockData';
-import { cn } from '@/lib/utils';
+import { FolderKanban, Globe2, TrendingUp, UserCheck, Users, Wallet } from 'lucide-react';
+import { platforms, projectChartData, projects, users } from '@/data/mockData';
 
-const platformNames = Object.keys(platformActiveUsers);
+const formatAmount = (valueInLakhs: number) => {
+  if (valueInLakhs >= 100) return `₹${(valueInLakhs / 100).toFixed(2)}Cr`;
+  return `₹${valueInLakhs.toFixed(1)}L`;
+};
 
 const KpiCards = () => {
-  const [platformIndex, setPlatformIndex] = useState(0);
-  const [animating, setAnimating] = useState(false);
+  const totalUsers = users.length;
+  const activeUsers = users.filter((user) => user.status === 'Active').length;
+  const pendingUsers = users.filter((user) => user.status === 'Pending').length;
+  const connectedPlatforms = platforms.filter((platform) => platform.status === 'Connected').length;
+  const expiringPlatforms = platforms.filter((platform) => platform.status === 'Expiring').length;
+  const liveProjects = projects.filter((project) => project.status === 'Active' || project.status === 'Budget Warning').length;
+  const budgetAlerts = projects.filter((project) => project.status === 'Budget Warning').length;
 
-  const activeUsers = users.filter(u => u.status === 'Active').length;
-  const activeProjects = projects.filter(p => p.status === 'Active').length;
+  const latestIndex = projectChartData.performanceTrend.length - 1;
+  const latestPerformance = projectChartData.performanceTrend[latestIndex];
+  const previousPerformance = projectChartData.performanceTrend[Math.max(0, latestIndex - 1)];
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setAnimating(true);
-      setTimeout(() => {
-        setPlatformIndex(prev => (prev + 1) % platformNames.length);
-        setAnimating(false);
-      }, 300);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
+  const spendChange = previousPerformance.spend
+    ? ((latestPerformance.spend - previousPerformance.spend) / previousPerformance.spend) * 100
+    : 0;
+  const revenueChange = previousPerformance.revenue
+    ? ((latestPerformance.revenue - previousPerformance.revenue) / previousPerformance.revenue) * 100
+    : 0;
 
-  const currentPlatform = platformNames[platformIndex];
-  const currentCount = platformActiveUsers[currentPlatform];
-
-  const kpis = [
+  const cards = [
+    {
+      label: 'Team Members',
+      value: totalUsers.toString(),
+      icon: Users,
+      subtitle: `${new Set(users.map((user) => user.department)).size} active departments`,
+      tone: 'text-muted-foreground',
+    },
     {
       label: 'Active Users',
       value: activeUsers.toString(),
-      icon: Users,
-      subtitle: (
-        <div className={cn(
-          "transition-all duration-300 text-xs text-muted-foreground mt-1",
-          animating ? "opacity-0 translate-y-2" : "opacity-100 translate-y-0"
-        )}>
-          <span className="font-semibold text-primary">{currentCount}</span> on {currentPlatform}
-        </div>
-      ),
+      icon: UserCheck,
+      subtitle: `${pendingUsers} pending activation`,
+      tone: 'text-primary',
     },
     {
-      label: 'Active Projects',
-      value: activeProjects.toString(),
+      label: 'Connected Platforms',
+      value: connectedPlatforms.toString(),
+      icon: Globe2,
+      subtitle: `${expiringPlatforms} expiring connection`,
+      tone: 'text-muted-foreground',
+    },
+    {
+      label: 'Live Projects',
+      value: liveProjects.toString(),
       icon: FolderKanban,
-      subtitle: <span className="text-xs text-muted-foreground mt-1">across {new Set(projects.flatMap(p => p.platforms)).size} platforms</span>,
+      subtitle: `${budgetAlerts} budget alerts`,
+      tone: 'text-primary',
     },
     {
       label: 'Current Month Spend',
-      value: '₹48.2L',
-      icon: DollarSign,
-      subtitle: <span className="text-xs text-success mt-1">+6% vs last month</span>,
+      value: formatAmount(latestPerformance.spend),
+      icon: Wallet,
+      subtitle: `${spendChange >= 0 ? '+' : ''}${spendChange.toFixed(1)}% vs ${previousPerformance.month}`,
+      tone: spendChange >= 0 ? 'text-success' : 'text-destructive',
     },
     {
       label: 'Current Month Revenue',
-      value: '₹1.83Cr',
+      value: formatAmount(latestPerformance.revenue),
       icon: TrendingUp,
-      subtitle: <span className="text-xs text-success mt-1">+15% vs last month</span>,
+      subtitle: `${revenueChange >= 0 ? '+' : ''}${revenueChange.toFixed(1)}% vs ${previousPerformance.month}`,
+      tone: revenueChange >= 0 ? 'text-success' : 'text-destructive',
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {kpis.map((kpi, i) => (
-        <Card key={i} className="hover:shadow-lg transition-all duration-300 border-border/50 bg-card/80 backdrop-blur-sm">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {cards.map((card) => (
+        <Card
+          key={card.label}
+          className="border-border/50 bg-card/80 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+        >
           <CardContent className="p-5">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-sm text-muted-foreground font-medium">{kpi.label}</span>
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                <kpi.icon className="w-5 h-5 text-primary" />
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">{card.label}</p>
+                <p className="mt-2 text-3xl font-display font-bold text-foreground">{card.value}</p>
+              </div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <card.icon className="h-5 w-5" />
               </div>
             </div>
-            <p className="text-3xl font-display font-bold">{kpi.value}</p>
-            {kpi.subtitle}
+            <p className={`text-xs font-medium ${card.tone}`}>{card.subtitle}</p>
           </CardContent>
         </Card>
       ))}
