@@ -8,6 +8,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, Legend, ComposedChart, Area
 } from 'recharts';
+import InteractiveLegend, { useHiddenSeries } from '@/components/shared/InteractiveLegend';
 
 interface ChartSectionProps {
   activeTab: 'users' | 'platforms' | 'projects';
@@ -28,6 +29,7 @@ const SOFT_COLORS = [
 const ChartSection = ({ activeTab }: ChartSectionProps) => {
   const navigate = useNavigate();
   const [chartView, setChartView] = useState<'monthly' | 'quarterly'>('monthly');
+  const { hiddenSeries, toggleSeries } = useHiddenSeries();
 
   const handleFilterClick = () => {
     if (activeTab === 'users') navigate('/reports/team');
@@ -180,12 +182,12 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
             if (name.includes('Leads')) return [val.toLocaleString('en-IN'), name];
             return [val, name];
           }} />
-          <Legend />
-          <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(var(--metric-spend))" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" />
-          <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(var(--metric-revenue))" fill="hsl(var(--metric-revenue) / 0.15)" strokeWidth={2} name="Revenue (₹)" />
-          <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(var(--metric-leads))" strokeWidth={2} dot={{ r: 3 }} name="Leads/Conversion" />
-          <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(var(--metric-roas))" strokeWidth={2} dot={{ r: 3 }} name="ROAS Ratio" />
-          <Line yAxisId="left" type="monotone" dataKey="cpa" stroke="hsl(var(--metric-cpa))" strokeWidth={1.5} strokeDasharray="5 5" dot={{ r: 2 }} name="CPA (₹)" />
+          <Legend content={<InteractiveLegend hiddenSeries={hiddenSeries} onToggle={toggleSeries} />} />
+          <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(var(--metric-spend))" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" hide={hiddenSeries.has('Spend (₹)')} />
+          <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(var(--metric-revenue))" fill="hsl(var(--metric-revenue) / 0.15)" strokeWidth={2} name="Revenue (₹)" hide={hiddenSeries.has('Revenue (₹)')} />
+          <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(var(--metric-leads))" strokeWidth={2} dot={{ r: 3 }} name="Leads/Conversion" hide={hiddenSeries.has('Leads/Conversion')} />
+          <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(var(--metric-roas))" strokeWidth={2} dot={{ r: 3 }} name="ROAS Ratio" hide={hiddenSeries.has('ROAS Ratio')} />
+          <Line yAxisId="left" type="monotone" dataKey="cpa" stroke="hsl(var(--metric-cpa))" strokeWidth={1.5} strokeDasharray="5 5" dot={{ r: 2 }} name="CPA (₹)" hide={hiddenSeries.has('CPA (₹)')} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -204,11 +206,11 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
           <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Amount (₹)', angle: -90, position: 'insideLeft', style: { fontSize: 10 } }} />
           <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
           <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name]} />
-          <Legend />
+          <Legend content={<InteractiveLegend hiddenSeries={hiddenSeries} onToggle={toggleSeries} />} />
           {platformNames.map((name, idx) => (
-            <Area key={name} yAxisId="left" type="monotone" dataKey={name} stroke={COLORS[idx]} fill={SOFT_COLORS[idx]} fillOpacity={0.25} strokeWidth={2} name={name} />
+            <Area key={name} yAxisId="left" type="monotone" dataKey={name} stroke={COLORS[idx]} fill={SOFT_COLORS[idx]} fillOpacity={0.25} strokeWidth={2} name={name} hide={hiddenSeries.has(name)} />
           ))}
-          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} strokeDasharray="5 5" name="Total" />
+          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} strokeDasharray="5 5" name="Total" hide={hiddenSeries.has('Total')} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -231,11 +233,11 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
             if (name.includes('Leads')) return [val.toLocaleString('en-IN'), name];
             return [val, name];
           }} />
-          <Legend />
-          <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(var(--metric-spend))" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" />
-          <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(var(--metric-revenue))" fill="hsl(var(--metric-revenue) / 0.15)" strokeWidth={2} name="Revenue (₹)" />
-          <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(var(--metric-leads))" strokeWidth={2} dot={{ r: 3 }} name="Leads/Conversion" />
-          <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(var(--metric-roas))" strokeWidth={2} dot={{ r: 3 }} name="ROAS Ratio" />
+          <Legend content={<InteractiveLegend hiddenSeries={hiddenSeries} onToggle={toggleSeries} />} />
+          <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(var(--metric-spend))" strokeWidth={2} dot={{ r: 3 }} name="Spend (₹)" hide={hiddenSeries.has('Spend (₹)')} />
+          <Area yAxisId="left" type="monotone" dataKey="revenue" stroke="hsl(var(--metric-revenue))" fill="hsl(var(--metric-revenue) / 0.15)" strokeWidth={2} name="Revenue (₹)" hide={hiddenSeries.has('Revenue (₹)')} />
+          <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(var(--metric-leads))" strokeWidth={2} dot={{ r: 3 }} name="Leads/Conversion" hide={hiddenSeries.has('Leads/Conversion')} />
+          <Line yAxisId="right" type="monotone" dataKey="roas" stroke="hsl(var(--metric-roas))" strokeWidth={2} dot={{ r: 3 }} name="ROAS Ratio" hide={hiddenSeries.has('ROAS Ratio')} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -252,11 +254,11 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
           <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Individual Team Spend (₹)', angle: -90, position: 'insideLeft', style: { fontSize: 9 } }} />
           <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Total Spend (₹)', angle: 90, position: 'insideRight', style: { fontSize: 9 } }} />
           <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name === 'total' ? 'Total' : name]} />
-          <Legend />
+          <Legend content={<InteractiveLegend hiddenSeries={hiddenSeries} onToggle={toggleSeries} />} />
           {userNames.map((name, idx) => (
-            <Bar key={name} yAxisId="left" dataKey={name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} />
+            <Bar key={name} yAxisId="left" dataKey={name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} hide={hiddenSeries.has(name)} />
           ))}
-          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
+          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" hide={hiddenSeries.has('Total')} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -272,11 +274,11 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
           <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Individual Platform Spend (₹)', angle: -90, position: 'insideLeft', style: { fontSize: 9 } }} />
           <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Total Spend (₹)', angle: 90, position: 'insideRight', style: { fontSize: 9 } }} />
           <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name === 'total' ? 'Total' : name]} />
-          <Legend />
+          <Legend content={<InteractiveLegend hiddenSeries={hiddenSeries} onToggle={toggleSeries} />} />
           {platformNames.map((name, idx) => (
-            <Bar key={name} yAxisId="left" dataKey={name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} />
+            <Bar key={name} yAxisId="left" dataKey={name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} hide={hiddenSeries.has(name)} />
           ))}
-          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
+          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" hide={hiddenSeries.has('Total')} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -292,11 +294,11 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
           <YAxis yAxisId="left" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Individual Project Spend (₹)', angle: -90, position: 'insideLeft', style: { fontSize: 9 } }} />
           <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} label={{ value: 'Total Spend (₹)', angle: 90, position: 'insideRight', style: { fontSize: 9 } }} />
           <Tooltip contentStyle={tooltipStyle} formatter={(val: any, name: string) => [formatCurrency(val), name === 'total' ? 'Total' : name]} />
-          <Legend />
+          <Legend content={<InteractiveLegend hiddenSeries={hiddenSeries} onToggle={toggleSeries} />} />
           {projectNames.map((name, idx) => (
-            <Bar key={name} yAxisId="left" dataKey={name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} />
+            <Bar key={name} yAxisId="left" dataKey={name} fill={SOFT_COLORS[idx % SOFT_COLORS.length]} fillOpacity={0.55} stroke={COLORS[idx % COLORS.length]} strokeWidth={1} radius={[4, 4, 0, 0]} hide={hiddenSeries.has(name)} />
           ))}
-          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" />
+          <Line yAxisId="right" type="monotone" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 4 }} name="Total" hide={hiddenSeries.has('Total')} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
