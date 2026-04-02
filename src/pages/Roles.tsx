@@ -251,9 +251,13 @@ const Roles = () => {
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedRoleId(role.id)} title="View permissions">
                           <Eye className="w-3.5 h-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(role)}><Edit className="w-3.5 h-3.5" /></Button>
+                        <PermissionGate permission="Edit_roles">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(role)}><Edit className="w-3.5 h-3.5" /></Button>
+                        </PermissionGate>
                         {role.type !== 'System' && (
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(role.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                          <PermissionGate permission="Delete_roles">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(role.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                          </PermissionGate>
                         )}
                       </div>
                     </TableCell>
