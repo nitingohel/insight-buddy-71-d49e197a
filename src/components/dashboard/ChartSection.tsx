@@ -29,6 +29,7 @@ const SOFT_COLORS = [
 const ChartSection = ({ activeTab }: ChartSectionProps) => {
   const navigate = useNavigate();
   const [chartView, setChartView] = useState<'monthly' | 'quarterly'>('monthly');
+  const { hiddenSeries, toggleSeries } = useHiddenSeries();
 
   const handleFilterClick = () => {
     if (activeTab === 'users') navigate('/reports/team');
