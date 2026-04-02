@@ -14,6 +14,7 @@ import { projects as allProjects, users, platforms } from '@/data/mockData';
 import { Search, Plus, Edit, Trash2, Eye, Download } from 'lucide-react';
 import type { Project } from '@/data/mockData';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
+import PermissionGate from '@/components/shared/PermissionGate';
 
 const Projects = () => {
   const navigate = useNavigate();
@@ -104,8 +105,12 @@ const Projects = () => {
           <p className="text-sm text-muted-foreground">{stats.total} campaigns across all platforms</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={exportCSV}><Download className="w-4 h-4 mr-1" />Export CSV</Button>
-          <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Create Project</Button>
+          <PermissionGate permission="Export_performance_entries">
+            <Button variant="outline" size="sm" onClick={exportCSV}><Download className="w-4 h-4 mr-1" />Export CSV</Button>
+          </PermissionGate>
+          <PermissionGate permission="Create_projects">
+            <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Create Project</Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -206,8 +211,12 @@ const Projects = () => {
                   <TableCell onClick={e => e.stopPropagation()}>
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/projects/${p.id}`)}><Eye className="w-3.5 h-3.5" /></Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(p)}><Edit className="w-3.5 h-3.5" /></Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(p.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                      <PermissionGate permission="Edit_projects">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(p)}><Edit className="w-3.5 h-3.5" /></Button>
+                      </PermissionGate>
+                      <PermissionGate permission="Delete_projects">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(p.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                      </PermissionGate>
                     </div>
                   </TableCell>
                 </TableRow>
