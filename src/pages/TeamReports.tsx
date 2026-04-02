@@ -289,16 +289,7 @@ const TeamReports = () => {
         <Button variant="outline" size="sm"><Download className="w-4 h-4 mr-1" />Export CSV</Button>
       </div>
 
-      {/* Filters */}
-      <ReportFilters
-        sortBy={sortBy}
-        onSortByChange={setSortBy}
-        items={users.map(u => ({ id: u.id, label: u.name }))}
-        selectedItems={selectedUsers}
-        onToggleItem={toggleUser}
-        onSelectAll={() => setSelectedUsers([])}
-        selectLabel="Team Members"
-      />
+      {/* KPI Cards - always show ALL data */}
 
       {/* KPI Cards - always show ALL data */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
