@@ -97,7 +97,7 @@ const GlassTabs = ({ tabs, activeTab, onChange }: Props) => {
             onMouseEnter={() => handleHover(i)}
             className={cn(
               "relative z-10 flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-colors duration-200",
-              isActive ? "text-primary" : "text-muted-foreground hover:text-foreground",
+              isActive ? "text-primary" : "text-muted-foreground hover:text-primary",
             )}
           >
             {Icon && <Icon className={cn("w-4 h-4 transition-all duration-200", isActive && "scale-110")} />}
