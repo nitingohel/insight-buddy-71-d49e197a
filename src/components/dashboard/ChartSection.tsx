@@ -155,11 +155,12 @@ const ChartSection = ({ activeTab }: ChartSectionProps) => {
   const projectNames = projectChartData.projectMonthlyDetails.map(p => p.name);
 
   // ===== TOOLTIP FORMATTER =====
-  const tooltipStyle = {
+  const tooltipStyle: React.CSSProperties = {
     background: 'hsl(var(--card))',
     border: '1px solid hsl(var(--border))',
     borderRadius: 12,
     boxShadow: '0 8px 32px hsl(var(--foreground) / 0.1)',
+    zIndex: 50,
   };
 
   const formatCurrency = (val: number) => `₹${val.toLocaleString('en-IN')}L`;
