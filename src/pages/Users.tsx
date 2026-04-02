@@ -698,7 +698,7 @@ const Users = () => {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-destructiveLite"
+                        className="h-8 w-8 text-destructive"
                         onClick={() => setDeleteConfirm(u.id)}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
