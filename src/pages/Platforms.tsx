@@ -11,6 +11,8 @@ import { platforms as allPlatforms } from '@/data/mockData';
 import { Search, Plus, Edit, Trash2, Globe } from 'lucide-react';
 import type { Platform } from '@/data/mockData';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
+import PermissionGate from '@/components/shared/PermissionGate';
+import { usePermissions } from '@/hooks/usePermissions';
 
 const Platforms = () => {
   const [platList, setPlatList] = useState(allPlatforms);
@@ -21,6 +23,7 @@ const Platforms = () => {
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
+  const { canView } = usePermissions();
 
   const [formData, setFormData] = useState({ name: '', description: '', status: 'Connected' as 'Connected' | 'Disconnected' | 'Expiring' });
 
@@ -57,7 +60,9 @@ const Platforms = () => {
           <h1 className="text-2xl font-display font-bold">Platform Management</h1>
           <p className="text-sm text-muted-foreground">Manage advertising platforms</p>
         </div>
-        <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Add Platform</Button>
+        <PermissionGate permission="Edit_platforms">
+          <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Add Platform</Button>
+        </PermissionGate>
       </div>
 
       {/* Stats */}
@@ -125,8 +130,12 @@ const Platforms = () => {
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-1">
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(p)}><Edit className="w-3.5 h-3.5" /></Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(p.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                      <PermissionGate permission="Edit_platforms">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(p)}><Edit className="w-3.5 h-3.5" /></Button>
+                      </PermissionGate>
+                      <PermissionGate permission="Delete_platforms">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(p.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                      </PermissionGate>
                     </div>
                   </TableCell>
                 </TableRow>

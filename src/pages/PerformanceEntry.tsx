@@ -10,6 +10,7 @@ import { performanceEntries as allEntries, projects, platforms } from '@/data/mo
 import { Search, Plus, Upload, Download, Edit, Trash2, Eye, FileDown } from 'lucide-react';
 import type { PerformanceEntry } from '@/data/mockData';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
+import PermissionGate from '@/components/shared/PermissionGate';
 
 // Generate more mock data
 const generateEntries = (): PerformanceEntry[] => {
@@ -105,10 +106,16 @@ const PerformanceEntryPage = () => {
           <p className="text-sm text-muted-foreground">Log daily Spend, Leads, CPL, Revenue and ROAS per project</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={exportCSV} className="bg-success/10 text-success border-success/30 hover:bg-success/20"><Download className="w-4 h-4 mr-1" />Export</Button>
-          <Button variant="outline" size="sm" className="bg-primary/10 text-primary border-primary/30 hover:bg-primary/20"><FileDown className="w-4 h-4 mr-1" />Download Template</Button>
-          <Button variant="outline" size="sm"><Upload className="w-4 h-4 mr-1" />Import</Button>
-          <Button size="sm" onClick={openCreate} className="bg-secondary text-secondary-foreground hover:bg-secondary/90"><Plus className="w-4 h-4 mr-1" />Add New Entry</Button>
+          <PermissionGate permission="Export_performance_entries">
+            <Button variant="outline" size="sm" onClick={exportCSV} className="bg-success/10 text-success border-success/30 hover:bg-success/20"><Download className="w-4 h-4 mr-1" />Export</Button>
+          </PermissionGate>
+          <PermissionGate permission="Import_performance_entries">
+            <Button variant="outline" size="sm" className="bg-primary/10 text-primary border-primary/30 hover:bg-primary/20"><FileDown className="w-4 h-4 mr-1" />Download Template</Button>
+            <Button variant="outline" size="sm"><Upload className="w-4 h-4 mr-1" />Import</Button>
+          </PermissionGate>
+          <PermissionGate permission="Create_performance_entries">
+            <Button size="sm" onClick={openCreate} className="bg-secondary text-secondary-foreground hover:bg-secondary/90"><Plus className="w-4 h-4 mr-1" />Add New Entry</Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -192,8 +199,12 @@ const PerformanceEntryPage = () => {
                     <TableCell>
                       <div className="flex gap-1">
                         <Button variant="ghost" size="icon" className="h-7 w-7 bg-info/10 text-info hover:bg-info/20 rounded"><Eye className="w-3 h-3" /></Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 bg-success/10 text-success hover:bg-success/20 rounded" onClick={() => openEdit(e)}><Edit className="w-3 h-3" /></Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 bg-destructive/10 text-destructive hover:bg-destructive/20 rounded" onClick={() => setDeleteConfirm(e.id)}><Trash2 className="w-3 h-3" /></Button>
+                        <PermissionGate permission="Edit_performance_entries">
+                          <Button variant="ghost" size="icon" className="h-7 w-7 bg-success/10 text-success hover:bg-success/20 rounded" onClick={() => openEdit(e)}><Edit className="w-3 h-3" /></Button>
+                        </PermissionGate>
+                        <PermissionGate permission="Delete_performance_entries">
+                          <Button variant="ghost" size="icon" className="h-7 w-7 bg-destructive/10 text-destructive hover:bg-destructive/20 rounded" onClick={() => setDeleteConfirm(e.id)}><Trash2 className="w-3 h-3" /></Button>
+                        </PermissionGate>
                       </div>
                     </TableCell>
                   </TableRow>

@@ -11,6 +11,7 @@ import { users as allUsers, platforms, roles, projects, chartData } from "@/data
 import { useAuth } from "@/contexts/AuthContext";
 import { Search, Plus, Download, Edit, Trash2, Eye, ArrowLeft, TrendingUp, FolderKanban } from "lucide-react";
 import SwitchUserDropdown from "@/components/shared/SwitchUserDropdown";
+import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
 import AdvancedPagination from "@/components/shared/AdvancedPagination";
 import GlassTabs from "@/components/shared/GlassTabs";
@@ -547,14 +548,18 @@ const Users = () => {
           <p className="text-sm text-muted-foreground">Manage team members, roles and access permissions</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={exportCSV}>
-            <Download className="w-4 h-4 mr-1" />
-            Export CSV
-          </Button>
-          <Button size="sm" onClick={openCreate}>
-            <Plus className="w-4 h-4 mr-1" />
-            Create User
-          </Button>
+          <PermissionGate permission="Export_performance_entries">
+            <Button variant="outline" size="sm" onClick={exportCSV}>
+              <Download className="w-4 h-4 mr-1" />
+              Export CSV
+            </Button>
+          </PermissionGate>
+          <PermissionGate permission="Create_users">
+            <Button size="sm" onClick={openCreate}>
+              <Plus className="w-4 h-4 mr-1" />
+              Create User
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -692,17 +697,21 @@ const Users = () => {
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(u)}>
-                        <Edit className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-destructive"
-                        onClick={() => setDeleteConfirm(u.id)}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
+                      <PermissionGate permission="Edit_users">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(u)}>
+                          <Edit className="w-3.5 h-3.5" />
+                        </Button>
+                      </PermissionGate>
+                      <PermissionGate permission="Delete_users">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-destructive"
+                          onClick={() => setDeleteConfirm(u.id)}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </PermissionGate>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -738,12 +747,16 @@ const Users = () => {
                   <Eye className="w-3 h-3 mr-1" />
                   View
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => openEdit(u)}>
-                  Edit
-                </Button>
-                <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteConfirm(u.id)}>
-                  Delete
-                </Button>
+                <PermissionGate permission="Edit_users">
+                  <Button variant="outline" size="sm" onClick={() => openEdit(u)}>
+                    Edit
+                  </Button>
+                </PermissionGate>
+                <PermissionGate permission="Delete_users">
+                  <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteConfirm(u.id)}>
+                    Delete
+                  </Button>
+                </PermissionGate>
               </div>
             </CardContent>
           </Card>

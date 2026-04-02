@@ -11,6 +11,7 @@ import { roles as allRoles } from '@/data/mockData';
 import { Plus, Edit, Trash2, Shield, Eye } from 'lucide-react';
 import type { Role } from '@/data/mockData';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
+import PermissionGate from '@/components/shared/PermissionGate';
 
 const ALL_PERMISSIONS = [
   'View_dashboard', 'Manage_dashboard',
@@ -141,7 +142,9 @@ const Roles = () => {
               ))}
             </SelectContent>
           </Select>
-          <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Create Role</Button>
+          <PermissionGate permission="Create_roles">
+            <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Create Role</Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -248,9 +251,13 @@ const Roles = () => {
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedRoleId(role.id)} title="View permissions">
                           <Eye className="w-3.5 h-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(role)}><Edit className="w-3.5 h-3.5" /></Button>
+                        <PermissionGate permission="Edit_roles">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(role)}><Edit className="w-3.5 h-3.5" /></Button>
+                        </PermissionGate>
                         {role.type !== 'System' && (
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(role.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                          <PermissionGate permission="Delete_roles">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(role.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                          </PermissionGate>
                         )}
                       </div>
                     </TableCell>
