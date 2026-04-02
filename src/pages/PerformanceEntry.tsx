@@ -199,8 +199,12 @@ const PerformanceEntryPage = () => {
                     <TableCell>
                       <div className="flex gap-1">
                         <Button variant="ghost" size="icon" className="h-7 w-7 bg-info/10 text-info hover:bg-info/20 rounded"><Eye className="w-3 h-3" /></Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 bg-success/10 text-success hover:bg-success/20 rounded" onClick={() => openEdit(e)}><Edit className="w-3 h-3" /></Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 bg-destructive/10 text-destructive hover:bg-destructive/20 rounded" onClick={() => setDeleteConfirm(e.id)}><Trash2 className="w-3 h-3" /></Button>
+                        <PermissionGate permission="Edit_performance_entries">
+                          <Button variant="ghost" size="icon" className="h-7 w-7 bg-success/10 text-success hover:bg-success/20 rounded" onClick={() => openEdit(e)}><Edit className="w-3 h-3" /></Button>
+                        </PermissionGate>
+                        <PermissionGate permission="Delete_performance_entries">
+                          <Button variant="ghost" size="icon" className="h-7 w-7 bg-destructive/10 text-destructive hover:bg-destructive/20 rounded" onClick={() => setDeleteConfirm(e.id)}><Trash2 className="w-3 h-3" /></Button>
+                        </PermissionGate>
                       </div>
                     </TableCell>
                   </TableRow>
