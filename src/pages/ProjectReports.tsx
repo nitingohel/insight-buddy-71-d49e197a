@@ -125,16 +125,7 @@ const ProjectReports = () => {
         <Button variant="outline" size="sm"><Download className="w-4 h-4 mr-1" />Export CSV</Button>
       </div>
 
-      {/* Filters */}
-      <ReportFilters
-        sortBy={sortBy}
-        onSortByChange={setSortBy}
-        items={projects.map(p => ({ id: p.id, label: p.name }))}
-        selectedItems={selectedProjects}
-        onToggleItem={toggleProject}
-        onSelectAll={() => setSelectedProjects([])}
-        selectLabel="Projects"
-      />
+      {/* KPIs - always ALL data */}
 
       {/* KPIs - always ALL data */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
