@@ -69,7 +69,7 @@ const InfoGrids = () => {
           </div>
           <div className="space-y-3  overflow-y-auto scrollbar-themed pr-1">
             {recentUsers.map((u) => (
-              <div key={u.id} className="flex items-center justify-between">
+              <div key={u.id} className="flex items-start gap-3 p-2.5 rounded-lg bg-muted/30">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
                     {u.avatar}
