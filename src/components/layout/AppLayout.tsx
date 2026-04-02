@@ -7,6 +7,7 @@ import { useAppSelector, useAppDispatch } from '@/store';
 import { markAllAsRead } from '@/store/slices/notificationsSlice';
 import { Bell, Search, Moon, Sun } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import NotificationToast from '@/components/shared/NotificationToast';
 
 export const AppLayout = ({ children }: { children: ReactNode }) => {
   const { proxyUser, exitProxy, currentUser } = useAuth();
@@ -38,6 +39,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
   return (
     <div className="flex min-h-screen bg-background">
       <Sidebar />
+      <NotificationToast />
       <div className="flex-1 flex flex-col min-w-0">
         {proxyUser && (
           <div className="bg-warning text-warning-foreground px-4 py-2 text-sm flex items-center justify-between">
@@ -72,7 +74,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
                   <h3 className="font-display font-semibold text-sm">Notifications</h3>
                   <Badge variant="secondary" className="text-[10px]">{unread} unread</Badge>
                 </div>
-                <div className="max-h-80 overflow-y-auto">
+                <div className="max-h-80 overflow-y-auto scrollbar-themed">
                   {notifications.map(n => (
                     <div key={n.id} className={`p-3 border-b border-border last:border-0 text-sm flex items-start gap-2 ${!n.read ? 'bg-muted/50' : ''}`}>
                       <span className="text-base mt-0.5">{typeIcon(n.type)}</span>
@@ -99,7 +101,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
             </div>
           </button>
         </header>
-        <main className="flex-1 p-6 overflow-auto">
+        <main className="flex-1 p-6 overflow-auto scrollbar-themed">
           {children}
         </main>
       </div>
