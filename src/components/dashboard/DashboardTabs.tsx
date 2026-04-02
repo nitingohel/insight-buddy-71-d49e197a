@@ -7,7 +7,7 @@ interface DashboardTabsProps {
 }
 
 const tabs = [
-  { key: 'users' as const, label: 'User Reports', icon: Users },
+  { key: 'users' as const, label: 'Team Reports', icon: Users },
   { key: 'platforms' as const, label: 'Platform Reports', icon: Globe },
   { key: 'projects' as const, label: 'Project Reports', icon: FolderKanban },
 ];
