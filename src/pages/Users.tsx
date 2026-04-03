@@ -15,7 +15,8 @@ import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
 import AdvancedPagination from "@/components/shared/AdvancedPagination";
 import { addInvite, getSignups, signupToUser, generateSignupLink } from "@/services/inviteStore";
-import { Copy, CheckCheck } from "lucide-react";
+import { sendInviteEmail, isEmailConfigured } from "@/services/email.service";
+import { Copy, CheckCheck, Loader2, Mail, Link2 } from "lucide-react";
 import GlassTabs from "@/components/shared/GlassTabs";
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 
@@ -150,12 +151,21 @@ const Users = () => {
     setShowEditDialog(true);
   };
 
-  const sendInvite = () => {
+  const [inviteSending, setInviteSending] = useState(false);
+  const [inviteMethod, setInviteMethod] = useState<'email' | 'link-only'>('link-only');
+
+  const sendInvite = async () => {
     if (!inviteEmail.trim()) return;
+    setInviteSending(true);
     const invite = addInvite(inviteEmail.trim());
     const link = generateSignupLink(inviteEmail.trim());
     setInviteLink(link);
     setLinkCopied(false);
+
+    // Try sending real email
+    const result = await sendInviteEmail(inviteEmail.trim(), link);
+    setInviteMethod(result.method);
+    setInviteSending(false);
     setInviteSent(true);
   };
 
@@ -553,18 +563,29 @@ const Users = () => {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Cancel</Button>
-                <Button onClick={sendInvite} disabled={!inviteEmail.trim()}>Send Invite</Button>
+                <Button onClick={sendInvite} disabled={!inviteEmail.trim() || inviteSending}>
+                  {inviteSending ? <><Loader2 className="w-4 h-4 mr-1 animate-spin" />Sending...</> : <><Mail className="w-4 h-4 mr-1" />Send Invite</>}
+                </Button>
               </DialogFooter>
             </div>
           ) : (
             <div className="text-center space-y-4 py-4">
               <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto">
-                <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                {inviteMethod === 'email' ? (
+                  <Mail className="w-8 h-8 text-emerald-600" />
+                ) : (
+                  <Link2 className="w-8 h-8 text-emerald-600" />
+                )}
               </div>
               <div>
-                <p className="font-bold text-foreground">Invitation Created!</p>
+                <p className="font-bold text-foreground">
+                  {inviteMethod === 'email' ? 'Invitation Email Sent!' : 'Invitation Link Ready!'}
+                </p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Share this signup link with <span className="font-semibold text-foreground">{inviteEmail}</span>
+                  {inviteMethod === 'email'
+                    ? <>Email sent to <span className="font-semibold text-foreground">{inviteEmail}</span>. You can also share the link below.</>
+                    : <>Share this signup link with <span className="font-semibold text-foreground">{inviteEmail}</span></>
+                  }
                 </p>
               </div>
               {/* Copyable signup link */}
@@ -579,6 +600,14 @@ const Users = () => {
                   </Button>
                 </div>
               </div>
+              {inviteMethod === 'link-only' && (
+                <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-3 text-left border border-amber-200 dark:border-amber-800">
+                  <p className="text-xs text-amber-700 dark:text-amber-300 font-semibold">⚡ EmailJS not configured</p>
+                  <p className="text-[10px] text-amber-600 dark:text-amber-400 mt-0.5">
+                    To send real emails, configure EmailJS credentials in <code className="bg-amber-100 dark:bg-amber-900/40 px-1 rounded">src/services/email.service.ts</code>
+                  </p>
+                </div>
+              )}
               <p className="text-xs text-muted-foreground">
                 The user will open this link, fill their details, and appear in your list with <Badge className="bg-amber-100 text-amber-700 text-[10px]">Pending</Badge> status.
               </p>
