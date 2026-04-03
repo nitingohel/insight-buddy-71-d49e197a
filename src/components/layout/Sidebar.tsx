@@ -113,8 +113,8 @@ export const Sidebar = () => {
         </div>
         {!collapsed && (
           <div>
-            <h1 className="font-display font-bold text-sm text-sidebar-primary-foreground">AdtoRise PMS</h1>
-            <p className="text-[10px] text-sidebar-foreground/60">an olbuz company</p>
+            <h1 className="font-display font-bold text-[15px] text-sidebar-primary-foreground">AdtoRise PMS</h1>
+            <p className="text-[11px] text-sidebar-foreground/60">an olbuz company</p>
           </div>
         )}
       </div>
@@ -122,8 +122,8 @@ export const Sidebar = () => {
       {/* Proxy Banner */}
       {proxyUser && !collapsed && (
         <div className="mx-3 mt-3 p-2 rounded-lg border border-sidebar-primary/30 bg-sidebar-primary/10">
-          <p className="text-[10px] text-sidebar-primary font-medium">Viewing as: {proxyUser.name}</p>
-          <button onClick={exitProxy} className="text-[10px] text-sidebar-primary hover:underline mt-0.5">
+          <p className="text-[12px] text-sidebar-primary font-medium">Viewing as: {proxyUser.name}</p>
+          <button onClick={exitProxy} className="text-[12px] text-sidebar-primary hover:underline mt-0.5">
             ← Back to Admin
           </button>
         </div>
@@ -141,7 +141,7 @@ export const Sidebar = () => {
                 <button
                   onClick={() => toggleGroup(item.label)}
                   className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200",
+                    "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] transition-all duration-200",
                     "text-sidebar-foreground hover:bg-sidebar-accent/60",
                     isChildActive && "text-sidebar-primary",
                   )}
@@ -182,7 +182,7 @@ export const Sidebar = () => {
                             key={j}
                             to={child.path!}
                             className={cn(
-                              "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-200 relative",
+                              "flex items-center gap-3 px-3 py-2 rounded-lg text-[14px] transition-all duration-200 relative",
                               isActive
                                 ? "text-sidebar-primary-foreground font-medium"
                                 : "text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/40",
@@ -220,7 +220,7 @@ export const Sidebar = () => {
                 key={i}
                 to={item.path}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 relative",
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] transition-all duration-200 relative",
                   isActive
                     ? "text-sidebar-primary-foreground font-medium"
                     : "text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent/40",
