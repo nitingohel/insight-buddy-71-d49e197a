@@ -14,6 +14,8 @@ import SwitchUserDropdown from "@/components/shared/SwitchUserDropdown";
 import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
 import AdvancedPagination from "@/components/shared/AdvancedPagination";
+import { addInvite, getSignups, signupToUser, generateSignupLink } from "@/services/inviteStore";
+import { Copy, CheckCheck } from "lucide-react";
 import GlassTabs from "@/components/shared/GlassTabs";
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 
