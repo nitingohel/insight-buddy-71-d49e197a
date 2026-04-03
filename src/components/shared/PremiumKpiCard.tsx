@@ -126,18 +126,10 @@ const PremiumKpiCard = ({ card, index = 0 }: PremiumKpiCardProps) => {
         )}
       />
 
-      <div className="p-4 sm:p-5 flex justify-between items-center w-full">
-        <div className={cn("flex h-10 w-10 items-center justify-center rounded-xl shrink-0", styles.iconBg)}>
-          <Icon className={cn("h-5 w-5", styles.iconText)} />
-        </div>
-
-        <div className="flex flex-col gap-2 justify-end items-end text-right">
-          <p className="text-md font-display font-semibold text-foreground leading-tight">{card.label}</p>
-
-          <p className="text-2xl font-display font-bold text-foreground leading-tight">{card.value}</p>
-
-          {card.subtitle && <p className="font-display text-sm text-foreground leading-tight">{card.subtitle}</p>}
-        </div>
+      <div className="p-4 sm:p-5 flex flex-col gap-3 items-center w-full">
+        <Icon className={cn("h-5 w-5", styles.iconText)} />
+        <p className="text-md font-display font-semibold text-foreground leading-tight">{card.label}</p>
+        <p className="text-2xl font-display font-bold text-foreground leading-tight">{card.value}</p>
       </div>
     </Card>
   );
