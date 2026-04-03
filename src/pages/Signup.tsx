@@ -5,12 +5,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Moon, Sun, Eye, EyeOff, Upload, Loader2, Clock, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { isInvited, addSignup, getSignupByEmail, storePassword } from '@/services/inviteStore';
+import { isInvited, addSignup, getSignupByEmail, storePassword, getInviteEmailFromToken } from '@/services/inviteStore';
 
 const Signup = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const inviteEmail = searchParams.get('email') || '';
+  const inviteToken = searchParams.get('token');
+  const inviteEmail = searchParams.get('email') || getInviteEmailFromToken(inviteToken);
   const { theme, toggleTheme } = useTheme();
 
   const [submitted, setSubmitted] = useState(false);
@@ -28,8 +29,10 @@ const Signup = () => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   // Check if email was invited
-  const emailNotInvited = inviteEmail && !isInvited(inviteEmail);
-  const alreadySignedUp = inviteEmail ? !!getSignupByEmail(inviteEmail) : false;
+  const hasInviteParams = Boolean(inviteEmail || inviteToken);
+  const inviteIsValid = Boolean(inviteEmail) && isInvited(inviteEmail, inviteToken);
+  const emailNotInvited = hasInviteParams && !inviteIsValid;
+  const alreadySignedUp = inviteIsValid ? !!getSignupByEmail(inviteEmail) : false;
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -42,7 +45,7 @@ const Signup = () => {
   const validate = () => {
     if (!formData.fullName.trim()) return 'Full name is required';
     if (!formData.email.trim()) return 'Email is required';
-    if (!isInvited(formData.email)) return 'This email has not been invited. Please contact your admin.';
+    if (!isInvited(formData.email, inviteToken)) return 'This email has not been invited. Please contact your admin.';
     if (getSignupByEmail(formData.email)) return 'This email has already been registered.';
     if (formData.password.length < 6) return 'Password must be at least 6 characters';
     if (formData.password !== formData.confirmPassword) return 'Passwords do not match';
@@ -133,7 +136,7 @@ const Signup = () => {
   }
 
   // No email param - show generic message
-  if (!inviteEmail && !submitted) {
+  if (!hasInviteParams && !submitted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
         <button onClick={toggleTheme} className="absolute top-4 right-4 p-2 rounded-lg hover:bg-muted">
