@@ -9,9 +9,13 @@ import { Input } from '@/components/ui/input';
 import { chartData } from '@/data/mockData';
 import InteractiveLegend, { useHiddenSeries } from '@/components/shared/InteractiveLegend';
 
-type DateFilter = '7days' | '1month' | '6months' | 'quarterly' | 'custom';
+type DateFilter = 'today' | 'yesterday' | 'lastweek' | '14days' | '7days' | '1month' | '6months' | 'quarterly' | 'custom';
 
 const DATE_FILTERS: { key: DateFilter; label: string }[] = [
+  { key: 'today', label: 'Today' },
+  { key: 'yesterday', label: 'Yesterday' },
+  { key: 'lastweek', label: 'Last Week' },
+  { key: '14days', label: 'Last 14 Days' },
   { key: '7days', label: 'Last 7 Days' },
   { key: '1month', label: 'Last Month' },
   { key: '6months', label: 'Last 6 Months' },
