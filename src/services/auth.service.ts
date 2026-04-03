@@ -24,8 +24,9 @@ export interface LoginResult {
 
 // Simulate API login
 export const loginUser = (email: string, _password: string): LoginResult => {
-  // Find user by email
-  const user = users.find(u => u.email === email);
+  // Find user by email (case-insensitive)
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = users.find(u => u.email.toLowerCase() === normalizedEmail);
 
   if (user) {
     const tokens = generateTokens(user);
@@ -34,17 +35,8 @@ export const loginUser = (email: string, _password: string): LoginResult => {
     return { success: true, user, tokens };
   }
 
-  // Demo: allow any email
-  const demoUser: User = {
-    ...users[0],
-    email,
-    name: email.split('@')[0],
-    id: `demo-${Date.now()}`,
-  };
-  const tokens = generateTokens(demoUser);
-  saveTokens(tokens);
-  saveUser(demoUser);
-  return { success: true, user: demoUser, tokens };
+  // No user found — fail login (don't auto-create demo users)
+  return { success: false, user: null, tokens: null, error: 'User not found' };
 };
 
 // Logout
