@@ -151,7 +151,7 @@ const Users = () => {
   };
   const openEdit = (u: User) => {
     setEditUser(u);
-    setFormData({ name: u.name, email: u.email, phone: u.phone || "", role: u.role, status: u.status });
+    setFormData({ name: u.name, email: u.email, phone: u.phone || "", role: u.role });
     setEditError("");
     setShowEditDialog(true);
   };
