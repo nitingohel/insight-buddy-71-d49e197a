@@ -186,6 +186,10 @@ const Users = () => {
   };
 
   const openProxy = (u: User) => {
+    // Ensure user exists in mockUsers array so proxyLoginUser can find them
+    if (!mockUsersArray.find(mu => mu.id === u.id)) {
+      mockUsersArray.push(u);
+    }
     proxyLogin(u.id);
     navigate('/dashboard');
   };
