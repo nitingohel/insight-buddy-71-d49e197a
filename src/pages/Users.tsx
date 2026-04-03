@@ -120,30 +120,37 @@ const Users = () => {
   };
 
   const openCreate = () => {
-    setEditUser(null);
-    setFormData({ name: "", email: "", password: "", confirmPassword: "", phone: "", role: "Media Buyer", status: "Pending" });
-    setShowDialog(true);
+    setInviteEmail("");
+    setInviteSent(false);
+    setShowInviteDialog(true);
   };
   const openEdit = (u: User) => {
     setEditUser(u);
-    setFormData({ name: u.name, email: u.email, password: "", confirmPassword: "", phone: u.phone || "", role: u.role, status: u.status });
-    setShowDialog(true);
+    setFormData({ name: u.name, email: u.email, phone: u.phone || "", role: u.role, status: u.status });
+    setEditError("");
+    setShowEditDialog(true);
+  };
+
+  const sendInvite = () => {
+    if (!inviteEmail.trim()) return;
+    // Simulate sending invite email with signup link
+    setInviteSent(true);
   };
 
   const saveUser = () => {
     if (editUser) {
+      // Validation: can't activate without assigning a proper role
+      if (formData.status === "Active" && formData.role === "User") {
+        setEditError("Please assign a proper role before activating the user.");
+        return;
+      }
       setUserList(prev => prev.map(u => u.id === editUser.id ? {
         ...u, name: formData.name, email: formData.email, role: formData.role, status: formData.status, phone: formData.phone,
         avatar: getInitials(formData.name),
       } : u));
-    } else {
-      const newUser: User = {
-        id: String(Date.now()), name: formData.name, email: formData.email, role: formData.role,
-        status: formData.status, avatar: getInitials(formData.name), projects: 0, lastLogin: "Never", phone: formData.phone, department: "",
-      };
-      setUserList(prev => [...prev, newUser]);
     }
-    setShowDialog(false);
+    setShowEditDialog(false);
+    setEditError("");
   };
 
   const deleteUser = (id: string) => { setUserList(prev => prev.filter(u => u.id !== id)); setDeleteConfirm(null); };
