@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronDown,
+  Puzzle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -38,8 +39,15 @@ const allNavItems: NavItem[] = [
     children: [
       { path: "/users", label: "Users", icon: Users, permKey: "View_users" },
       { path: "/roles", label: "Roles & Permissions", icon: Shield, permKey: "View_roles" },
-      { path: "/platforms", label: "Platforms", icon: Globe, permKey: "View_platforms" },
       { path: "/projects", label: "Projects", icon: FolderKanban, permKey: "View_projects" },
+    ],
+  },
+  {
+    label: "Integrations",
+    type: "group",
+    icon: Puzzle,
+    children: [
+      { path: "/integrations", label: "Connectors", icon: Globe, permKey: "View_platforms" },
     ],
   },
   {

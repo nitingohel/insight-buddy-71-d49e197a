@@ -36,10 +36,7 @@ const AVATAR_COLORS = [
 const ROLE_BADGE_COLORS: Record<string, string> = {
   'Super Admin': 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
   'Admin': 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
-  'Account Manager': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-  'Media Buyer': 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
-  'Data Analyst': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
-  'Manager': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300',
+  'Manager': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
   'Client': 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
   'User': 'bg-gray-100 text-gray-600 dark:bg-gray-800/50 dark:text-gray-300',
 };
@@ -84,19 +81,35 @@ const Users = () => {
   const [linkCopied, setLinkCopied] = useState(false);
   const [editError, setEditError] = useState("");
 
-  // Sync signups from localStorage into user list on mount
+  // Sync signups from localStorage into user list — poll every 3s for real-time feel
   useEffect(() => {
-    const signups = getSignups();
-    const signupUsers = signups.map(signupToUser);
-    const existingEmails = new Set(allUsers.map(u => u.email.toLowerCase()));
-    const newUsers = signupUsers.filter(u => !existingEmails.has(u.email.toLowerCase()));
-    if (newUsers.length > 0) {
-      setUserList(prev => {
-        const prevEmails = new Set(prev.map(u => u.email.toLowerCase()));
-        const toAdd = newUsers.filter(u => !prevEmails.has(u.email.toLowerCase()));
-        return toAdd.length > 0 ? [...prev, ...toAdd] : prev;
+    const syncSignups = () => {
+      const signups = getSignups();
+      const signupUsers = signups.map(signupToUser);
+      // Also apply any admin status/role updates from localStorage
+      const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
+      const updatedSignupUsers = signupUsers.map(u => {
+        const status = statusUpdates[u.email.toLowerCase()];
+        const role = statusUpdates[`${u.email.toLowerCase()}_role`];
+        return { ...u, status: status || u.status, role: role || u.role };
       });
-    }
+      setUserList(prev => {
+        const mockEmails = new Set(allUsers.map(u => u.email.toLowerCase()));
+        const merged = [...allUsers];
+        for (const su of updatedSignupUsers) {
+          if (!mockEmails.has(su.email.toLowerCase())) {
+            const existing = merged.find(u => u.email.toLowerCase() === su.email.toLowerCase());
+            if (!existing) merged.push(su);
+          }
+        }
+        // Only update if changed
+        if (merged.length !== prev.length) return merged;
+        return prev;
+      });
+    };
+    syncSignups();
+    const interval = setInterval(syncSignups, 3000);
+    return () => clearInterval(interval);
   }, []);
 
   const [formData, setFormData] = useState({

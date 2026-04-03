@@ -4,6 +4,7 @@ import { TrendingUp, Calendar } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { chartData } from '@/data/mockData';
 import InteractiveLegend, { useHiddenSeries } from '@/components/shared/InteractiveLegend';
@@ -50,43 +51,40 @@ const ChartSection = () => {
       <CardContent className="p-6">
         <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <h3 className="text-lg font-display font-bold">Performance Overview</h3>
-          <div className="flex flex-wrap items-center gap-2">
-            {DATE_FILTERS.filter(f => f.key !== 'custom').map(f => (
-              <Button
-                key={f.key}
-                size="sm"
-                variant={dateFilter === f.key ? 'default' : 'outline'}
-                onClick={() => setDateFilter(f.key)}
-                className="rounded-xl text-xs h-8"
-              >
-                {f.label}
-              </Button>
-            ))}
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  size="sm"
-                  variant={dateFilter === 'custom' ? 'default' : 'outline'}
-                  className="rounded-xl text-xs h-8 gap-1.5"
-                >
-                  <Calendar className="h-3.5 w-3.5" />
-                  Custom
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-72 p-4" align="end">
-                <div className="space-y-3">
-                  <div>
-                    <label className="text-xs font-semibold mb-1 block">From</label>
-                    <Input type="date" value={customFrom} onChange={e => setCustomFrom(e.target.value)} className="h-8 text-xs" />
+          <div className="flex items-center gap-3">
+            <Select value={dateFilter} onValueChange={v => setDateFilter(v as DateFilter)}>
+              <SelectTrigger className="w-[180px] h-9 text-xs">
+                <Calendar className="w-3.5 h-3.5 mr-1.5" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DATE_FILTERS.map(f => (
+                  <SelectItem key={f.key} value={f.key}>{f.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {dateFilter === 'custom' && (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button size="sm" variant="outline" className="rounded-xl text-xs h-9 gap-1.5">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {customFrom} — {customTo}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-72 p-4" align="end">
+                  <div className="space-y-3">
+                    <div>
+                      <label className="text-xs font-semibold mb-1 block">From</label>
+                      <Input type="date" value={customFrom} onChange={e => setCustomFrom(e.target.value)} className="h-8 text-xs" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold mb-1 block">To</label>
+                      <Input type="date" value={customTo} onChange={e => setCustomTo(e.target.value)} className="h-8 text-xs" />
+                    </div>
                   </div>
-                  <div>
-                    <label className="text-xs font-semibold mb-1 block">To</label>
-                    <Input type="date" value={customTo} onChange={e => setCustomTo(e.target.value)} className="h-8 text-xs" />
-                  </div>
-                  <Button size="sm" className="w-full" onClick={() => setDateFilter('custom')}>Apply</Button>
-                </div>
-              </PopoverContent>
-            </Popover>
+                </PopoverContent>
+              </Popover>
+            )}
           </div>
         </div>
 

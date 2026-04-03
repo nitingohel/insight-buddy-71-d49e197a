@@ -14,6 +14,7 @@ import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
 import Roles from "./pages/Roles";
 import Platforms from "./pages/Platforms";
+import Integrations from "./pages/Integrations";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
 import PerformanceEntry from "./pages/PerformanceEntry";
@@ -36,6 +37,7 @@ const ProtectedRoutes = () => {
         <Route path="/users" element={<Users />} />
         <Route path="/roles" element={<Roles />} />
         <Route path="/platforms" element={<Platforms />} />
+        <Route path="/integrations" element={<Integrations />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/projects/:id" element={<ProjectDetail />} />
         <Route path="/performance" element={<PerformanceEntry />} />
