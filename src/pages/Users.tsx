@@ -207,8 +207,8 @@ const Users = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-display font-bold">User Management</h1>
-          <p className="text-sm text-muted-foreground">Manage team members, roles and access</p>
+          <h1 className="text-[28px] font-display font-bold">User Management</h1>
+          <p className="text-[15px] text-muted-foreground">Manage team members, roles and access</p>
         </div>
         <div className="flex gap-2">
           <PermissionGate permission="Export_performance_entries">
@@ -350,7 +350,7 @@ const Users = () => {
                         <span className="text-sm font-semibold">{u.name}</span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{u.email}</TableCell>
+                    <TableCell className="text-[15px] text-muted-foreground">{u.email}</TableCell>
                     <TableCell>
                       <Badge
                         className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[u.role] || "bg-gray-100 text-gray-600"}`}
@@ -468,7 +468,7 @@ const Users = () => {
           {!inviteSent ? (
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-bold mb-1 block">
+                <label className="text-[14px] font-bold mb-1 block">
                   Email Address <span className="text-destructive">*</span>
                 </label>
                 <Input
@@ -479,7 +479,7 @@ const Users = () => {
                 />
               </div>
               <div>
-                <label className="text-sm font-bold mb-1 block">
+                <label className="text-[14px] font-bold mb-1 block">
                   Assign Role <span className="text-destructive">*</span>
                 </label>
                 <Select value={inviteRole} onValueChange={setInviteRole}>
@@ -591,13 +591,13 @@ const Users = () => {
           </DialogHeader>
           <div className="space-y-4 max-h-[60vh] px-1 pb-1 overflow-y-auto scrollbar-themed">
             <div>
-              <label className="text-sm font-bold mb-1 block">
+              <label className="text-[14px] font-bold mb-1 block">
                 Full Name <span className="text-destructive">*</span>
               </label>
               <Input value={formData.name} onChange={(e) => setFormData((f) => ({ ...f, name: e.target.value }))} />
             </div>
             <div>
-              <label className="text-sm font-bold mb-1 block">
+              <label className="text-[14px] font-bold mb-1 block">
                 Email <span className="text-destructive">*</span>
               </label>
               <Input
@@ -607,11 +607,11 @@ const Users = () => {
               />
             </div>
             <div>
-              <label className="text-sm font-bold mb-1 block">Mobile Number</label>
+              <label className="text-[14px] font-bold mb-1 block">Mobile Number</label>
               <Input value={formData.phone} onChange={(e) => setFormData((f) => ({ ...f, phone: e.target.value }))} />
             </div>
             <div>
-              <label className="text-sm font-bold mb-1 block">
+              <label className="text-[14px] font-bold mb-1 block">
                 Role <span className="text-destructive">*</span>
               </label>
               <Select value={formData.role} onValueChange={(v) => setFormData((f) => ({ ...f, role: v }))}>
@@ -649,7 +649,7 @@ const Users = () => {
           <DialogHeader>
             <DialogTitle className="font-display font-bold">Confirm Delete</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-[15px] text-muted-foreground">
             Are you sure you want to delete this user? This action cannot be undone.
           </p>
           <DialogFooter>

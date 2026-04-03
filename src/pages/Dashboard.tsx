@@ -13,8 +13,8 @@ const Dashboard = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-display font-bold">Dashboard</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-[28px] font-display font-bold">Dashboard</h1>
+          <p className="text-[15px] text-muted-foreground">
             Welcome back, <span className="font-semibold text-foreground">{activeUser?.name}</span>!{" "}
             <Badge variant="default" className="ml-1 text-[10px]">{activeUser?.role}</Badge>
           </p>

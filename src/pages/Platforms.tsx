@@ -78,8 +78,8 @@ const Platforms = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-display font-bold">Platform Management</h1>
-          <p className="text-sm text-muted-foreground">Manage advertising platforms and connections</p>
+          <h1 className="text-[28px] font-display font-bold">Platform Management</h1>
+          <p className="text-[15px] text-muted-foreground">Manage advertising platforms and connections</p>
         </div>
         <PermissionGate permission="Edit_platforms">
           <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Add Platform</Button>
@@ -216,15 +216,15 @@ const Platforms = () => {
           <DialogHeader><DialogTitle className="font-display font-bold">{editPlat ? 'Edit Platform' : 'Add Platform'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div>
-              <label className="text-sm font-bold mb-1 block">Platform Name <span className="text-destructive">*</span></label>
+              <label className="text-[14px] font-bold mb-1 block">Platform Name <span className="text-destructive">*</span></label>
               <Input value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} />
             </div>
             <div>
-              <label className="text-sm font-bold mb-1 block">Description (channels)</label>
+              <label className="text-[14px] font-bold mb-1 block">Description (channels)</label>
               <Textarea value={formData.description} onChange={e => setFormData(f => ({ ...f, description: e.target.value }))} placeholder="Search, Display, Shopping..." />
             </div>
             <div>
-              <label className="text-sm font-bold mb-1 block">Status</label>
+              <label className="text-[14px] font-bold mb-1 block">Status</label>
               <Select value={formData.status} onValueChange={v => setFormData(f => ({ ...f, status: v as any }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -234,7 +234,7 @@ const Platforms = () => {
               </Select>
             </div>
             <div>
-              <label className="text-sm font-bold mb-1 block">Icon (letter or emoji)</label>
+              <label className="text-[14px] font-bold mb-1 block">Icon (letter or emoji)</label>
               <Input value={formData.icon} onChange={e => setFormData(f => ({ ...f, icon: e.target.value }))} placeholder="G" maxLength={3} />
             </div>
           </div>
@@ -248,7 +248,7 @@ const Platforms = () => {
       <Dialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle className="font-display font-bold">Confirm Delete</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">Are you sure you want to delete this platform?</p>
+          <p className="text-[15px] text-muted-foreground">Are you sure you want to delete this platform?</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
             <Button variant="destructive" onClick={() => deletePlat(deleteConfirm!)}>Delete</Button>

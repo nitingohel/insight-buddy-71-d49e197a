@@ -24,8 +24,8 @@ const SettingsPage = () => {
   return (
     <div className="space-y-6 animate-fade-in max-w-3xl">
       <div>
-        <h1 className="text-2xl font-display font-bold">Profile & Settings</h1>
-        <p className="text-sm text-muted-foreground">Manage your account details and preferences</p>
+        <h1 className="text-[28px] font-display font-bold">Profile & Settings</h1>
+        <p className="text-[15px] text-muted-foreground">Manage your account details and preferences</p>
       </div>
 
       {/* Profile Card */}
@@ -43,25 +43,25 @@ const SettingsPage = () => {
             </div>
             <div>
               <p className="font-display font-bold text-lg">{currentUser?.name}</p>
-              <p className="text-sm text-muted-foreground">{currentUser?.role}</p>
+              <p className="text-[15px] text-muted-foreground">{currentUser?.role}</p>
               <p className="text-xs text-muted-foreground mt-1">{currentUser?.email}</p>
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium mb-1.5 flex items-center gap-1.5"><User className="w-3.5 h-3.5" /> Full Name</label>
+              <label className="text-[14px] font-semibold mb-1.5 flex items-center gap-1.5"><User className="w-3.5 h-3.5" /> Full Name</label>
               <Input value={profile.name} onChange={e => setProfile(p => ({ ...p, name: e.target.value }))} />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1.5 flex items-center gap-1.5"><Mail className="w-3.5 h-3.5" /> Email</label>
+              <label className="text-[14px] font-semibold mb-1.5 flex items-center gap-1.5"><Mail className="w-3.5 h-3.5" /> Email</label>
               <Input value={profile.email} onChange={e => setProfile(p => ({ ...p, email: e.target.value }))} />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1.5 flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> Phone</label>
+              <label className="text-[14px] font-semibold mb-1.5 flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> Phone</label>
               <Input value={profile.phone} onChange={e => setProfile(p => ({ ...p, phone: e.target.value }))} />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1.5 flex items-center gap-1.5"><Building className="w-3.5 h-3.5" /> Department</label>
+              <label className="text-[14px] font-semibold mb-1.5 flex items-center gap-1.5"><Building className="w-3.5 h-3.5" /> Department</label>
               <Input value={profile.department} onChange={e => setProfile(p => ({ ...p, department: e.target.value }))} />
             </div>
           </div>
@@ -74,9 +74,9 @@ const SettingsPage = () => {
         <CardContent className="p-6">
           <h3 className="font-semibold mb-4">Change Password</h3>
           <div className="space-y-4 max-w-sm">
-            <div><label className="text-sm font-medium mb-1 block">Current Password</label><Input type="password" placeholder="••••••••" /></div>
-            <div><label className="text-sm font-medium mb-1 block">New Password</label><Input type="password" placeholder="••••••••" /></div>
-            <div><label className="text-sm font-medium mb-1 block">Confirm New Password</label><Input type="password" placeholder="••••••••" /></div>
+            <div><label className="text-[14px] font-semibold mb-1 block">Current Password</label><Input type="password" placeholder="••••••••" /></div>
+            <div><label className="text-[14px] font-semibold mb-1 block">New Password</label><Input type="password" placeholder="••••••••" /></div>
+            <div><label className="text-[14px] font-semibold mb-1 block">Confirm New Password</label><Input type="password" placeholder="••••••••" /></div>
           </div>
           <Button className="mt-4" variant="outline">Update Password</Button>
         </CardContent>

@@ -126,8 +126,8 @@ const Roles = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-display font-bold">Roles & Permissions</h1>
-          <p className="text-sm text-muted-foreground">Define access levels for each role</p>
+          <h1 className="text-[28px] font-display font-bold">Roles & Permissions</h1>
+          <p className="text-[15px] text-muted-foreground">Define access levels for each role</p>
         </div>
         <div className="flex items-center gap-3">
           <Select value={selectedRoleId} onValueChange={v => setSelectedRoleId(v)}>
@@ -221,7 +221,7 @@ const Roles = () => {
           <DialogHeader><DialogTitle className="font-display font-bold">{editRole ? 'Edit Role' : 'Create New Role'}</DialogTitle></DialogHeader>
           <div className="space-y-6">
             <div>
-              <label className="text-sm font-bold mb-1 block">Role Name <span className="text-destructive">*</span></label>
+              <label className="text-[14px] font-bold mb-1 block">Role Name <span className="text-destructive">*</span></label>
               <Input value={formName} onChange={e => setFormName(e.target.value)} placeholder="Enter role name" />
             </div>
             <div>
@@ -254,7 +254,7 @@ const Roles = () => {
       <Dialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle className="font-display font-bold">Confirm Delete</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">Are you sure you want to delete this role? This action cannot be undone.</p>
+          <p className="text-[15px] text-muted-foreground">Are you sure you want to delete this role? This action cannot be undone.</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
             <Button variant="destructive" onClick={() => deleteRole(deleteConfirm!)}>Delete</Button>

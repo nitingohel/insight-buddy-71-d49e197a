@@ -118,8 +118,8 @@ const PlatformReports = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold">Platform Reports</h1>
-          <p className="text-sm text-muted-foreground">Cross-platform performance comparison</p>
+          <h1 className="text-[28px] font-display font-bold">Platform Reports</h1>
+          <p className="text-[15px] text-muted-foreground">Cross-platform performance comparison</p>
         </div>
         <Button variant="outline" size="sm"><Download className="w-4 h-4 mr-1" />Export CSV</Button>
       </div>

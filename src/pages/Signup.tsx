@@ -93,7 +93,7 @@ const Signup = () => {
               <CheckCircle2 className="w-10 h-10 text-emerald-600" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-foreground">Already Registered</h1>
+              <h1 className="text-[28px] font-display font-bold text-foreground">Already Registered</h1>
               <p className="text-sm text-muted-foreground mt-2">
                 <span className="font-semibold text-foreground">{inviteEmail}</span> is already registered. You can sign in now.
               </p>
@@ -118,7 +118,7 @@ const Signup = () => {
               <ShieldAlert className="w-10 h-10 text-red-600" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-foreground">Invalid Invitation</h1>
+              <h1 className="text-[28px] font-display font-bold text-foreground">Invalid Invitation</h1>
               <p className="text-sm text-muted-foreground mt-2">
                 This signup link is invalid or expired. Please contact your admin for a new invitation.
               </p>
@@ -143,7 +143,7 @@ const Signup = () => {
               <ShieldAlert className="w-10 h-10 text-blue-600" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-foreground">Invitation Required</h1>
+              <h1 className="text-[28px] font-display font-bold text-foreground">Invitation Required</h1>
               <p className="text-sm text-muted-foreground mt-2">You need a valid invitation link to sign up.</p>
             </div>
             <Button variant="outline" className="w-full" onClick={() => navigate('/login')}>Back to Sign In</Button>
@@ -169,7 +169,7 @@ const Signup = () => {
               </div>
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-foreground">Account Created!</h1>
+              <h1 className="text-[28px] font-display font-bold text-foreground">Account Created!</h1>
               <p className="text-sm text-muted-foreground mt-2">
                 Your account is <span className="font-bold text-emerald-600">active</span> with the <span className="font-bold text-foreground">{finalRole}</span> role.
               </p>
@@ -203,7 +203,7 @@ const Signup = () => {
         <CardContent className="p-8">
           <div className="text-center mb-6">
             <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-2xl mx-auto mb-4 font-display">A</div>
-            <h1 className="text-2xl font-display font-bold">Create Your Account</h1>
+            <h1 className="text-[28px] font-display font-bold">Create Your Account</h1>
             <p className="text-sm text-muted-foreground mt-1">Complete your profile to get started</p>
             <p className="text-xs text-primary font-semibold mt-2">You'll be assigned the <strong>{finalRole}</strong> role</p>
           </div>
@@ -224,18 +224,18 @@ const Signup = () => {
             </div>
 
             <div>
-              <label className="text-sm font-bold mb-1 block">Full Name <span className="text-destructive">*</span></label>
+              <label className="text-[14px] font-bold mb-1 block">Full Name <span className="text-destructive">*</span></label>
               <Input value={formData.fullName} onChange={e => { setFormData(f => ({ ...f, fullName: e.target.value })); setError(''); }} placeholder="Enter your full name" />
             </div>
 
             <div>
-              <label className="text-sm font-bold mb-1 block">Email <span className="text-destructive">*</span></label>
+              <label className="text-[14px] font-bold mb-1 block">Email <span className="text-destructive">*</span></label>
               <Input type="email" value={formData.email} readOnly className="bg-muted cursor-not-allowed" />
               <p className="text-[10px] text-muted-foreground mt-0.5">Email is set from your invitation link</p>
             </div>
 
             <div>
-              <label className="text-sm font-bold mb-1 block">Password <span className="text-destructive">*</span></label>
+              <label className="text-[14px] font-bold mb-1 block">Password <span className="text-destructive">*</span></label>
               <div className="relative">
                 <Input type={showPw ? 'text' : 'password'} value={formData.password} onChange={e => { setFormData(f => ({ ...f, password: e.target.value })); setError(''); }} placeholder="Min 6 characters" />
                 <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
@@ -245,7 +245,7 @@ const Signup = () => {
             </div>
 
             <div>
-              <label className="text-sm font-bold mb-1 block">Confirm Password <span className="text-destructive">*</span></label>
+              <label className="text-[14px] font-bold mb-1 block">Confirm Password <span className="text-destructive">*</span></label>
               <div className="relative">
                 <Input type={showCpw ? 'text' : 'password'} value={formData.confirmPassword} onChange={e => { setFormData(f => ({ ...f, confirmPassword: e.target.value })); setError(''); }} placeholder="Re-enter password" />
                 <button type="button" onClick={() => setShowCpw(!showCpw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
@@ -255,7 +255,7 @@ const Signup = () => {
             </div>
 
             <div>
-              <label className="text-sm font-bold mb-1 block">Mobile Number</label>
+              <label className="text-[14px] font-bold mb-1 block">Mobile Number</label>
               <Input value={formData.mobile} onChange={e => setFormData(f => ({ ...f, mobile: e.target.value }))} placeholder="+91 98765 43210" />
             </div>
 

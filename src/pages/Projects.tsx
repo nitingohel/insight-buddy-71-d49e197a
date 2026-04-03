@@ -147,8 +147,8 @@ const Projects = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-display font-bold">Projects</h1>
-          <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">{stats.total}</span> campaigns across all platforms</p>
+          <h1 className="text-[28px] font-display font-bold">Projects</h1>
+          <p className="text-[15px] text-muted-foreground"><span className="font-semibold text-foreground">{stats.total}</span> campaigns across all platforms</p>
         </div>
         <div className="flex gap-2">
           <PermissionGate permission="Export_performance_entries">
@@ -309,11 +309,11 @@ const Projects = () => {
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-bold mb-1 block">Project Name <span className="text-destructive">*</span></label>
+                <label className="text-[14px] font-bold mb-1 block">Project Name <span className="text-destructive">*</span></label>
                 <Input value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} />
               </div>
               <div>
-                <label className="text-sm font-bold mb-1 block">Project Type</label>
+                <label className="text-[14px] font-bold mb-1 block">Project Type</label>
                 <Select value={formData.type} onValueChange={v => setFormData(f => ({ ...f, type: v }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -325,12 +325,12 @@ const Projects = () => {
               </div>
             </div>
             <div>
-              <label className="text-sm font-bold mb-1 block">Description</label>
+              <label className="text-[14px] font-bold mb-1 block">Description</label>
               <Textarea value={formData.description} onChange={e => setFormData(f => ({ ...f, description: e.target.value }))} placeholder="Project description..." rows={2} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-bold mb-1 block">Select Client <span className="text-destructive">*</span></label>
+                <label className="text-[14px] font-bold mb-1 block">Select Client <span className="text-destructive">*</span></label>
                 <Select value={formData.client} onValueChange={v => setFormData(f => ({ ...f, client: v }))}>
                   <SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger>
                   <SelectContent>
@@ -341,7 +341,7 @@ const Projects = () => {
                 </Select>
               </div>
               <div>
-                <label className="text-sm font-bold mb-1 block">Select Country</label>
+                <label className="text-[14px] font-bold mb-1 block">Select Country</label>
                 <Select value={formData.country} onValueChange={v => setFormData(f => ({ ...f, country: v }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -450,7 +450,7 @@ const Projects = () => {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-bold mb-1 block">Select Status</label>
+                <label className="text-[14px] font-bold mb-1 block">Select Status</label>
                 <Select value={formData.status} onValueChange={v => setFormData(f => ({ ...f, status: v as any }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -476,7 +476,7 @@ const Projects = () => {
       <Dialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle className="font-display font-bold">Confirm Delete</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">Are you sure you want to delete this project? This action cannot be undone.</p>
+          <p className="text-[15px] text-muted-foreground">Are you sure you want to delete this project? This action cannot be undone.</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
             <Button variant="destructive" onClick={() => deleteProject(deleteConfirm!)}>Delete</Button>

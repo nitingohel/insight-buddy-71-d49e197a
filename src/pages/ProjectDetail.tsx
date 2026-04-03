@@ -67,10 +67,10 @@ const ProjectDetail = () => {
         <Button variant="ghost" size="icon" onClick={() => navigate('/projects')}><ArrowLeft className="w-5 h-5" /></Button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-display font-bold">{project.name}</h1>
+            <h1 className="text-[28px] font-display font-bold">{project.name}</h1>
             <Badge variant={project.status === 'Active' ? 'default' : 'secondary'}>{project.status}</Badge>
           </div>
-          <p className="text-sm text-muted-foreground">{project.client} · {project.type} · {project.country}</p>
+          <p className="text-[15px] text-muted-foreground">{project.client} · {project.type} · {project.country}</p>
         </div>
       </div>
 
