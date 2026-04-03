@@ -557,6 +557,16 @@ const Users = () => {
                   placeholder="user@example.com"
                 />
               </div>
+              <div>
+                <label className="text-sm font-bold mb-1 block">Assign Role <span className="text-destructive">*</span></label>
+                <Select value={inviteRole} onValueChange={setInviteRole}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {roles.filter(r => r.name !== 'Super Admin').map(r => <SelectItem key={r.id} value={r.name}>{r.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <p className="text-[10px] text-muted-foreground mt-0.5">This role will be assigned when the user signs up</p>
+              </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Cancel</Button>
                 <Button onClick={sendInvite} disabled={!inviteEmail.trim() || inviteSending}>
