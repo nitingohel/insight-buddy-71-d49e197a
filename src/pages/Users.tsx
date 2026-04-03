@@ -546,7 +546,7 @@ const Users = () => {
                 </p>
               </div>
               {/* Copyable signup link */}
-              {/* <div className="bg-muted rounded-lg p-3 text-left">
+              <div className="bg-muted rounded-lg p-3 text-left">
                 <label className="text-xs font-bold text-muted-foreground block mb-1">Signup Link</label>
                 <div className="flex items-center gap-2">
                   <code className="text-xs bg-background px-2 py-1.5 rounded border flex-1 break-all select-all">
@@ -556,7 +556,7 @@ const Users = () => {
                     {linkCopied ? <CheckCheck className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
                   </Button>
                 </div>
-              </div> */}
+              </div>
               {inviteMethod === "link-only" && (
                 <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-3 text-left border border-amber-200 dark:border-amber-800">
                   <p className="text-xs text-amber-700 dark:text-amber-300 font-semibold">⚡ EmailJS not configured</p>
