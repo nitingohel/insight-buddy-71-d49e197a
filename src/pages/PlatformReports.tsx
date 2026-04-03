@@ -8,6 +8,7 @@ import { platforms, chartData, platformChartData, projects } from '@/data/mockDa
 import { Download, Eye, Globe, DollarSign, TrendingUp, Target, Layers, BarChart3 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, ComposedChart, Line, Area, Legend } from 'recharts';
 import ReportFilters from '@/components/shared/ReportFilters';
+import PremiumKpiCard from '@/components/shared/PremiumKpiCard';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 import InteractiveLegend, { useHiddenSeries } from '@/components/shared/InteractiveLegend';
 
@@ -124,17 +125,9 @@ const PlatformReports = () => {
       </div>
 
       {/* KPIs - always ALL data */}
-
-      {/* KPIs - always ALL data */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {kpis.map((k, i) => (
-          <Card key={i}>
-            <CardContent className="p-4 text-center">
-              <k.icon className="w-4 h-4 mx-auto mb-1 text-primary" />
-              <p className="text-xl font-display font-bold">{k.value}</p>
-              <p className="text-[10px] text-muted-foreground">{k.label}</p>
-            </CardContent>
-          </Card>
+          <PremiumKpiCard key={k.label} card={{ ...k, value: k.value, accent: (['blue', 'orange', 'emerald', 'cyan', 'purple', 'pink'] as const)[i % 6] }} index={i} />
         ))}
       </div>
 

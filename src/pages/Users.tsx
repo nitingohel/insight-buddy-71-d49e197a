@@ -10,7 +10,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Checkbox } from "@/components/ui/checkbox";
 import { users as mockUsersArray, roles } from "@/data/mockData";
 import { useAuth } from "@/contexts/AuthContext";
-import { Search, Plus, Download, Edit, Trash2, Eye, Users as UsersIcon, Shield } from "lucide-react";
+import { Search, Plus, Download, Edit, Trash2, Eye, Users as UsersIcon } from "lucide-react";
+import PremiumKpiCard, { type KpiCardData } from "@/components/shared/PremiumKpiCard";
+import { UserCheck, UserX } from "lucide-react";
 import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
 import AdvancedPagination from "@/components/shared/AdvancedPagination";
@@ -208,45 +210,13 @@ const Users = () => {
 
       {/* KPI Cards - Total, Active, Inactive */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="shadow-md">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-2xl font-display font-bold">{userList.length}</p>
-                <p className="text-xs font-semibold text-muted-foreground">Total Users</p>
-              </div>
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-blue-500/10 text-blue-600">
-                <UsersIcon className="w-5 h-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="shadow-md">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-2xl font-display font-bold">{userList.filter(u => u.status === 'Active').length}</p>
-                <p className="text-xs font-semibold text-muted-foreground">Active Users</p>
-              </div>
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-500/10 text-emerald-600">
-                <UsersIcon className="w-5 h-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="shadow-md">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-2xl font-display font-bold">{userList.filter(u => u.status === 'Inactive').length}</p>
-                <p className="text-xs font-semibold text-muted-foreground">Inactive Users</p>
-              </div>
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-red-500/10 text-red-600">
-                <UsersIcon className="w-5 h-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        {([
+          { label: 'Total Users', value: userList.length.toString(), icon: UsersIcon, accent: 'blue' as const, subtitle: 'All team members', trend: 8 },
+          { label: 'Active Users', value: userList.filter(u => u.status === 'Active').length.toString(), icon: UserCheck, accent: 'emerald' as const, subtitle: 'Currently active', trend: 12 },
+          { label: 'Inactive Users', value: userList.filter(u => u.status === 'Inactive').length.toString(), icon: UserX, accent: 'red' as const, subtitle: 'Deactivated accounts' },
+        ] as KpiCardData[]).map((card, i) => (
+          <PremiumKpiCard key={card.label} card={card} index={i} />
+        ))}
       </div>
 
       {/* Filters */}

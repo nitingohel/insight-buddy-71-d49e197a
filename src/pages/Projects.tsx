@@ -16,6 +16,7 @@ import { Search, Plus, Edit, Trash2, Eye, Download, FolderKanban, AlertTriangle,
 import type { Project } from '@/data/mockData';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 import PermissionGate from '@/components/shared/PermissionGate';
+import PremiumKpiCard, { type KpiCardData } from '@/components/shared/PremiumKpiCard';
 
 const STATUS_COLORS: Record<string, string> = {
   Active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
@@ -161,25 +162,13 @@ const Projects = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { l: 'Total Projects', v: stats.total, icon: FolderKanban, color: 'bg-blue-500/10 text-blue-600' },
-          { l: 'Active', v: stats.active, icon: CheckCircle, color: 'bg-emerald-500/10 text-emerald-600' },
-          { l: 'On Hold', v: stats.onHold, icon: PauseCircle, color: 'bg-amber-500/10 text-amber-600' },
-          { l: 'Budget Warning', v: stats.warning, icon: AlertTriangle, color: 'bg-red-500/10 text-red-600' },
-        ].map((s, i) => (
-          <Card key={i} className="shadow-md">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-2xl font-display font-bold">{s.v}</p>
-                  <p className="text-xs font-semibold text-muted-foreground">{s.l}</p>
-                </div>
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${s.color}`}>
-                  <s.icon className="w-5 h-5" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        {([
+          { label: 'Total Projects', value: stats.total.toString(), icon: FolderKanban, accent: 'blue' as const, subtitle: 'All projects', trend: 8 },
+          { label: 'Active', value: stats.active.toString(), icon: CheckCircle, accent: 'emerald' as const, subtitle: 'Running campaigns', trend: 12 },
+          { label: 'On Hold', value: stats.onHold.toString(), icon: PauseCircle, accent: 'amber' as const, subtitle: 'Paused projects' },
+          { label: 'Budget Warning', value: stats.warning.toString(), icon: AlertTriangle, accent: 'red' as const, subtitle: 'Needs attention', trend: -5 },
+        ] as KpiCardData[]).map((card, i) => (
+          <PremiumKpiCard key={card.label} card={card} index={i} />
         ))}
       </div>
 

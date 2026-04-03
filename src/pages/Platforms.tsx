@@ -7,7 +7,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { platforms as allPlatforms, projects } from '@/data/mockData';
-import { Search, Plus, Edit, Trash2, Globe, Eye, Plug, PlugZap, Calendar, User } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, Globe, Eye, Plug, PlugZap, Calendar, User, CheckCircle, AlertTriangle, XCircle } from 'lucide-react';
+import PremiumKpiCard, { type KpiCardData } from '@/components/shared/PremiumKpiCard';
 import type { Platform } from '@/data/mockData';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 import PermissionGate from '@/components/shared/PermissionGate';
@@ -87,18 +88,13 @@ const Platforms = () => {
 
       {/* KPI Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: 'Total Platforms', value: stats.total, color: 'bg-blue-500/10 text-blue-600' },
-          { label: 'Connected', value: stats.connected, color: 'bg-emerald-500/10 text-emerald-600' },
-          { label: 'Expiring', value: stats.expiring, color: 'bg-amber-500/10 text-amber-600' },
-          { label: 'Disconnected', value: stats.disconnected, color: 'bg-red-500/10 text-red-600' },
-        ].map((s, i) => (
-          <Card key={i} className="shadow-md">
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-display font-bold">{s.value}</p>
-              <p className="text-xs font-semibold text-muted-foreground">{s.label}</p>
-            </CardContent>
-          </Card>
+        {([
+          { label: 'Total Platforms', value: stats.total.toString(), icon: Globe, accent: 'blue' as const, subtitle: 'All platforms', trend: 5 },
+          { label: 'Connected', value: stats.connected.toString(), icon: CheckCircle, accent: 'emerald' as const, subtitle: 'Active connections', trend: 10 },
+          { label: 'Expiring', value: stats.expiring.toString(), icon: AlertTriangle, accent: 'amber' as const, subtitle: 'Needs renewal' },
+          { label: 'Disconnected', value: stats.disconnected.toString(), icon: XCircle, accent: 'red' as const, subtitle: 'No connection', trend: -2 },
+        ] as KpiCardData[]).map((card, i) => (
+          <PremiumKpiCard key={card.label} card={card} index={i} />
         ))}
       </div>
 

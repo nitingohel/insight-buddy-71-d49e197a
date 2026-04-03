@@ -9,6 +9,7 @@ import { projects, performanceEntries, platforms, chartData } from '@/data/mockD
 import { ArrowLeft, DollarSign, TrendingUp, Target, Users, Globe, Clock, FileText, History } from 'lucide-react';
 import { ComposedChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import GlassTabs from '@/components/shared/GlassTabs';
+import PremiumKpiCard from '@/components/shared/PremiumKpiCard';
 
 const ProjectDetail = () => {
   const { id } = useParams();
@@ -100,13 +101,7 @@ const ProjectDetail = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {kpis.map((kpi, i) => (
-          <Card key={i}>
-            <CardContent className="p-4">
-              <kpi.icon className="w-4 h-4 text-primary mb-1" />
-              <p className="text-xs text-muted-foreground">{kpi.label}</p>
-              <p className="text-lg font-display font-bold">{kpi.value}</p>
-            </CardContent>
-          </Card>
+          <PremiumKpiCard key={kpi.label} card={{ ...kpi, value: String(kpi.value), accent: (['blue', 'emerald', 'cyan', 'purple', 'orange', 'pink'] as const)[i % 6] }} index={i} />
         ))}
       </div>
 
