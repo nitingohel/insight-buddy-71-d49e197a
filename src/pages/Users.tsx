@@ -152,8 +152,29 @@ const Users = () => {
 
   const sendInvite = () => {
     if (!inviteEmail.trim()) return;
-    // Simulate sending invite email with signup link
+    const invite = addInvite(inviteEmail.trim());
+    const link = generateSignupLink(inviteEmail.trim());
+    setInviteLink(link);
+    setLinkCopied(false);
     setInviteSent(true);
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(inviteLink);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      // Fallback
+      const el = document.createElement('textarea');
+      el.value = inviteLink;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    }
   };
 
   const saveUser = () => {
