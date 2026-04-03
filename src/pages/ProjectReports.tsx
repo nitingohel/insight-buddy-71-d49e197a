@@ -126,17 +126,9 @@ const ProjectReports = () => {
       </div>
 
       {/* KPIs - always ALL data */}
-
-      {/* KPIs - always ALL data */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {kpis.map((k, i) => (
-          <Card key={i}>
-            <CardContent className="p-4 text-center">
-              <k.icon className="w-4 h-4 mx-auto mb-1 text-primary" />
-              <p className="text-xl font-display font-bold">{k.value}</p>
-              <p className="text-[10px] text-muted-foreground">{k.label}</p>
-            </CardContent>
-          </Card>
+          <PremiumKpiCard key={k.label} card={{ ...k, value: k.value, accent: (['blue', 'emerald', 'purple', 'orange', 'cyan'] as const)[i % 5] }} index={i} />
         ))}
       </div>
 
