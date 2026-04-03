@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Checkbox } from "@/components/ui/checkbox";
 import { users as allUsers, platforms, roles, projects, chartData } from "@/data/mockData";
 import { useAuth } from "@/contexts/AuthContext";
-import { Search, Plus, Download, Edit, Trash2, Eye, TrendingUp, FolderKanban, Users as UsersIcon, UserCheck, UserX, Clock } from "lucide-react";
+import { Search, Plus, Download, Edit, Trash2, Eye, TrendingUp, FolderKanban, Users as UsersIcon, Shield } from "lucide-react";
 import SwitchUserDropdown from "@/components/shared/SwitchUserDropdown";
 import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
