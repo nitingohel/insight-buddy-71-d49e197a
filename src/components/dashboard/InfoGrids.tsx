@@ -62,7 +62,15 @@ const InfoGrids = () => {
                 width={90}
               />
               <Tooltip contentStyle={tooltipStyle} formatter={(v: any) => [`₹${v}L`, "Spend"]} />
-              <Bar dataKey="spend" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
+              <Bar
+                dataKey="spend"
+                fill="hsl(var(--primary))"
+                radius={[0, 4, 4, 0]}
+                activeBar={false}
+                isAnimationActive={true}
+                animationDuration={800}
+                animationEasing="ease-out"
+              />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>
