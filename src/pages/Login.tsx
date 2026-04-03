@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Moon, Sun, Eye, EyeOff, ShieldAlert, Clock } from 'lucide-react';
 import { users as mockUsers } from '@/data/mockData';
+import { getSignupByEmail, verifyPassword, getSignups, signupToUser } from '@/services/inviteStore';
 
 const Login = () => {
   const [email, setEmail] = useState('super-admin@adtorise.com');
