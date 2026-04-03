@@ -59,7 +59,10 @@ const getInitials = (name: string) => {
 
 const Users = () => {
   const navigate = useNavigate();
-  const [userList, setUserList] = useState(allUsers);
+  const getAllUsers = useUserStore(s => s.getAllUsers);
+  const addInvite = useUserStore(s => s.addInvite);
+  const updateUserRole = useUserStore(s => s.updateUserRole);
+  const userList = getAllUsers();
   const [search, setSearch] = useState("");
   const [filterBy, setFilterBy] = useState("all");
   const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
@@ -71,35 +74,6 @@ const Users = () => {
   const [editUser, setEditUser] = useState<User | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const { proxyLogin } = useAuth();
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState("User");
-  const [inviteSent, setInviteSent] = useState(false);
-  const [inviteLink, setInviteLink] = useState("");
-  const [linkCopied, setLinkCopied] = useState(false);
-  const [editError, setEditError] = useState("");
-
-  // Sync signups from localStorage into user list — poll every 3s
-  useEffect(() => {
-    const syncSignups = () => {
-      const signups = getSignups();
-      const signupUsers = signups.map(signupToUser);
-      setUserList(prev => {
-        const mockEmails = new Set(allUsers.map(u => u.email.toLowerCase()));
-        const merged = [...allUsers];
-        for (const su of signupUsers) {
-          if (!mockEmails.has(su.email.toLowerCase())) {
-            const existing = merged.find(u => u.email.toLowerCase() === su.email.toLowerCase());
-            if (!existing) merged.push(su);
-          }
-        }
-        if (merged.length !== prev.length) return merged;
-        return prev;
-      });
-    };
-    syncSignups();
-    const interval = setInterval(syncSignups, 3000);
-    return () => clearInterval(interval);
-  }, []);
 
   const [formData, setFormData] = useState({
     name: "", email: "", phone: "",
