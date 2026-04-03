@@ -15,7 +15,8 @@ import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
 import AdvancedPagination from "@/components/shared/AdvancedPagination";
 import { addInvite, getSignups, signupToUser, generateSignupLink } from "@/services/inviteStore";
-import { Copy, CheckCheck } from "lucide-react";
+import { sendInviteEmail, isEmailConfigured } from "@/services/email.service";
+import { Copy, CheckCheck, Loader2, Mail, Link2 } from "lucide-react";
 import GlassTabs from "@/components/shared/GlassTabs";
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 
