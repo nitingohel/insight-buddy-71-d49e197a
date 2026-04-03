@@ -61,16 +61,11 @@ const InfoGrids = () => {
                 stroke="hsl(var(--muted-foreground))"
                 width={90}
               />
-              <Tooltip contentStyle={tooltipStyle} formatter={(v: any) => [`₹${v}L`, "Spend"]} />
-              <Bar
-                dataKey="spend"
-                fill="hsl(var(--primary))"
-                radius={[0, 4, 4, 0]}
-                activeBar={false}
-                isAnimationActive={true}
-                animationDuration={800}
-                animationEasing="ease-out"
-              />
+              <Bar dataKey="spend" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} activeBar={false} isAnimationActive>
+                {topSpendChart.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill="hsl(var(--primary))" fillOpacity={0.9} />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </CardContent>
