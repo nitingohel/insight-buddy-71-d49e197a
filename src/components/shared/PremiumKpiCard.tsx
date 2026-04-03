@@ -131,21 +131,6 @@ const PremiumKpiCard = ({ card, index = 0 }: PremiumKpiCardProps) => {
           <div className={cn("flex h-10 w-10 items-center justify-center rounded-xl shrink-0", styles.iconBg)}>
             <Icon className={cn("h-5 w-5", styles.iconText)} />
           </div>
-          /*{" "}
-          {card.trend !== undefined && (
-            <span
-              className={cn(
-                "text-[10px] font-bold px-1.5 py-0.5 rounded-full",
-                trendPositive
-                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-                  : "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300",
-              )}
-            >
-              {trendPositive ? "+" : ""}
-              {card.trend}%
-            </span>
-          )}{" "}
-          */
         </div>
 
         <p className="text-xs font-semibold text-muted-foreground mb-1">{card.label}</p>
