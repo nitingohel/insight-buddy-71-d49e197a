@@ -74,6 +74,12 @@ const Users = () => {
   const [editUser, setEditUser] = useState<User | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const { proxyLogin } = useAuth();
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState("User");
+  const [inviteSent, setInviteSent] = useState(false);
+  const [inviteLink, setInviteLink] = useState("");
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [editError, setEditError] = useState("");
 
   const [formData, setFormData] = useState({
     name: "", email: "", phone: "",
