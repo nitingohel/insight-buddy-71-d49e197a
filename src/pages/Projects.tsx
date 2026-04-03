@@ -205,14 +205,24 @@ const Projects = () => {
               </Select>
             </div>
             {filterBy !== 'all' && filterOptions[filterBy] && (
-              <Select onValueChange={v => { if (!selectedFilters.includes(v)) toggleFilter(v); }}>
-                <SelectTrigger className="w-[160px] h-9"><SelectValue placeholder="Select filter..." /></SelectTrigger>
-                <SelectContent>
-                  {filterOptions[filterBy].map(opt => (
-                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" size="sm" className="min-w-[160px] justify-between text-xs h-9">
+                    <span>{selectedFilters.length === 0 ? 'Select filters...' : `${selectedFilters.length} selected`}</span>
+                    <ChevronDown className="w-3 h-3 ml-1 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[220px] p-0" align="start">
+                  <div className="max-h-[280px] overflow-y-auto p-2 space-y-0.5">
+                    {filterOptions[filterBy].map(opt => (
+                      <label key={opt} className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-muted rounded">
+                        <Checkbox checked={selectedFilters.includes(opt)} onCheckedChange={() => toggleFilter(opt)} />
+                        <span className="text-xs truncate">{opt}</span>
+                      </label>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
             )}
             <div className="flex items-center gap-2 text-sm">
               <span className="text-xs font-semibold text-muted-foreground">Sort by:</span>
