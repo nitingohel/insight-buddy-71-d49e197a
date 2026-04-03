@@ -135,8 +135,6 @@ const PremiumKpiCard = ({ card, index = 0 }: PremiumKpiCardProps) => {
           <p className="text-md font-display font-semibold text-foreground leading-tight">{card.label}</p>
 
           <p className="text-2xl font-display font-bold text-foreground leading-tight">{card.value}</p>
-
-          {card.subtitle && <p className="font-display text-sm text-foreground leading-tight">{card.subtitle}</p>}
         </div>
       </div>
     </Card>
