@@ -115,11 +115,11 @@ export const getInvites = (): Invite[] => {
   catch { return []; }
 };
 
-export const addInvite = (email: string): Invite => {
+export const addInvite = (email: string, role: string = 'User'): Invite => {
   const normalizedEmail = normalizeEmail(email);
   const invites = getInvites().filter(invite => invite.email.toLowerCase() !== normalizedEmail);
   const sentAt = new Date().toISOString();
-  const invite: Invite = { email: normalizedEmail, sentAt, token: buildInviteToken(normalizedEmail, sentAt) };
+  const invite: Invite = { email: normalizedEmail, sentAt, token: buildInviteToken(normalizedEmail, sentAt), role };
   invites.unshift(invite);
   localStorage.setItem(INVITES_KEY, JSON.stringify(invites));
   return invite;
