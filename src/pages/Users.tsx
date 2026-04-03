@@ -82,28 +82,20 @@ const Users = () => {
   const [linkCopied, setLinkCopied] = useState(false);
   const [editError, setEditError] = useState("");
 
-  // Sync signups from localStorage into user list — poll every 3s for real-time feel
+  // Sync signups from localStorage into user list — poll every 3s
   useEffect(() => {
     const syncSignups = () => {
       const signups = getSignups();
       const signupUsers = signups.map(signupToUser);
-      // Also apply any admin status/role updates from localStorage
-      const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
-      const updatedSignupUsers = signupUsers.map(u => {
-        const status = statusUpdates[u.email.toLowerCase()];
-        const role = statusUpdates[`${u.email.toLowerCase()}_role`];
-        return { ...u, status: status || u.status, role: role || u.role };
-      });
       setUserList(prev => {
         const mockEmails = new Set(allUsers.map(u => u.email.toLowerCase()));
         const merged = [...allUsers];
-        for (const su of updatedSignupUsers) {
+        for (const su of signupUsers) {
           if (!mockEmails.has(su.email.toLowerCase())) {
             const existing = merged.find(u => u.email.toLowerCase() === su.email.toLowerCase());
             if (!existing) merged.push(su);
           }
         }
-        // Only update if changed
         if (merged.length !== prev.length) return merged;
         return prev;
       });
