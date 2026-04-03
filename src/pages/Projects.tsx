@@ -7,14 +7,24 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Slider } from '@/components/ui/slider';
-import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Progress } from '@/components/ui/progress';
+import { Textarea } from '@/components/ui/textarea';
 import { projects as allProjects, users, platforms } from '@/data/mockData';
-import { Search, Plus, Edit, Trash2, Eye, Download } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, Eye, Download, FolderKanban, AlertTriangle, CheckCircle, PauseCircle, Minus } from 'lucide-react';
 import type { Project } from '@/data/mockData';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 import PermissionGate from '@/components/shared/PermissionGate';
+
+const STATUS_COLORS: Record<string, string> = {
+  Active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+  'On Hold': 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+  Completed: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+  'Budget Warning': 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+};
+
+interface Assignment { userId: string; platformId: string; }
+interface PlatformAccount { platformId: string; accountIds: { id: string; status: 'Active' | 'Inactive' }[]; }
 
 const Projects = () => {
   const navigate = useNavigate();
@@ -23,14 +33,18 @@ const Projects = () => {
   const [filterBy, setFilterBy] = useState('all');
   const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState('name');
-  const [spendRange, setSpendRange] = useState([0, 100]);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
   const [showDialog, setShowDialog] = useState(false);
   const [editProject, setEditProject] = useState<Project | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
-  const [formData, setFormData] = useState({ name: '', client: '', type: 'Real Estate', manager: '', budget: '', status: 'Active' as Project['status'], country: 'India', description: '' });
+  const [formData, setFormData] = useState({
+    name: '', type: 'Real Estate', description: '', client: '', country: 'India',
+    status: 'Active' as Project['status'], whatsappLead: false,
+  });
+  const [assignments, setAssignments] = useState<Assignment[]>([{ userId: '', platformId: '' }]);
+  const [platAccounts, setPlatAccounts] = useState<PlatformAccount[]>([{ platformId: '', accountIds: [{ id: '', status: 'Active' }] }]);
 
   const filterOptions: Record<string, string[]> = {
     status: ['Active', 'On Hold', 'Completed', 'Budget Warning'],
@@ -46,19 +60,16 @@ const Projects = () => {
   };
 
   const filtered = useMemo(() => {
-    let list = projectList.filter(p => {
-      const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || p.client.toLowerCase().includes(search.toLowerCase());
-      const matchSpend = p.budgetUsed >= spendRange[0] && p.budgetUsed <= spendRange[1];
-      if (!matchSearch || !matchSpend) return false;
-      if (filterBy !== 'all' && selectedFilters.length > 0) {
-        if (filterBy === 'status') return selectedFilters.includes(p.status);
-        if (filterBy === 'type') return selectedFilters.includes(p.type);
-        if (filterBy === 'manager') return selectedFilters.includes(p.manager);
-        if (filterBy === 'country') return selectedFilters.includes(p.country);
-        if (filterBy === 'client') return selectedFilters.includes(p.client);
-      }
-      return true;
-    });
+    let list = projectList.filter(p =>
+      p.name.toLowerCase().includes(search.toLowerCase()) || p.client.toLowerCase().includes(search.toLowerCase())
+    );
+    if (filterBy !== 'all' && selectedFilters.length > 0) {
+      if (filterBy === 'status') list = list.filter(p => selectedFilters.includes(p.status));
+      if (filterBy === 'type') list = list.filter(p => selectedFilters.includes(p.type));
+      if (filterBy === 'manager') list = list.filter(p => selectedFilters.includes(p.manager));
+      if (filterBy === 'country') list = list.filter(p => selectedFilters.includes(p.country));
+      if (filterBy === 'client') list = list.filter(p => selectedFilters.includes(p.client));
+    }
     return [...list].sort((a, b) => {
       if (sortBy === 'name') return a.name.localeCompare(b.name);
       if (sortBy === 'budget') return b.budgetUsed - a.budgetUsed;
@@ -66,20 +77,55 @@ const Projects = () => {
       if (sortBy === 'created') return b.createdAt.localeCompare(a.createdAt);
       return 0;
     });
-  }, [projectList, search, filterBy, selectedFilters, sortBy, spendRange]);
+  }, [projectList, search, filterBy, selectedFilters, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const paginated = filtered.slice((page - 1) * perPage, page * perPage);
-  const stats = { total: projectList.length, active: projectList.filter(p => p.status === 'Active').length, onHold: projectList.filter(p => p.status === 'On Hold').length, warning: projectList.filter(p => p.status === 'Budget Warning').length };
+  const stats = {
+    total: projectList.length,
+    active: projectList.filter(p => p.status === 'Active').length,
+    onHold: projectList.filter(p => p.status === 'On Hold').length,
+    warning: projectList.filter(p => p.status === 'Budget Warning').length,
+  };
 
-  const openCreate = () => { setEditProject(null); setFormData({ name: '', client: '', type: 'Real Estate', manager: '', budget: '', status: 'Active', country: 'India', description: '' }); setShowDialog(true); };
-  const openEdit = (p: Project) => { setEditProject(p); setFormData({ name: p.name, client: p.client, type: p.type, manager: p.manager, budget: p.budget, status: p.status, country: p.country, description: '' }); setShowDialog(true); };
+  const openCreate = () => {
+    setEditProject(null);
+    setFormData({ name: '', type: 'Real Estate', description: '', client: '', country: 'India', status: 'Active', whatsappLead: false });
+    setAssignments([{ userId: '', platformId: '' }]);
+    setPlatAccounts([{ platformId: '', accountIds: [{ id: '', status: 'Active' }] }]);
+    setShowDialog(true);
+  };
+
+  const openEdit = (p: Project) => {
+    setEditProject(p);
+    setFormData({ name: p.name, type: p.type, description: '', client: p.client, country: p.country, status: p.status, whatsappLead: false });
+    setAssignments([{ userId: '', platformId: '' }]);
+    setPlatAccounts([{ platformId: '', accountIds: [{ id: '', status: 'Active' }] }]);
+    setShowDialog(true);
+  };
 
   const saveProject = () => {
+    const platNames = assignments.filter(a => a.platformId).map(a => {
+      const plat = platforms.find(p => p.id === a.platformId);
+      return plat?.name || '';
+    }).filter(Boolean);
+    const manager = assignments.find(a => a.userId)?.userId ? users.find(u => u.id === assignments.find(a => a.userId)?.userId)?.name || '' : '';
+
     if (editProject) {
-      setProjectList(prev => prev.map(p => p.id === editProject.id ? { ...p, ...formData } : p));
+      setProjectList(prev => prev.map(p => p.id === editProject.id ? {
+        ...p, name: formData.name, client: formData.client, type: formData.type,
+        country: formData.country, status: formData.status,
+        platforms: platNames.length > 0 ? platNames : p.platforms,
+        manager: manager || p.manager,
+      } : p));
     } else {
-      const np: Project = { id: String(Date.now()), ...formData, platforms: [], budgetUsed: 0, spend: '₹0', revenue: '₹0', leads: 0, cpl: '₹0', roas: '0x', createdAt: new Date().toISOString().split('T')[0], updatedAt: new Date().toISOString().split('T')[0] };
+      const np: Project = {
+        id: String(Date.now()), name: formData.name, client: formData.client, type: formData.type,
+        platforms: platNames, manager: manager || 'Unassigned', budget: '₹0',
+        budgetUsed: 0, spend: '₹0', revenue: '₹0', leads: 0, cpl: '₹0', roas: '0x',
+        country: formData.country, status: formData.status,
+        createdAt: new Date().toISOString().split('T')[0], updatedAt: new Date().toISOString().split('T')[0],
+      };
       setProjectList(prev => [...prev, np]);
     }
     setShowDialog(false);
@@ -88,21 +134,19 @@ const Projects = () => {
   const deleteProject = (id: string) => { setProjectList(prev => prev.filter(p => p.id !== id)); setDeleteConfirm(null); };
 
   const exportCSV = () => {
-    const csv = ['Name,Client,Type,Country,Manager,Budget,Status,Spend,Revenue,Leads', ...filtered.map(p => `${p.name},${p.client},${p.type},${p.country},${p.manager},${p.budget},${p.status},${p.spend},${p.revenue},${p.leads}`)].join('\n');
+    const csv = ['Name,Client,Type,Platform(s),Manager,Budget,Spent%,Status,Created',
+      ...filtered.map(p => `${p.name},${p.client},${p.type},"${p.platforms.join('; ')}",${p.manager},${p.budget},${p.budgetUsed}%,${p.status},${p.createdAt}`)
+    ].join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'projects.csv'; a.click();
   };
 
-  const statusColor = (s: string) => {
-    switch (s) { case 'Active': return 'default'; case 'On Hold': return 'secondary'; case 'Budget Warning': return 'destructive'; default: return 'outline'; }
-  };
-
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-display font-bold">Projects</h1>
-          <p className="text-sm text-muted-foreground">{stats.total} campaigns across all platforms</p>
+          <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">{stats.total}</span> campaigns across all platforms</p>
         </div>
         <div className="flex gap-2">
           <PermissionGate permission="Export_performance_entries">
@@ -114,24 +158,42 @@ const Projects = () => {
         </div>
       </div>
 
+      {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[{ l: 'Total', v: stats.total }, { l: 'Active', v: stats.active }, { l: 'On Hold', v: stats.onHold }, { l: 'Budget Warning', v: stats.warning }].map((s, i) => (
-          <Card key={i}><CardContent className="p-4 text-center"><p className="text-2xl font-display font-bold">{s.v}</p><p className="text-xs text-muted-foreground">{s.l}</p></CardContent></Card>
+        {[
+          { l: 'Total Projects', v: stats.total, icon: FolderKanban, color: 'bg-blue-500/10 text-blue-600' },
+          { l: 'Active', v: stats.active, icon: CheckCircle, color: 'bg-emerald-500/10 text-emerald-600' },
+          { l: 'On Hold', v: stats.onHold, icon: PauseCircle, color: 'bg-amber-500/10 text-amber-600' },
+          { l: 'Budget Warning', v: stats.warning, icon: AlertTriangle, color: 'bg-red-500/10 text-red-600' },
+        ].map((s, i) => (
+          <Card key={i} className="shadow-md">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-2xl font-display font-bold">{s.v}</p>
+                  <p className="text-xs font-semibold text-muted-foreground">{s.l}</p>
+                </div>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${s.color}`}>
+                  <s.icon className="w-5 h-5" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
 
       {/* Filters */}
-      <Card>
+      <Card className="shadow-sm">
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input placeholder="Search projects, clients..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="pl-10" />
             </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>Filtered by:</span>
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-xs font-semibold text-muted-foreground">Filter by:</span>
               <Select value={filterBy} onValueChange={v => { setFilterBy(v); setSelectedFilters([]); setPage(1); }}>
-                <SelectTrigger className="w-[130px]"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[130px] h-9"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All</SelectItem>
                   <SelectItem value="status">Status</SelectItem>
@@ -142,10 +204,20 @@ const Projects = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>Sort by:</span>
+            {filterBy !== 'all' && filterOptions[filterBy] && (
+              <Select onValueChange={v => { if (!selectedFilters.includes(v)) toggleFilter(v); }}>
+                <SelectTrigger className="w-[160px] h-9"><SelectValue placeholder="Select filter..." /></SelectTrigger>
+                <SelectContent>
+                  {filterOptions[filterBy].map(opt => (
+                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-xs font-semibold text-muted-foreground">Sort by:</span>
               <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[120px]"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[120px] h-9"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="name">Name</SelectItem>
                   <SelectItem value="budget">Budget %</SelectItem>
@@ -155,60 +227,62 @@ const Projects = () => {
               </Select>
             </div>
           </div>
-          {filterBy !== 'all' && filterOptions[filterBy] && (
-            <div className="flex flex-wrap gap-2">
-              <span className="text-xs text-muted-foreground pt-1">Filter:</span>
-              {filterOptions[filterBy].map(opt => (
-                <label key={opt} className="flex items-center gap-1.5 text-sm cursor-pointer">
-                  <Checkbox checked={selectedFilters.includes(opt)} onCheckedChange={() => toggleFilter(opt)} />
-                  <span>{opt}</span>
-                </label>
+          {selectedFilters.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {selectedFilters.map(f => (
+                <Badge key={f} variant="secondary" className="text-xs gap-1 cursor-pointer" onClick={() => toggleFilter(f)}>
+                  {f} ✕
+                </Badge>
               ))}
             </div>
           )}
-          <div>
-            <label className="text-xs text-muted-foreground mb-1 block">Spend Range Filter</label>
-            <Slider value={spendRange} onValueChange={setSpendRange} max={100} step={5} className="max-w-xs" />
-            <p className="text-xs text-muted-foreground mt-1">{spendRange[0]}% - {spendRange[1]}% budget used</p>
-          </div>
         </CardContent>
       </Card>
 
       {/* Table */}
-      <Card>
-        <CardContent className="p-0">
+      <Card className="shadow-md">
+        <CardContent className="p-0 overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Country</TableHead>
-                <TableHead>Client</TableHead>
-                <TableHead>Assigned Users</TableHead>
-                <TableHead>Budget</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead>Actions</TableHead>
+                <TableHead className="font-bold">Project Name</TableHead>
+                <TableHead className="font-bold">Client</TableHead>
+                <TableHead className="font-bold">Type</TableHead>
+                <TableHead className="font-bold">Platform(s)</TableHead>
+                <TableHead className="font-bold">Manager</TableHead>
+                <TableHead className="font-bold">Budget</TableHead>
+                <TableHead className="font-bold">Spent %</TableHead>
+                <TableHead className="font-bold">Status</TableHead>
+                <TableHead className="font-bold">Created</TableHead>
+                <TableHead className="font-bold">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {paginated.map(p => (
-                <TableRow key={p.id} className="cursor-pointer hover:bg-muted/50">
-                  <TableCell className="font-medium">{p.name}</TableCell>
-                  <TableCell><Badge variant="outline" className="text-xs">{p.type}</Badge></TableCell>
-                  <TableCell className="text-sm">{p.country}</TableCell>
+                <TableRow key={p.id} className="hover:bg-muted/50">
+                  <TableCell className="font-semibold">{p.name}</TableCell>
                   <TableCell className="text-sm">{p.client}</TableCell>
-                  <TableCell className="text-sm">{p.manager}</TableCell>
+                  <TableCell><Badge variant="outline" className="text-[10px] font-semibold">{p.type}</Badge></TableCell>
                   <TableCell>
-                    <div className="space-y-1">
-                      <span className="text-sm">{p.budget}</span>
-                      <Progress value={p.budgetUsed} className="h-1.5" />
-                      <span className="text-[10px] text-muted-foreground">{p.budgetUsed}%</span>
+                    <div className="flex flex-wrap gap-1">
+                      {p.platforms.map(pl => (
+                        <Badge key={pl} className="text-[9px] bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300 border-0">{pl}</Badge>
+                      ))}
                     </div>
                   </TableCell>
-                  <TableCell><Badge variant={statusColor(p.status) as any}>{p.status}</Badge></TableCell>
+                  <TableCell className="text-sm font-medium">{p.manager}</TableCell>
+                  <TableCell className="text-sm font-semibold">{p.budget}</TableCell>
+                  <TableCell>
+                    <div className="space-y-1 min-w-[60px]">
+                      <Progress value={p.budgetUsed} className="h-1.5" />
+                      <span className="text-[10px] font-bold text-muted-foreground">{p.budgetUsed}%</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge className={`text-[10px] border-0 font-bold ${STATUS_COLORS[p.status] || ''}`}>{p.status}</Badge>
+                  </TableCell>
                   <TableCell className="text-xs text-muted-foreground">{p.createdAt}</TableCell>
-                  <TableCell onClick={e => e.stopPropagation()}>
+                  <TableCell>
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/projects/${p.id}`)}><Eye className="w-3.5 h-3.5" /></Button>
                       <PermissionGate permission="Edit_projects">
@@ -230,48 +304,179 @@ const Projects = () => {
 
       {/* Create/Edit Dialog */}
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>{editProject ? 'Edit Project' : 'Create New Project'}</DialogTitle></DialogHeader>
-          <div className="space-y-4 max-h-[60vh] overflow-y-auto">
-            <div><label className="text-sm font-medium mb-1 block">Project Name *</label><Input value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} /></div>
-            <div><label className="text-sm font-medium mb-1 block">Client *</label><Input value={formData.client} onChange={e => setFormData(f => ({ ...f, client: e.target.value }))} /></div>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto scrollbar-themed">
+          <DialogHeader><DialogTitle className="font-display font-bold">{editProject ? 'Edit Project' : 'Create New Project'}</DialogTitle></DialogHeader>
+          <div className="space-y-5">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium mb-1 block">Type</label>
-                <Select value={formData.type} onValueChange={v => setFormData(f => ({ ...f, type: v }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{['Real Estate', 'Healthcare', 'Education', 'E-commerce', 'Finance', 'Lead Gen'].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
-                </Select>
+                <label className="text-sm font-bold mb-1 block">Project Name <span className="text-destructive">*</span></label>
+                <Input value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Country</label>
-                <Select value={formData.country} onValueChange={v => setFormData(f => ({ ...f, country: v }))}>
+                <label className="text-sm font-bold mb-1 block">Project Type</label>
+                <Select value={formData.type} onValueChange={v => setFormData(f => ({ ...f, type: v }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{['India', 'UAE', 'US', 'UK', 'United Kingdom'].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                  <SelectContent>
+                    {['Real Estate', 'Healthcare', 'Education', 'E-Commerce', 'Technology', 'Finance', 'Marketing', 'Creative', 'Industrial', 'Automotive', 'Travel', 'Legal', 'F&B', 'Publishing', 'Import/Export'].map(t =>
+                      <SelectItem key={t} value={t}>{t}</SelectItem>
+                    )}
+                  </SelectContent>
                 </Select>
               </div>
             </div>
-            <div><label className="text-sm font-medium mb-1 block">Manager</label><Input value={formData.manager} onChange={e => setFormData(f => ({ ...f, manager: e.target.value }))} /></div>
-            <div><label className="text-sm font-medium mb-1 block">Budget</label><Input value={formData.budget} onChange={e => setFormData(f => ({ ...f, budget: e.target.value }))} placeholder="₹5L" /></div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Status</label>
-              <Select value={formData.status} onValueChange={v => setFormData(f => ({ ...f, status: v as any }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{['Active', 'On Hold', 'Completed'].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-              </Select>
+              <label className="text-sm font-bold mb-1 block">Description</label>
+              <Textarea value={formData.description} onChange={e => setFormData(f => ({ ...f, description: e.target.value }))} placeholder="Project description..." rows={2} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-bold mb-1 block">Select Client <span className="text-destructive">*</span></label>
+                <Select value={formData.client} onValueChange={v => setFormData(f => ({ ...f, client: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger>
+                  <SelectContent>
+                    {[...new Set(allProjects.map(p => p.client))].sort().map(c =>
+                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-sm font-bold mb-1 block">Select Country</label>
+                <Select value={formData.country} onValueChange={v => setFormData(f => ({ ...f, country: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {['India', 'USA', 'Australia', 'New Zealand', 'UAE', 'UK'].map(c =>
+                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Assign Users & Platforms */}
+            <div className="border rounded-lg p-4 bg-muted/10">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <label className="text-sm font-bold">Assign Users & Platforms <span className="text-destructive">*</span></label>
+                  <p className="text-[11px] text-muted-foreground">Assign users to platforms. Each platform can only be assigned to one user.</p>
+                </div>
+                <Button size="icon" className="h-8 w-8" onClick={() => setAssignments(prev => [...prev, { userId: '', platformId: '' }])}>
+                  <Plus className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="space-y-3">
+                {assignments.map((a, i) => (
+                  <div key={i} className="flex items-center gap-3 p-3 rounded-lg border bg-background">
+                    <div className="flex-1">
+                      <label className="text-xs font-semibold mb-1 block">Assigned User <span className="text-destructive">*</span></label>
+                      <Select value={a.userId} onValueChange={v => setAssignments(prev => prev.map((x, j) => j === i ? { ...x, userId: v } : x))}>
+                        <SelectTrigger className="h-9"><SelectValue placeholder="Select User" /></SelectTrigger>
+                        <SelectContent>
+                          {users.map(u => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex-1">
+                      <label className="text-xs font-semibold mb-1 block">Platform <span className="text-destructive">*</span></label>
+                      <Select value={a.platformId} onValueChange={v => setAssignments(prev => prev.map((x, j) => j === i ? { ...x, platformId: v } : x))}>
+                        <SelectTrigger className="h-9"><SelectValue placeholder="Select Platform" /></SelectTrigger>
+                        <SelectContent>
+                          {platforms.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <Button variant="outline" size="icon" className="h-9 w-9 mt-5 text-destructive border-destructive/30" onClick={() => setAssignments(prev => prev.filter((_, j) => j !== i))}>
+                      <Minus className="w-4 h-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Platforms & Account IDs */}
+            <div className="border rounded-lg p-4 bg-muted/10">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <label className="text-sm font-bold">Platforms & Account IDs</label>
+                  <p className="text-[11px] text-muted-foreground">Select platform and add multiple account IDs.</p>
+                </div>
+                <Button variant="outline" size="sm" onClick={() => setPlatAccounts(prev => [...prev, { platformId: '', accountIds: [{ id: '', status: 'Active' }] }])}>
+                  + Add Platform
+                </Button>
+              </div>
+              <div className="space-y-3">
+                {platAccounts.map((pa, i) => (
+                  <div key={i} className="p-3 rounded-lg border bg-background space-y-3">
+                    <div>
+                      <label className="text-xs font-semibold mb-1 block">Platform <span className="text-destructive">*</span></label>
+                      <Select value={pa.platformId} onValueChange={v => setPlatAccounts(prev => prev.map((x, j) => j === i ? { ...x, platformId: v } : x))}>
+                        <SelectTrigger className="h-9 w-[200px]"><SelectValue placeholder="Select Platform" /></SelectTrigger>
+                        <SelectContent>
+                          {platforms.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {pa.accountIds.map((acc, ai) => (
+                      <div key={ai} className="flex items-center gap-2">
+                        <div className="flex-1">
+                          <label className="text-xs font-semibold mb-1 block">Account IDs <span className="text-destructive">*</span></label>
+                          <Input className="h-9" placeholder="Enter Account ID" value={acc.id}
+                            onChange={e => setPlatAccounts(prev => prev.map((x, j) => j === i ? {
+                              ...x, accountIds: x.accountIds.map((a, k) => k === ai ? { ...a, id: e.target.value } : a)
+                            } : x))}
+                          />
+                        </div>
+                        <div className="w-[100px]">
+                          <label className="text-xs font-semibold mb-1 block">&nbsp;</label>
+                          <Select value={acc.status} onValueChange={v => setPlatAccounts(prev => prev.map((x, j) => j === i ? {
+                            ...x, accountIds: x.accountIds.map((a, k) => k === ai ? { ...a, status: v as any } : a)
+                          } : x))}>
+                            <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Active">Active</SelectItem>
+                              <SelectItem value="Inactive">Inactive</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    ))}
+                    <Button variant="link" size="sm" className="text-xs p-0 h-auto text-emerald-600" onClick={() => setPlatAccounts(prev => prev.map((x, j) => j === i ? { ...x, accountIds: [...x.accountIds, { id: '', status: 'Active' }] } : x))}>
+                      + Add Account ID
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-bold mb-1 block">Select Status</label>
+                <Select value={formData.status} onValueChange={v => setFormData(f => ({ ...f, status: v as any }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {['Active', 'On Hold', 'Completed'].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-end pb-2">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <Checkbox checked={formData.whatsappLead} onCheckedChange={v => setFormData(f => ({ ...f, whatsappLead: !!v }))} />
+                  <span className="text-sm font-semibold">Enable WhatsApp Lead</span>
+                </label>
+              </div>
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowDialog(false)}>Cancel</Button>
-            <Button onClick={saveProject}>{editProject ? 'Update' : 'Create'}</Button>
+            <Button onClick={saveProject} disabled={!formData.name.trim()}>{editProject ? 'Update' : 'Create'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Confirm Delete</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">Are you sure you want to delete this project?</p>
+          <DialogHeader><DialogTitle className="font-display font-bold">Confirm Delete</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">Are you sure you want to delete this project? This action cannot be undone.</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
             <Button variant="destructive" onClick={() => deleteProject(deleteConfirm!)}>Delete</Button>
