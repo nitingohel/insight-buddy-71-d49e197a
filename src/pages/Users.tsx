@@ -10,7 +10,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Checkbox } from "@/components/ui/checkbox";
 import { users as mockUsersArray, roles } from "@/data/mockData";
 import { useAuth } from "@/contexts/AuthContext";
-import { Search, Plus, Download, Edit, Trash2, Eye, Users as UsersIcon, Shield } from "lucide-react";
+import { Search, Plus, Download, Edit, Trash2, Eye, Users as UsersIcon } from "lucide-react";
+import PremiumKpiCard, { type KpiCardData } from "@/components/shared/PremiumKpiCard";
+import { UserCheck, UserX } from "lucide-react";
 import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
 import AdvancedPagination from "@/components/shared/AdvancedPagination";
