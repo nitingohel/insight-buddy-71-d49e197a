@@ -145,7 +145,7 @@ const Users = () => {
   };
 
   const openCreate = () => {
-    setInviteEmail("");
+    setInviteEmail(""); setInviteRole("User");
     setInviteSent(false);
     setShowInviteDialog(true);
   };
