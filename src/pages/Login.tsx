@@ -6,8 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Moon, Sun, Eye, EyeOff } from 'lucide-react';
-import { useUserStore } from '@/store/userStore';
-import { users as mockUsers } from '@/data/mockData';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -17,27 +15,14 @@ const Login = () => {
   const [error, setError] = useState('');
   const { login } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const verifyLogin = useUserStore(s => s.verifyLogin);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) { setError('Please fill in all fields'); return; }
 
-    // Verify credentials via Zustand store
-    const user = verifyLogin(email, password);
-    if (!user) {
-      setError('Invalid email or password.');
-      return;
-    }
-
-    // Ensure user exists in mockUsers array so auth service can find them
-    if (!mockUsers.find(u => u.email.toLowerCase() === email.toLowerCase())) {
-      mockUsers.push(user);
-    }
-
-    const success = login(email, password);
+    const success = login(email.trim(), password);
     if (!success) {
-      setError('Login failed. Please try again.');
+      setError('Invalid email or password.');
       return;
     }
 

@@ -4,8 +4,9 @@
  * In production, replace mock logic with real API calls
  */
 
-import { users, roles } from '@/data/mockData';
+import { users as mockUsers, roles } from '@/data/mockData';
 import type { User, AuthTokens } from '@/types';
+import { useUserStore } from '@/store/userStore';
 import {
   generateTokens,
   saveTokens,
@@ -24,19 +25,46 @@ export interface LoginResult {
 
 // Simulate API login
 export const loginUser = (email: string, _password: string): LoginResult => {
-  // Find user by email (case-insensitive)
   const normalizedEmail = email.trim().toLowerCase();
-  const user = users.find(u => u.email.toLowerCase() === normalizedEmail);
 
-  if (user) {
+  // 1. Check hardcoded mock users first (any password works for demo)
+  const mockUser = mockUsers.find(u => u.email.toLowerCase() === normalizedEmail);
+  if (mockUser) {
+    const tokens = generateTokens(mockUser);
+    saveTokens(tokens);
+    saveUser(mockUser);
+    return { success: true, user: mockUser, tokens };
+  }
+
+  // 2. Check Zustand registered users (password must match)
+  const store = useUserStore.getState();
+  const registeredUser = store.getRegisteredByEmail(normalizedEmail);
+  if (registeredUser && registeredUser.password === _password) {
+    // Convert to User type
+    const user: User = {
+      id: registeredUser.id,
+      name: registeredUser.fullName,
+      email: registeredUser.email,
+      role: registeredUser.role,
+      avatar: '',
+      projects: 0,
+      status: 'Active',
+      lastLogin: new Date().toLocaleString(),
+      phone: registeredUser.mobile,
+      department: '',
+    };
+    // Also push to mockUsers array so proxyLogin and other lookups work
+    if (!mockUsers.find(u => u.id === user.id)) {
+      mockUsers.push(user);
+    }
     const tokens = generateTokens(user);
     saveTokens(tokens);
     saveUser(user);
     return { success: true, user, tokens };
   }
 
-  // No user found — fail login (don't auto-create demo users)
-  return { success: false, user: null, tokens: null, error: 'User not found' };
+  // 3. No match
+  return { success: false, user: null, tokens: null, error: 'Invalid email or password' };
 };
 
 // Logout
@@ -46,9 +74,22 @@ export const logoutUser = (): void => {
 
 // Proxy login - admin views as another user
 export const proxyLoginUser = (userId: string): User | null => {
-  // Search in the mutable users array (which includes dynamically pushed signup users)
-  const user = users.find(u => u.id === userId);
-  return user || null;
+  // Check mockUsers array first, then Zustand registered users
+  const mockUser = mockUsers.find(u => u.id === userId);
+  if (mockUser) return mockUser;
+
+  // Check Zustand store
+  const store = useUserStore.getState();
+  const allUsers = store.getAllUsers();
+  const found = allUsers.find(u => u.id === userId);
+  if (found) {
+    // Ensure it's in mockUsers for future lookups
+    if (!mockUsers.find(u => u.id === found.id)) {
+      mockUsers.push(found);
+    }
+    return found;
+  }
+  return null;
 };
 
 // Restore session on app load
