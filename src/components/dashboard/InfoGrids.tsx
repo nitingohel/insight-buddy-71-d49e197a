@@ -2,25 +2,30 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { projects, notifications, chartData } from "@/data/mockData";
 import {
-  PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
-  BarChart, Bar, XAxis, YAxis, CartesianGrid,
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
 } from "recharts";
 import { TrendingUp, AlertTriangle, Bell } from "lucide-react";
 
-const COLORS = [
-  "hsl(var(--chart-1))", "hsl(var(--chart-2))",
-  "hsl(var(--chart-3))", "hsl(var(--chart-4))",
-];
+const COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))"];
 
 const InfoGrids = () => {
   const topSpendProjects = [...projects]
     .sort((a, b) => parseFloat(b.spend.replace(/[₹L,]/g, "")) - parseFloat(a.spend.replace(/[₹L,]/g, "")))
     .slice(0, 6);
 
-  const systemAlerts = notifications.filter(n => !n.read || n.type === 'warning' || n.type === 'error').slice(0, 6);
-  const budgetWarnings = projects.filter(p => p.budgetUsed > 85).slice(0, 4);
+  const systemAlerts = notifications.filter((n) => !n.read || n.type === "warning" || n.type === "error").slice(0, 6);
+  const budgetWarnings = projects.filter((p) => p.budgetUsed > 85).slice(0, 4);
 
-  const topSpendChart = topSpendProjects.map(p => ({
+  const topSpendChart = topSpendProjects.map((p) => ({
     name: p.name.length > 12 ? p.name.slice(0, 12) + "…" : p.name,
     spend: parseFloat(p.spend.replace(/[₹L,]/g, "")),
   }));
@@ -43,8 +48,19 @@ const InfoGrids = () => {
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={topSpendChart} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" horizontal={false} />
-              <XAxis type="number" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `₹${v}L`} />
-              <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" width={90} />
+              <XAxis
+                type="number"
+                tick={{ fontSize: 10 }}
+                stroke="hsl(var(--muted-foreground))"
+                tickFormatter={(v) => `₹${v}L`}
+              />
+              <YAxis
+                type="category"
+                dataKey="name"
+                tick={{ fontSize: 10 }}
+                stroke="hsl(var(--muted-foreground))"
+                width={90}
+              />
               <Tooltip contentStyle={tooltipStyle} formatter={(v: any) => [`₹${v}L`, "Spend"]} />
               <Bar dataKey="spend" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
             </BarChart>
@@ -56,13 +72,16 @@ const InfoGrids = () => {
       <Card className="border-border/50 shadow-md">
         <CardContent className="p-5">
           <h4 className="font-display font-bold text-sm mb-4">Platform Spend Split</h4>
-          <ResponsiveContainer width="100%" height={180}>
+          <ResponsiveContainer width="100%" height={220}>
             <PieChart>
               <Pie
                 data={chartData.platformSpendShare}
-                cx="50%" cy="50%"
-                outerRadius={65} innerRadius={38}
-                dataKey="value" paddingAngle={2}
+                cx="50%"
+                cy="50%"
+                outerRadius={65}
+                innerRadius={38}
+                dataKey="value"
+                paddingAngle={2}
                 label={({ value }) => `${value}%`}
                 labelLine={{ strokeWidth: 1 }}
               >
@@ -95,21 +114,28 @@ const InfoGrids = () => {
             <h4 className="font-display font-bold text-sm">System Alerts</h4>
           </div>
           <div className="space-y-2 max-h-[240px] overflow-y-auto scrollbar-themed pr-1">
-            {budgetWarnings.map(p => (
-              <div key={p.id} className="flex items-center justify-between p-2.5 rounded-lg bg-warning/5 border border-warning/20">
+            {budgetWarnings.map((p) => (
+              <div
+                key={p.id}
+                className="flex items-center justify-between p-2.5 rounded-lg bg-warning/5 border border-warning/20"
+              >
                 <div className="min-w-0">
                   <p className="text-xs font-semibold truncate">{p.name}</p>
-                  <p className="text-[12px] text-muted-foreground">Budget: {p.budget}</p>
+                  <p className="text-[10px] text-muted-foreground">Budget: {p.budget}</p>
                 </div>
-                <Badge variant="destructive" className="text-[12px] shrink-0">{p.budgetUsed}% used</Badge>
+                <Badge variant="destructive" className="text-[10px] shrink-0">
+                  {p.budgetUsed}% used
+                </Badge>
               </div>
             ))}
-            {systemAlerts.map(n => (
+            {systemAlerts.map((n) => (
               <div key={n.id} className="flex items-start gap-2 p-2.5 rounded-lg bg-muted/30">
-                <div className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${n.type === 'warning' ? 'bg-warning' : n.type === 'error' ? 'bg-destructive' : n.type === 'success' ? 'bg-emerald-500' : 'bg-blue-500'}`} />
+                <div
+                  className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${n.type === "warning" ? "bg-warning" : n.type === "error" ? "bg-destructive" : n.type === "success" ? "bg-emerald-500" : "bg-blue-500"}`}
+                />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs leading-snug">{n.message}</p>
-                  <p className="text-[12px] text-muted-foreground mt-0.5">{n.time}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">{n.time}</p>
                 </div>
               </div>
             ))}
