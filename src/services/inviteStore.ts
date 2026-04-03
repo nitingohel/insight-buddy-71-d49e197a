@@ -86,7 +86,11 @@ const isInviteExpired = (invite: Pick<InviteTokenPayload, 'expiresAt'>) =>
 
 const resolveSignupBaseUrl = () => {
   if (typeof window === 'undefined') return PUBLISHED_APP_URL;
-  return window.location.origin;
+
+  const { origin } = window.location;
+  const isLocalhost = origin.includes('localhost') || origin.includes('127.0.0.1');
+
+  return isLocalhost ? PUBLISHED_APP_URL : origin;
 };
 
 export interface Invite {
