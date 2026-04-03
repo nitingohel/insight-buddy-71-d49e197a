@@ -67,17 +67,21 @@ const Users = () => {
   const [sortBy, setSortBy] = useState("name");
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
-  const [showDialog, setShowDialog] = useState(false);
+  const [showInviteDialog, setShowInviteDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
   const [editUser, setEditUser] = useState<User | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [proxyView, setProxyView] = useState<User | null>(null);
   const [proxyTab, setProxyTab] = useState("report");
   const [metricsFilter, setMetricsFilter] = useState("all");
   const { proxyLogin } = useAuth();
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteSent, setInviteSent] = useState(false);
+  const [editError, setEditError] = useState("");
 
   const [formData, setFormData] = useState({
-    name: "", email: "", password: "", confirmPassword: "", phone: "",
-    role: "Media Buyer", status: "Active" as "Active" | "Inactive" | "Pending",
+    name: "", email: "", phone: "",
+    role: "User", status: "Pending" as "Active" | "Inactive" | "Pending",
   });
 
   const filterOptions: Record<string, string[]> = {
