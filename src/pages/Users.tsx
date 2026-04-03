@@ -58,6 +58,7 @@ const getInitials = (name: string) => {
 };
 
 const Users = () => {
+  const navigate = useNavigate();
   const [userList, setUserList] = useState(allUsers);
   const [search, setSearch] = useState("");
   const [filterBy, setFilterBy] = useState("all");
@@ -69,9 +70,6 @@ const Users = () => {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editUser, setEditUser] = useState<User | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
-  const [proxyView, setProxyView] = useState<User | null>(null);
-  const [proxyTab, setProxyTab] = useState("report");
-  const [metricsFilter, setMetricsFilter] = useState("all");
   const { proxyLogin } = useAuth();
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("User");
