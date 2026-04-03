@@ -10,8 +10,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { projects as allProjects, users, platforms } from '@/data/mockData';
-import { Search, Plus, Edit, Trash2, Eye, Download, FolderKanban, AlertTriangle, CheckCircle, PauseCircle, Minus } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, Eye, Download, FolderKanban, AlertTriangle, CheckCircle, PauseCircle, Minus, ChevronDown } from 'lucide-react';
 import type { Project } from '@/data/mockData';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 import PermissionGate from '@/components/shared/PermissionGate';
