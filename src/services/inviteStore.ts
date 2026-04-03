@@ -189,18 +189,24 @@ export const getSignupByEmail = (email: string): SignupData | undefined => {
 };
 
 // Convert signup to User object for the users list
-export const signupToUser = (s: SignupData): User => ({
-  id: s.id,
-  name: s.fullName,
-  email: s.email,
-  role: 'User',
-  avatar: '',
-  projects: 0,
-  status: 'Pending',
-  lastLogin: 'Never',
-  phone: s.mobile,
-  department: '',
-});
+export const signupToUser = (s: SignupData): User => {
+  // Get assigned role from invite
+  const invite = getInviteByEmail(s.email);
+  const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
+  const role = statusUpdates[`${s.email.toLowerCase()}_role`] || invite?.role || 'User';
+  return {
+    id: s.id,
+    name: s.fullName,
+    email: s.email,
+    role,
+    avatar: '',
+    projects: 0,
+    status: 'Active',
+    lastLogin: 'Never',
+    phone: s.mobile,
+    department: '',
+  };
+};
 
 // Store passwords (simulated)
 export const storePassword = (email: string, password: string) => {
