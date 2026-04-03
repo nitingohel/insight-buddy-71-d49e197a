@@ -558,12 +558,26 @@ const Users = () => {
                 <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
               </div>
               <div>
-                <p className="font-bold text-foreground">Invitation Sent!</p>
+                <p className="font-bold text-foreground">Invitation Created!</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Signup link has been sent to <span className="font-semibold text-foreground">{inviteEmail}</span>
+                  Share this signup link with <span className="font-semibold text-foreground">{inviteEmail}</span>
                 </p>
               </div>
-              <p className="text-xs text-muted-foreground">The user will appear in your list with "Pending" status after they complete signup.</p>
+              {/* Copyable signup link */}
+              <div className="bg-muted rounded-lg p-3 text-left">
+                <label className="text-xs font-bold text-muted-foreground block mb-1">Signup Link</label>
+                <div className="flex items-center gap-2">
+                  <code className="text-xs bg-background px-2 py-1.5 rounded border flex-1 break-all select-all">
+                    {inviteLink}
+                  </code>
+                  <Button size="sm" variant="outline" onClick={copyLink} className="shrink-0">
+                    {linkCopied ? <CheckCheck className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                  </Button>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                The user will open this link, fill their details, and appear in your list with <Badge className="bg-amber-100 text-amber-700 text-[10px]">Pending</Badge> status.
+              </p>
               <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Done</Button>
             </div>
           )}
