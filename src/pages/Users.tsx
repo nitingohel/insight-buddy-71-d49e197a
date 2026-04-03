@@ -179,7 +179,6 @@ const Users = () => {
 
   const saveUser = () => {
     if (editUser) {
-      // Validation: can't activate without assigning a proper role
       if (formData.status === "Active" && formData.role === "User") {
         setEditError("Please assign a proper role before activating the user.");
         return;
@@ -188,6 +187,11 @@ const Users = () => {
         ...u, name: formData.name, email: formData.email, role: formData.role, status: formData.status, phone: formData.phone,
         avatar: getInitials(formData.name),
       } : u));
+      // Persist status + role changes to localStorage for login checks
+      const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
+      statusUpdates[formData.email.toLowerCase()] = formData.status;
+      statusUpdates[`${formData.email.toLowerCase()}_role`] = formData.role;
+      localStorage.setItem('pms_user_status', JSON.stringify(statusUpdates));
     }
     setShowEditDialog(false);
     setEditError("");
