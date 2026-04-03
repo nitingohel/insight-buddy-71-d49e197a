@@ -151,12 +151,21 @@ const Users = () => {
     setShowEditDialog(true);
   };
 
-  const sendInvite = () => {
+  const [inviteSending, setInviteSending] = useState(false);
+  const [inviteMethod, setInviteMethod] = useState<'email' | 'link-only'>('link-only');
+
+  const sendInvite = async () => {
     if (!inviteEmail.trim()) return;
+    setInviteSending(true);
     const invite = addInvite(inviteEmail.trim());
     const link = generateSignupLink(inviteEmail.trim());
     setInviteLink(link);
     setLinkCopied(false);
+
+    // Try sending real email
+    const result = await sendInviteEmail(inviteEmail.trim(), link);
+    setInviteMethod(result.method);
+    setInviteSending(false);
     setInviteSent(true);
   };
 
