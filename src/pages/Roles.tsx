@@ -256,9 +256,9 @@ const Roles = () => {
 
                 {/* Actions - no edit/delete for Super Admin */}
                 {!isSuperAdmin && (
-                  <div className="flex gap-2 pt-2 border-t border-border/50">
+                  <div className="flex gap-2 pt-2 border-t border-border/50 w-full">
                     <PermissionGate permission="Edit_roles">
-                      <Button variant="outline" size="sm" className="flex gap-1.5" onClick={() => openEdit(role)}>
+                      <Button variant="outline" size="sm" className="w-1/2 gap-1.5" onClick={() => openEdit(role)}>
                         <Edit className="w-3.5 h-3.5" /> Edit
                       </Button>
                     </PermissionGate>
@@ -266,7 +266,7 @@ const Roles = () => {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="text-destructive border-destructive/30 hover:bg-destructive/10 gap-1.5"
+                        className="w-1/2 text-destructive border-destructive/30 hover:bg-destructive/10 gap-1.5"
                         onClick={() => setDeleteConfirm(role.id)}
                       >
                         <Trash2 className="w-3.5 h-3.5" /> Delete
