@@ -3,9 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Moon, Sun, Eye, EyeOff, Upload, Loader2, Clock, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { Moon, Sun, Eye, EyeOff, Upload, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { isInvited, addSignup, getSignupByEmail, storePassword, getInviteEmailFromToken } from '@/services/inviteStore';
+import { isInvited, addSignup, getSignupByEmail, storePassword, getInviteEmailFromToken, getInviteFromToken } from '@/services/inviteStore';
 
 const Signup = () => {
   const [searchParams] = useSearchParams();
@@ -28,15 +28,15 @@ const Signup = () => {
   });
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  // Check if email was invited
   const hasInviteParams = Boolean(inviteEmail || inviteToken);
   const inviteIsValid = Boolean(inviteEmail) && isInvited(inviteEmail, inviteToken);
   const emailNotInvited = hasInviteParams && !inviteIsValid;
-  // Only block if already signed up AND already activated by admin
   const existingSignup = inviteIsValid ? getSignupByEmail(inviteEmail) : null;
-  const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
-  const existingStatus = existingSignup ? (statusUpdates[inviteEmail.toLowerCase()] || 'Pending') : null;
-  const alreadySignedUp = existingSignup && existingStatus === 'Active';
+  const alreadySignedUp = Boolean(existingSignup);
+
+  // Get the assigned role from the invite
+  const inviteData = getInviteFromToken(inviteToken);
+  const assignedRole = inviteData?.role || 'User';
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -50,17 +50,7 @@ const Signup = () => {
     if (!formData.fullName.trim()) return 'Full name is required';
     if (!formData.email.trim()) return 'Email is required';
     if (!isInvited(formData.email, inviteToken)) return 'This email has not been invited. Please contact your admin.';
-    // Allow re-signup for pending users (not yet activated)
-    const existing = getSignupByEmail(formData.email);
-    if (existing) {
-      const su = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
-      const status = su[formData.email.trim().toLowerCase()] || 'Pending';
-      if (status === 'Active') return 'This email has already been registered and activated.';
-      // Remove old signup data so user can re-register
-      const signups = JSON.parse(localStorage.getItem('pms_signups') || '[]');
-      const filtered = signups.filter((s: any) => s.email.toLowerCase() !== formData.email.trim().toLowerCase());
-      localStorage.setItem('pms_signups', JSON.stringify(filtered));
-    }
+    if (getSignupByEmail(formData.email)) return 'This email has already been registered.';
     if (formData.password.length < 6) return 'Password must be at least 6 characters';
     if (formData.password !== formData.confirmPassword) return 'Passwords do not match';
     return '';
@@ -71,7 +61,6 @@ const Signup = () => {
     const err = validate();
     if (err) { setError(err); return; }
 
-    // Convert profile picture to base64 if exists
     let profilePicBase64: string | null = null;
     if (formData.profilePicture) {
       profilePicBase64 = await new Promise<string>((resolve) => {
@@ -81,7 +70,6 @@ const Signup = () => {
       });
     }
 
-    // Store signup in localStorage
     addSignup({
       fullName: formData.fullName,
       email: formData.email,
@@ -89,13 +77,16 @@ const Signup = () => {
       profilePicture: profilePicBase64,
     });
 
-    // Store password
+    // Store password and role
     storePassword(formData.email, formData.password);
+    const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
+    statusUpdates[`${formData.email.trim().toLowerCase()}_role`] = assignedRole;
+    localStorage.setItem('pms_user_status', JSON.stringify(statusUpdates));
 
     setSubmitted(true);
   };
 
-  // Already signed up state
+  // Already signed up
   if (alreadySignedUp) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
@@ -104,16 +95,16 @@ const Signup = () => {
         </button>
         <Card className="w-full max-w-md shadow-2xl">
           <CardContent className="p-8 text-center space-y-6">
-            <div className="w-20 h-20 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mx-auto">
-              <Clock className="w-10 h-10 text-amber-600" />
+            <div className="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-10 h-10 text-emerald-600" />
             </div>
             <div>
               <h1 className="text-2xl font-display font-bold text-foreground">Already Registered</h1>
               <p className="text-sm text-muted-foreground mt-2">
-                The email <span className="font-semibold text-foreground">{inviteEmail}</span> has already been registered. Please wait for admin approval or sign in.
+                The email <span className="font-semibold text-foreground">{inviteEmail}</span> is already registered. You can sign in now.
               </p>
             </div>
-            <Button variant="outline" className="w-full" onClick={() => navigate('/login')}>
+            <Button className="w-full" onClick={() => navigate('/login')}>
               Go to Sign In
             </Button>
           </CardContent>
@@ -122,7 +113,7 @@ const Signup = () => {
     );
   }
 
-  // Not invited state
+  // Not invited
   if (emailNotInvited) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
@@ -149,7 +140,7 @@ const Signup = () => {
     );
   }
 
-  // No email param - show generic message
+  // No invite params
   if (!hasInviteParams && !submitted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
@@ -164,7 +155,7 @@ const Signup = () => {
             <div>
               <h1 className="text-2xl font-display font-bold text-foreground">Invitation Required</h1>
               <p className="text-sm text-muted-foreground mt-2">
-                You need a valid invitation link to sign up. Please contact your administrator to get an invite.
+                You need a valid invitation link to sign up. Please contact your administrator.
               </p>
             </div>
             <Button variant="outline" className="w-full" onClick={() => navigate('/login')}>
@@ -176,7 +167,7 @@ const Signup = () => {
     );
   }
 
-  // Success state
+  // Success
   if (submitted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
@@ -186,24 +177,15 @@ const Signup = () => {
         <Card className="w-full max-w-md shadow-2xl">
           <CardContent className="p-8 text-center space-y-6">
             <div className="relative mx-auto w-24 h-24">
-              <div className="absolute inset-0 rounded-full border-4 border-amber-400 animate-pulse" />
-              <div className="absolute inset-2 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                <Clock className="w-10 h-10 text-amber-600 animate-bounce" style={{ animationDuration: '2s' }} />
+              <div className="absolute inset-0 rounded-full border-4 border-emerald-400 animate-pulse" />
+              <div className="absolute inset-2 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+                <CheckCircle2 className="w-10 h-10 text-emerald-600" />
               </div>
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-foreground">Activation Pending</h1>
+              <h1 className="text-2xl font-display font-bold text-foreground">Account Created!</h1>
               <p className="text-sm text-muted-foreground mt-2">
-                Your account has been created successfully. Please wait for the admin to review and activate your account.
-              </p>
-            </div>
-            <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4 border border-amber-200 dark:border-amber-800">
-              <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 text-sm font-semibold">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Waiting for admin approval
-              </div>
-              <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                You'll receive access once your account is activated.
+                Your account is <span className="font-bold text-emerald-600">active</span> with the <span className="font-bold text-foreground">{assignedRole}</span> role. You can sign in now.
               </p>
             </div>
             <div className="space-y-2">
@@ -213,15 +195,15 @@ const Signup = () => {
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Email verified</span>
+                <span>Role assigned: <span className="font-bold">{assignedRole}</span></span>
               </div>
-              <div className="flex items-center gap-2 text-sm text-amber-600">
-                <Clock className="w-4 h-4" />
-                <span>Admin approval pending</span>
+              <div className="flex items-center gap-2 text-sm text-emerald-600">
+                <CheckCircle2 className="w-4 h-4" />
+                <span className="font-bold">Ready to sign in</span>
               </div>
             </div>
-            <Button variant="outline" className="w-full" onClick={() => navigate('/login')}>
-              Back to Sign In
+            <Button className="w-full" onClick={() => navigate('/login')}>
+              Sign In Now
             </Button>
           </CardContent>
         </Card>
@@ -244,10 +226,10 @@ const Signup = () => {
             </div>
             <h1 className="text-2xl font-display font-bold">Create Your Account</h1>
             <p className="text-sm text-muted-foreground mt-1">Complete your profile to get started</p>
+            <p className="text-xs text-primary font-semibold mt-2">You'll be assigned the <span className="font-bold">{assignedRole}</span> role</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Profile Picture */}
             <div className="flex justify-center">
               <label className="relative cursor-pointer group">
                 <div className="w-20 h-20 rounded-full bg-muted border-2 border-dashed border-border flex items-center justify-center overflow-hidden group-hover:border-primary transition-colors">
@@ -278,7 +260,6 @@ const Signup = () => {
                 value={formData.email}
                 readOnly
                 className="bg-muted cursor-not-allowed"
-                placeholder="your@email.com"
               />
               <p className="text-[10px] text-muted-foreground mt-0.5">Email is set from your invitation link</p>
             </div>

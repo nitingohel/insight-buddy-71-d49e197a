@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Checkbox } from "@/components/ui/checkbox";
 import { users as allUsers, platforms, roles, projects, chartData } from "@/data/mockData";
 import { useAuth } from "@/contexts/AuthContext";
-import { Search, Plus, Download, Edit, Trash2, Eye, TrendingUp, FolderKanban, Users as UsersIcon, UserCheck, UserX, Clock } from "lucide-react";
+import { Search, Plus, Download, Edit, Trash2, Eye, TrendingUp, FolderKanban, Users as UsersIcon, Shield } from "lucide-react";
 import SwitchUserDropdown from "@/components/shared/SwitchUserDropdown";
 import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
@@ -76,33 +76,26 @@ const Users = () => {
   const [metricsFilter, setMetricsFilter] = useState("all");
   const { proxyLogin } = useAuth();
   const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState("User");
   const [inviteSent, setInviteSent] = useState(false);
   const [inviteLink, setInviteLink] = useState("");
   const [linkCopied, setLinkCopied] = useState(false);
   const [editError, setEditError] = useState("");
 
-  // Sync signups from localStorage into user list — poll every 3s for real-time feel
+  // Sync signups from localStorage into user list — poll every 3s
   useEffect(() => {
     const syncSignups = () => {
       const signups = getSignups();
       const signupUsers = signups.map(signupToUser);
-      // Also apply any admin status/role updates from localStorage
-      const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
-      const updatedSignupUsers = signupUsers.map(u => {
-        const status = statusUpdates[u.email.toLowerCase()];
-        const role = statusUpdates[`${u.email.toLowerCase()}_role`];
-        return { ...u, status: status || u.status, role: role || u.role };
-      });
       setUserList(prev => {
         const mockEmails = new Set(allUsers.map(u => u.email.toLowerCase()));
         const merged = [...allUsers];
-        for (const su of updatedSignupUsers) {
+        for (const su of signupUsers) {
           if (!mockEmails.has(su.email.toLowerCase())) {
             const existing = merged.find(u => u.email.toLowerCase() === su.email.toLowerCase());
             if (!existing) merged.push(su);
           }
         }
-        // Only update if changed
         if (merged.length !== prev.length) return merged;
         return prev;
       });
@@ -114,12 +107,11 @@ const Users = () => {
 
   const [formData, setFormData] = useState({
     name: "", email: "", phone: "",
-    role: "User", status: "Pending" as "Active" | "Inactive" | "Pending",
+    role: "User",
   });
 
   const filterOptions: Record<string, string[]> = {
     role: [...new Set(userList.map(u => u.role))],
-    status: ["Active", "Inactive", "Pending"],
   };
 
   const toggleFilter = (val: string) => {
@@ -145,21 +137,20 @@ const Users = () => {
 
   const totalPages = Math.ceil(filtered.length / perPage);
   const paginated = filtered.slice((page - 1) * perPage, page * perPage);
-  const stats = {
-    total: userList.length,
-    active: userList.filter(u => u.status === "Active").length,
-    inactive: userList.filter(u => u.status === "Inactive").length,
-    pending: userList.filter(u => u.status === "Pending").length,
-  };
+  const roleStats = useMemo(() => {
+    const counts: Record<string, number> = {};
+    roles.forEach(r => { counts[r.name] = userList.filter(u => u.role === r.name).length; });
+    return counts;
+  }, [userList]);
 
   const openCreate = () => {
-    setInviteEmail("");
+    setInviteEmail(""); setInviteRole("User");
     setInviteSent(false);
     setShowInviteDialog(true);
   };
   const openEdit = (u: User) => {
     setEditUser(u);
-    setFormData({ name: u.name, email: u.email, phone: u.phone || "", role: u.role, status: u.status });
+    setFormData({ name: u.name, email: u.email, phone: u.phone || "", role: u.role });
     setEditError("");
     setShowEditDialog(true);
   };
@@ -170,12 +161,11 @@ const Users = () => {
   const sendInvite = async () => {
     if (!inviteEmail.trim()) return;
     setInviteSending(true);
-    const invite = addInvite(inviteEmail.trim());
+    const invite = addInvite(inviteEmail.trim(), inviteRole);
     const link = generateSignupLink(invite.email, invite.token);
     setInviteLink(link);
     setLinkCopied(false);
 
-    // Try sending real email
     const result = await sendInviteEmail(invite.email, link);
     setInviteMethod(result.method);
     setInviteSending(false);
@@ -202,17 +192,12 @@ const Users = () => {
 
   const saveUser = () => {
     if (editUser) {
-      if (formData.status === "Active" && formData.role === "User") {
-        setEditError("Please assign a proper role before activating the user.");
-        return;
-      }
       setUserList(prev => prev.map(u => u.id === editUser.id ? {
-        ...u, name: formData.name, email: formData.email, role: formData.role, status: formData.status, phone: formData.phone,
+        ...u, name: formData.name, email: formData.email, role: formData.role, phone: formData.phone,
         avatar: getInitials(formData.name),
       } : u));
-      // Persist status + role changes to localStorage for login checks
+      // Persist role changes to localStorage
       const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
-      statusUpdates[formData.email.toLowerCase()] = formData.status;
       statusUpdates[`${formData.email.toLowerCase()}_role`] = formData.role;
       localStorage.setItem('pms_user_status', JSON.stringify(statusUpdates));
     }
@@ -386,23 +371,31 @@ const Users = () => {
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: "Total Users", value: stats.total, icon: UsersIcon, color: "bg-blue-500/10 text-blue-600" },
-          { label: "Active", value: stats.active, icon: UserCheck, color: "bg-emerald-500/10 text-emerald-600" },
-          { label: "Inactive", value: stats.inactive, icon: UserX, color: "bg-red-500/10 text-red-600" },
-          { label: "Pending", value: stats.pending, icon: Clock, color: "bg-amber-500/10 text-amber-600" },
-        ].map((s, i) => (
-          <Card key={i} className="shadow-md">
+      {/* KPI Cards - Role-based */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <Card className="shadow-md">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-2xl font-display font-bold">{userList.length}</p>
+                <p className="text-xs font-semibold text-muted-foreground">Total Users</p>
+              </div>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-blue-500/10 text-blue-600">
+                <UsersIcon className="w-5 h-5" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        {roles.map(r => (
+          <Card key={r.id} className="shadow-md">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-2xl font-display font-bold">{s.value}</p>
-                  <p className="text-xs font-semibold text-muted-foreground">{s.label}</p>
+                  <p className="text-2xl font-display font-bold">{roleStats[r.name] || 0}</p>
+                  <p className="text-xs font-semibold text-muted-foreground">{r.name}</p>
                 </div>
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${s.color}`}>
-                  <s.icon className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-primary/10 text-primary">
+                  <Shield className="w-5 h-5" />
                 </div>
               </div>
             </CardContent>
@@ -425,7 +418,6 @@ const Users = () => {
                 <SelectContent>
                   <SelectItem value="all">All</SelectItem>
                   <SelectItem value="role">Role</SelectItem>
-                  <SelectItem value="status">Status</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -464,7 +456,6 @@ const Users = () => {
                 <TableHead className="font-bold">Email</TableHead>
                 <TableHead className="font-bold">Role</TableHead>
                 <TableHead className="font-bold">Projects</TableHead>
-                <TableHead className="font-bold">Status</TableHead>
                 <TableHead className="font-bold">Last Login</TableHead>
                 <TableHead className="font-bold">Actions</TableHead>
               </TableRow>
@@ -489,11 +480,6 @@ const Users = () => {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-sm font-semibold">{u.projects}</TableCell>
-                    <TableCell>
-                      <Badge className={`text-[10px] border-0 font-bold ${STATUS_COLORS[u.status] || ''}`}>
-                        {u.status}
-                      </Badge>
-                    </TableCell>
                     <TableCell className="text-xs text-muted-foreground">{u.lastLogin}</TableCell>
                     <TableCell>
                       <div className="flex gap-1">
@@ -533,10 +519,7 @@ const Users = () => {
                       <p className="text-xs text-muted-foreground">{u.email}</p>
                     </div>
                   </div>
-                  <Badge className={`text-[10px] border-0 font-bold ${STATUS_COLORS[u.status]}`}>{u.status}</Badge>
-                </div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
-                  <Badge className={`text-[10px] border-0 ${ROLE_BADGE_COLORS[u.role] || ''}`}>{u.role}</Badge>
+                  <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[u.role] || ''}`}>{u.role}</Badge>
                   <span className="font-semibold">{u.projects} projects</span>
                 </div>
                 <div className="flex gap-1">
@@ -573,6 +556,16 @@ const Users = () => {
                   onChange={e => setInviteEmail(e.target.value)}
                   placeholder="user@example.com"
                 />
+              </div>
+              <div>
+                <label className="text-sm font-bold mb-1 block">Assign Role <span className="text-destructive">*</span></label>
+                <Select value={inviteRole} onValueChange={setInviteRole}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {roles.filter(r => r.name !== 'Super Admin').map(r => <SelectItem key={r.id} value={r.name}>{r.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <p className="text-[10px] text-muted-foreground mt-0.5">This role will be assigned when the user signs up</p>
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Cancel</Button>
@@ -622,7 +615,7 @@ const Users = () => {
                 </div>
               )}
               <p className="text-xs text-muted-foreground">
-                The user will open this link, fill their details, and appear in your list with <Badge className="bg-amber-100 text-amber-700 text-[10px]">Pending</Badge> status.
+                The user will sign up with the <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[inviteRole] || ''}`}>{inviteRole}</Badge> role and get immediate access.
               </p>
               <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Done</Button>
             </div>
@@ -655,17 +648,6 @@ const Users = () => {
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {roles.map(r => <SelectItem key={r.id} value={r.name}>{r.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-sm font-bold mb-1 block">Status</label>
-              <Select value={formData.status} onValueChange={v => setFormData(f => ({ ...f, status: v as any }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Active">Active</SelectItem>
-                  <SelectItem value="Inactive">Inactive</SelectItem>
-                  <SelectItem value="Pending">Pending</SelectItem>
                 </SelectContent>
               </Select>
             </div>

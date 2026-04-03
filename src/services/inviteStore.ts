@@ -97,6 +97,7 @@ export interface Invite {
   email: string;
   sentAt: string;
   token: string;
+  role: string;
 }
 
 export interface SignupData {
@@ -114,11 +115,11 @@ export const getInvites = (): Invite[] => {
   catch { return []; }
 };
 
-export const addInvite = (email: string): Invite => {
+export const addInvite = (email: string, role: string = 'User'): Invite => {
   const normalizedEmail = normalizeEmail(email);
   const invites = getInvites().filter(invite => invite.email.toLowerCase() !== normalizedEmail);
   const sentAt = new Date().toISOString();
-  const invite: Invite = { email: normalizedEmail, sentAt, token: buildInviteToken(normalizedEmail, sentAt) };
+  const invite: Invite = { email: normalizedEmail, sentAt, token: buildInviteToken(normalizedEmail, sentAt), role };
   invites.unshift(invite);
   localStorage.setItem(INVITES_KEY, JSON.stringify(invites));
   return invite;
@@ -133,10 +134,13 @@ export const getInviteFromToken = (token: string | null | undefined): Invite | n
   const parsed = parseInviteToken(token);
   if (!parsed || isInviteExpired(parsed)) return null;
 
+  // Look up stored invite to get role
+  const storedInvite = getInviteByEmail(parsed.email);
   return {
     email: parsed.email,
     sentAt: parsed.sentAt,
     token: token || '',
+    role: storedInvite?.role || 'User',
   };
 };
 
@@ -185,18 +189,24 @@ export const getSignupByEmail = (email: string): SignupData | undefined => {
 };
 
 // Convert signup to User object for the users list
-export const signupToUser = (s: SignupData): User => ({
-  id: s.id,
-  name: s.fullName,
-  email: s.email,
-  role: 'User',
-  avatar: '',
-  projects: 0,
-  status: 'Pending',
-  lastLogin: 'Never',
-  phone: s.mobile,
-  department: '',
-});
+export const signupToUser = (s: SignupData): User => {
+  // Get assigned role from invite
+  const invite = getInviteByEmail(s.email);
+  const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
+  const role = statusUpdates[`${s.email.toLowerCase()}_role`] || invite?.role || 'User';
+  return {
+    id: s.id,
+    name: s.fullName,
+    email: s.email,
+    role,
+    avatar: '',
+    projects: 0,
+    status: 'Active',
+    lastLogin: 'Never',
+    phone: s.mobile,
+    department: '',
+  };
+};
 
 // Store passwords (simulated)
 export const storePassword = (email: string, password: string) => {
