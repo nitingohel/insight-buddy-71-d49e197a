@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
-import { roles } from "@/data/mockData";
+import { users as mockUsersArray, roles } from "@/data/mockData";
 import { useAuth } from "@/contexts/AuthContext";
 import { Search, Plus, Download, Edit, Trash2, Eye, Users as UsersIcon, Shield } from "lucide-react";
 import PermissionGate from "@/components/shared/PermissionGate";
