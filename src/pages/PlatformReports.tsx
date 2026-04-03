@@ -8,6 +8,7 @@ import { platforms, chartData, platformChartData, projects } from '@/data/mockDa
 import { Download, Eye, Globe, DollarSign, TrendingUp, Target, Layers, BarChart3 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, ComposedChart, Line, Area, Legend } from 'recharts';
 import ReportFilters from '@/components/shared/ReportFilters';
+import PremiumKpiCard from '@/components/shared/PremiumKpiCard';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 import InteractiveLegend, { useHiddenSeries } from '@/components/shared/InteractiveLegend';
 

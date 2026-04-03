@@ -8,6 +8,7 @@ import { users, chartData, projects } from '@/data/mockData';
 import { useAuth } from '@/contexts/AuthContext';
 import { Eye, Download, TrendingUp, Users as UsersIcon, DollarSign, Target, BarChart3, FolderKanban } from 'lucide-react';
 import ReportFilters from '@/components/shared/ReportFilters';
+import PremiumKpiCard from '@/components/shared/PremiumKpiCard';
 import SwitchUserDropdown from '@/components/shared/SwitchUserDropdown';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, ComposedChart, Area, Legend } from 'recharts';
 import GlassTabs from '@/components/shared/GlassTabs';

@@ -9,6 +9,7 @@ import { projects, performanceEntries, platforms, chartData } from '@/data/mockD
 import { ArrowLeft, DollarSign, TrendingUp, Target, Users, Globe, Clock, FileText, History } from 'lucide-react';
 import { ComposedChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import GlassTabs from '@/components/shared/GlassTabs';
+import PremiumKpiCard from '@/components/shared/PremiumKpiCard';
 
 const ProjectDetail = () => {
   const { id } = useParams();
