@@ -113,11 +113,6 @@ const Users = () => {
 
   const totalPages = Math.ceil(filtered.length / perPage);
   const paginated = filtered.slice((page - 1) * perPage, page * perPage);
-  const roleStats = useMemo(() => {
-    const counts: Record<string, number> = {};
-    roles.forEach(r => { counts[r.name] = userList.filter(u => u.role === r.name).length; });
-    return counts;
-  }, [userList]);
 
   const openCreate = () => {
     setInviteEmail(""); setInviteRole("User");
