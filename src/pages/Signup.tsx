@@ -3,9 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Moon, Sun, Eye, EyeOff, Upload, Loader2, Clock, CheckCircle2 } from 'lucide-react';
+import { Moon, Sun, Eye, EyeOff, Upload, Loader2, Clock, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { users as mockUsers } from '@/data/mockData';
+import { isInvited, addSignup, getSignupByEmail, storePassword } from '@/services/inviteStore';
 
 const Signup = () => {
   const [searchParams] = useSearchParams();
@@ -27,6 +27,10 @@ const Signup = () => {
   });
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
+  // Check if email was invited
+  const emailNotInvited = inviteEmail && !isInvited(inviteEmail);
+  const alreadySignedUp = inviteEmail ? !!getSignupByEmail(inviteEmail) : false;
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -38,34 +42,124 @@ const Signup = () => {
   const validate = () => {
     if (!formData.fullName.trim()) return 'Full name is required';
     if (!formData.email.trim()) return 'Email is required';
+    if (!isInvited(formData.email)) return 'This email has not been invited. Please contact your admin.';
+    if (getSignupByEmail(formData.email)) return 'This email has already been registered.';
     if (formData.password.length < 6) return 'Password must be at least 6 characters';
     if (formData.password !== formData.confirmPassword) return 'Passwords do not match';
     return '';
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const err = validate();
     if (err) { setError(err); return; }
 
-    // Simulate adding user to pending list (in real app, API call)
-    const newUser = {
-      id: String(Date.now()),
-      name: formData.fullName,
+    // Convert profile picture to base64 if exists
+    let profilePicBase64: string | null = null;
+    if (formData.profilePicture) {
+      profilePicBase64 = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.readAsDataURL(formData.profilePicture!);
+      });
+    }
+
+    // Store signup in localStorage
+    addSignup({
+      fullName: formData.fullName,
       email: formData.email,
-      role: 'User',
-      avatar: '',
-      projects: 0,
-      status: 'Pending' as const,
-      lastLogin: 'Never',
-      phone: formData.mobile,
-      department: '',
-    };
-    // Push to mock data so admin can see it
-    mockUsers.push(newUser);
+      mobile: formData.mobile,
+      profilePicture: profilePicBase64,
+    });
+
+    // Store password
+    storePassword(formData.email, formData.password);
+
     setSubmitted(true);
   };
 
+  // Already signed up state
+  if (alreadySignedUp) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
+        <button onClick={toggleTheme} className="absolute top-4 right-4 p-2 rounded-lg hover:bg-muted">
+          {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+        </button>
+        <Card className="w-full max-w-md shadow-2xl">
+          <CardContent className="p-8 text-center space-y-6">
+            <div className="w-20 h-20 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mx-auto">
+              <Clock className="w-10 h-10 text-amber-600" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-display font-bold text-foreground">Already Registered</h1>
+              <p className="text-sm text-muted-foreground mt-2">
+                The email <span className="font-semibold text-foreground">{inviteEmail}</span> has already been registered. Please wait for admin approval or sign in.
+              </p>
+            </div>
+            <Button variant="outline" className="w-full" onClick={() => navigate('/login')}>
+              Go to Sign In
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Not invited state
+  if (emailNotInvited) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
+        <button onClick={toggleTheme} className="absolute top-4 right-4 p-2 rounded-lg hover:bg-muted">
+          {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+        </button>
+        <Card className="w-full max-w-md shadow-2xl">
+          <CardContent className="p-8 text-center space-y-6">
+            <div className="w-20 h-20 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto">
+              <ShieldAlert className="w-10 h-10 text-red-600" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-display font-bold text-foreground">Invalid Invitation</h1>
+              <p className="text-sm text-muted-foreground mt-2">
+                This signup link is invalid or expired. Please contact your admin for a new invitation.
+              </p>
+            </div>
+            <Button variant="outline" className="w-full" onClick={() => navigate('/login')}>
+              Back to Sign In
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // No email param - show generic message
+  if (!inviteEmail && !submitted) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
+        <button onClick={toggleTheme} className="absolute top-4 right-4 p-2 rounded-lg hover:bg-muted">
+          {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+        </button>
+        <Card className="w-full max-w-md shadow-2xl">
+          <CardContent className="p-8 text-center space-y-6">
+            <div className="w-20 h-20 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mx-auto">
+              <ShieldAlert className="w-10 h-10 text-blue-600" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-display font-bold text-foreground">Invitation Required</h1>
+              <p className="text-sm text-muted-foreground mt-2">
+                You need a valid invitation link to sign up. Please contact your administrator to get an invite.
+              </p>
+            </div>
+            <Button variant="outline" className="w-full" onClick={() => navigate('/login')}>
+              Back to Sign In
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Success state
   if (submitted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
@@ -92,7 +186,7 @@ const Signup = () => {
                 Waiting for admin approval
               </div>
               <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                You'll receive an email once your account is activated.
+                You'll receive access once your account is activated.
               </p>
             </div>
             <div className="space-y-2">
@@ -118,6 +212,7 @@ const Signup = () => {
     );
   }
 
+  // Signup form
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
       <button onClick={toggleTheme} className="absolute top-4 right-4 p-2 rounded-lg hover:bg-muted">
@@ -164,11 +259,11 @@ const Signup = () => {
               <Input
                 type="email"
                 value={formData.email}
-                onChange={e => { setFormData(f => ({ ...f, email: e.target.value })); setError(''); }}
+                readOnly
+                className="bg-muted cursor-not-allowed"
                 placeholder="your@email.com"
-                readOnly={!!inviteEmail}
-                className={inviteEmail ? 'bg-muted' : ''}
               />
+              <p className="text-[10px] text-muted-foreground mt-0.5">Email is set from your invitation link</p>
             </div>
 
             <div>
