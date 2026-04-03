@@ -134,10 +134,13 @@ export const getInviteFromToken = (token: string | null | undefined): Invite | n
   const parsed = parseInviteToken(token);
   if (!parsed || isInviteExpired(parsed)) return null;
 
+  // Look up stored invite to get role
+  const storedInvite = getInviteByEmail(parsed.email);
   return {
     email: parsed.email,
     sentAt: parsed.sentAt,
     token: token || '',
+    role: storedInvite?.role || 'User',
   };
 };
 
