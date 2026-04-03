@@ -4,6 +4,7 @@ import { TrendingUp, Calendar } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { chartData } from '@/data/mockData';
 import InteractiveLegend, { useHiddenSeries } from '@/components/shared/InteractiveLegend';
