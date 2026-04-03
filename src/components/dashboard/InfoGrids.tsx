@@ -113,7 +113,7 @@ const InfoGrids = () => {
             <AlertTriangle className="w-4 h-4 text-warning" />
             <h4 className="font-display font-bold text-sm">System Alerts</h4>
           </div>
-          <div className="space-y-2 max-h-[240px] overflow-y-auto scrollbar-themed pr-1">
+          <div className="space-y-2 h-auto overflow-y-auto scrollbar-themed pr-1">
             {budgetWarnings.map((p) => (
               <div
                 key={p.id}
