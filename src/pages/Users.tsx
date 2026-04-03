@@ -193,17 +193,12 @@ const Users = () => {
 
   const saveUser = () => {
     if (editUser) {
-      if (formData.status === "Active" && formData.role === "User") {
-        setEditError("Please assign a proper role before activating the user.");
-        return;
-      }
       setUserList(prev => prev.map(u => u.id === editUser.id ? {
-        ...u, name: formData.name, email: formData.email, role: formData.role, status: formData.status, phone: formData.phone,
+        ...u, name: formData.name, email: formData.email, role: formData.role, phone: formData.phone,
         avatar: getInitials(formData.name),
       } : u));
-      // Persist status + role changes to localStorage for login checks
+      // Persist role changes to localStorage
       const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
-      statusUpdates[formData.email.toLowerCase()] = formData.status;
       statusUpdates[`${formData.email.toLowerCase()}_role`] = formData.role;
       localStorage.setItem('pms_user_status', JSON.stringify(statusUpdates));
     }
