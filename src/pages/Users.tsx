@@ -21,30 +21,30 @@ import { sendInviteEmail } from "@/services/email.service";
 import { Copy, CheckCheck, Loader2, Mail, Link2 } from "lucide-react";
 
 const AVATAR_COLORS = [
-  { bg: 'bg-blue-600', text: 'text-white' },
-  { bg: 'bg-emerald-600', text: 'text-white' },
-  { bg: 'bg-purple-600', text: 'text-white' },
-  { bg: 'bg-orange-600', text: 'text-white' },
-  { bg: 'bg-pink-600', text: 'text-white' },
-  { bg: 'bg-cyan-600', text: 'text-white' },
-  { bg: 'bg-red-600', text: 'text-white' },
-  { bg: 'bg-indigo-600', text: 'text-white' },
-  { bg: 'bg-teal-600', text: 'text-white' },
-  { bg: 'bg-amber-600', text: 'text-white' },
+  { bg: "bg-blue-600", text: "text-white" },
+  { bg: "bg-emerald-600", text: "text-white" },
+  { bg: "bg-purple-600", text: "text-white" },
+  { bg: "bg-orange-600", text: "text-white" },
+  { bg: "bg-pink-600", text: "text-white" },
+  { bg: "bg-cyan-600", text: "text-white" },
+  { bg: "bg-red-600", text: "text-white" },
+  { bg: "bg-indigo-600", text: "text-white" },
+  { bg: "bg-teal-600", text: "text-white" },
+  { bg: "bg-amber-600", text: "text-white" },
 ];
 
 const ROLE_BADGE_COLORS: Record<string, string> = {
-  'Super Admin': 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
-  'Admin': 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
-  'Manager': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-  'Client': 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-  'User': 'bg-gray-100 text-gray-600 dark:bg-gray-800/50 dark:text-gray-300',
+  "Super Admin": "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
+  Admin: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300",
+  Manager: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+  Client: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
+  User: "bg-gray-100 text-gray-600 dark:bg-gray-800/50 dark:text-gray-300",
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  Active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-  Inactive: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
-  Pending: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+  Active: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+  Inactive: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  Pending: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
 };
 
 const getAvatarColor = (name: string) => {
@@ -54,16 +54,16 @@ const getAvatarColor = (name: string) => {
 };
 
 const getInitials = (name: string) => {
-  const parts = name.split(' ').filter(Boolean);
+  const parts = name.split(" ").filter(Boolean);
   if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   return name.slice(0, 2).toUpperCase();
 };
 
 const Users = () => {
   const navigate = useNavigate();
-  const getAllUsers = useUserStore(s => s.getAllUsers);
-  const addInvite = useUserStore(s => s.addInvite);
-  const updateUserRole = useUserStore(s => s.updateUserRole);
+  const getAllUsers = useUserStore((s) => s.getAllUsers);
+  const addInvite = useUserStore((s) => s.addInvite);
+  const updateUserRole = useUserStore((s) => s.updateUserRole);
   const userList = getAllUsers();
   const [search, setSearch] = useState("");
   const [filterBy, setFilterBy] = useState("all");
@@ -84,26 +84,29 @@ const Users = () => {
   const [editError, setEditError] = useState("");
 
   const [formData, setFormData] = useState({
-    name: "", email: "", phone: "",
+    name: "",
+    email: "",
+    phone: "",
     role: "User",
   });
 
   const filterOptions: Record<string, string[]> = {
-    role: [...new Set(userList.map(u => u.role))],
+    role: [...new Set(userList.map((u) => u.role))],
   };
 
   const toggleFilter = (val: string) => {
-    setSelectedFilters(prev => prev.includes(val) ? prev.filter(f => f !== val) : [...prev, val]);
+    setSelectedFilters((prev) => (prev.includes(val) ? prev.filter((f) => f !== val) : [...prev, val]));
     setPage(1);
   };
 
   const filtered = useMemo(() => {
-    let list = userList.filter(u =>
-      u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase())
+    let list = userList.filter(
+      (u) =>
+        u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase()),
     );
     if (filterBy !== "all" && selectedFilters.length > 0) {
-      if (filterBy === "role") list = list.filter(u => selectedFilters.includes(u.role));
-      if (filterBy === "status") list = list.filter(u => selectedFilters.includes(u.status));
+      if (filterBy === "role") list = list.filter((u) => selectedFilters.includes(u.role));
+      if (filterBy === "status") list = list.filter((u) => selectedFilters.includes(u.status));
     }
     return [...list].sort((a, b) => {
       if (sortBy === "name") return a.name.localeCompare(b.name);
@@ -117,7 +120,8 @@ const Users = () => {
   const paginated = filtered.slice((page - 1) * perPage, page * perPage);
 
   const openCreate = () => {
-    setInviteEmail(""); setInviteRole("User");
+    setInviteEmail("");
+    setInviteRole("User");
     setInviteSent(false);
     setShowInviteDialog(true);
   };
@@ -129,7 +133,7 @@ const Users = () => {
   };
 
   const [inviteSending, setInviteSending] = useState(false);
-  const [inviteMethod, setInviteMethod] = useState<'email' | 'link-only'>('link-only');
+  const [inviteMethod, setInviteMethod] = useState<"email" | "link-only">("link-only");
 
   const sendInvite = async () => {
     if (!inviteEmail.trim()) return;
@@ -152,11 +156,11 @@ const Users = () => {
       setTimeout(() => setLinkCopied(false), 2000);
     } catch {
       // Fallback
-      const el = document.createElement('textarea');
+      const el = document.createElement("textarea");
       el.value = inviteLink;
       document.body.appendChild(el);
       el.select();
-      document.execCommand('copy');
+      document.execCommand("copy");
       document.body.removeChild(el);
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 2000);
@@ -172,23 +176,31 @@ const Users = () => {
     setEditError("");
   };
 
-  const deleteUser = (id: string) => { setDeleteConfirm(null); };
+  const deleteUser = (id: string) => {
+    setDeleteConfirm(null);
+  };
 
   const exportCSV = () => {
-    const csv = ["Name,Email,Role,Projects,Status,Last Login,Phone",
-      ...filtered.map(u => `${u.name},${u.email},${u.role},${u.projects},${u.status},${u.lastLogin},${u.phone || ""}`)
+    const csv = [
+      "Name,Email,Role,Projects,Status,Last Login,Phone",
+      ...filtered.map(
+        (u) => `${u.name},${u.email},${u.role},${u.projects},${u.status},${u.lastLogin},${u.phone || ""}`,
+      ),
     ].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "users.csv"; a.click();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "users.csv";
+    a.click();
   };
 
   const openProxy = (u: User) => {
     // Ensure user exists in mockUsers array so proxyLoginUser can find them
-    if (!mockUsersArray.find(mu => mu.id === u.id)) {
+    if (!mockUsersArray.find((mu) => mu.id === u.id)) {
       mockUsersArray.push(u);
     }
     proxyLogin(u.id);
-    navigate('/dashboard');
+    navigate("/dashboard");
   };
 
   return (
@@ -200,21 +212,49 @@ const Users = () => {
         </div>
         <div className="flex gap-2">
           <PermissionGate permission="Export_performance_entries">
-            <Button variant="outline" size="sm" onClick={exportCSV}><Download className="w-4 h-4 mr-1" />Export</Button>
+            <Button variant="outline" size="sm" onClick={exportCSV}>
+              <Download className="w-4 h-4 mr-1" />
+              Export
+            </Button>
           </PermissionGate>
           <PermissionGate permission="Create_users">
-            <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Invite User</Button>
+            <Button size="sm" onClick={openCreate}>
+              <Plus className="w-4 h-4 mr-1" />
+              Invite User
+            </Button>
           </PermissionGate>
         </div>
       </div>
 
       {/* KPI Cards - Total, Active, Inactive */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {([
-          { label: 'Total Users', value: userList.length.toString(), icon: UsersIcon, accent: 'blue' as const, subtitle: 'All team members', trend: 8 },
-          { label: 'Active Users', value: userList.filter(u => u.status === 'Active').length.toString(), icon: UserCheck, accent: 'emerald' as const, subtitle: 'Currently active', trend: 12 },
-          { label: 'Inactive Users', value: userList.filter(u => u.status === 'Inactive').length.toString(), icon: UserX, accent: 'red' as const, subtitle: 'Deactivated accounts' },
-        ] as KpiCardData[]).map((card, i) => (
+        {(
+          [
+            {
+              label: "Total Users",
+              value: userList.length.toString(),
+              icon: UsersIcon,
+              accent: "blue" as const,
+              subtitle: "All team members",
+              trend: 8,
+            },
+            {
+              label: "Active Users",
+              value: userList.filter((u) => u.status === "Active").length.toString(),
+              icon: UserCheck,
+              accent: "emerald" as const,
+              subtitle: "Currently active",
+              trend: 12,
+            },
+            {
+              label: "Inactive Users",
+              value: userList.filter((u) => u.status === "Inactive").length.toString(),
+              icon: UserX,
+              accent: "red" as const,
+              subtitle: "Deactivated accounts",
+            },
+          ] as KpiCardData[]
+        ).map((card, i) => (
           <PremiumKpiCard key={card.label} card={card} index={i} />
         ))}
       </div>
@@ -225,12 +265,29 @@ const Users = () => {
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input placeholder="Search users..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="pl-10" />
+              <Input
+                placeholder="Search users..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                className="pl-10"
+              />
             </div>
             <div className="flex items-center gap-2 text-sm">
               <span className="text-xs font-semibold text-muted-foreground">Filter by:</span>
-              <Select value={filterBy} onValueChange={v => { setFilterBy(v); setSelectedFilters([]); setPage(1); }}>
-                <SelectTrigger className="w-[130px] h-9"><SelectValue /></SelectTrigger>
+              <Select
+                value={filterBy}
+                onValueChange={(v) => {
+                  setFilterBy(v);
+                  setSelectedFilters([]);
+                  setPage(1);
+                }}
+              >
+                <SelectTrigger className="w-[130px] h-9">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All</SelectItem>
                   <SelectItem value="role">Role</SelectItem>
@@ -240,7 +297,9 @@ const Users = () => {
             <div className="flex items-center gap-2 text-sm">
               <span className="text-xs font-semibold text-muted-foreground">Sort by:</span>
               <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[120px] h-9"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[120px] h-9">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="name">Name</SelectItem>
                   <SelectItem value="role">Role</SelectItem>
@@ -251,7 +310,7 @@ const Users = () => {
           </div>
           {filterBy !== "all" && filterOptions[filterBy] && (
             <div className="flex flex-wrap gap-2">
-              {filterOptions[filterBy].map(opt => (
+              {filterOptions[filterBy].map((opt) => (
                 <label key={opt} className="flex items-center gap-1.5 text-sm cursor-pointer">
                   <Checkbox checked={selectedFilters.includes(opt)} onCheckedChange={() => toggleFilter(opt)} />
                   <span className="text-xs font-medium">{opt}</span>
@@ -277,13 +336,15 @@ const Users = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginated.map(u => {
+              {paginated.map((u) => {
                 const avatarColor = getAvatarColor(u.name);
                 return (
                   <TableRow key={u.id} className="hover:bg-muted/50">
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        <div className={`w-9 h-9 rounded-full ${avatarColor.bg} ${avatarColor.text} flex items-center justify-center text-xs font-bold shadow-sm`}>
+                        <div
+                          className={`w-9 h-9 rounded-full ${avatarColor.bg} ${avatarColor.text} flex items-center justify-center text-xs font-bold shadow-sm`}
+                        >
                           {getInitials(u.name)}
                         </div>
                         <span className="text-sm font-semibold">{u.name}</span>
@@ -291,7 +352,9 @@ const Users = () => {
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{u.email}</TableCell>
                     <TableCell>
-                      <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[u.role] || 'bg-gray-100 text-gray-600'}`}>
+                      <Badge
+                        className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[u.role] || "bg-gray-100 text-gray-600"}`}
+                      >
                         {u.role}
                       </Badge>
                     </TableCell>
@@ -299,14 +362,29 @@ const Users = () => {
                     <TableCell className="text-xs text-muted-foreground">{u.lastLogin}</TableCell>
                     <TableCell>
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" title="Proxy Login" onClick={() => openProxy(u)}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          title="Proxy Login"
+                          onClick={() => openProxy(u)}
+                        >
                           <Eye className="w-3.5 h-3.5" />
                         </Button>
                         <PermissionGate permission="Edit_users">
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(u)}><Edit className="w-3.5 h-3.5" /></Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(u)}>
+                            <Edit className="w-3.5 h-3.5" />
+                          </Button>
                         </PermissionGate>
                         <PermissionGate permission="Delete_users">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(u.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive"
+                            onClick={() => setDeleteConfirm(u.id)}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
                         </PermissionGate>
                       </div>
                     </TableCell>
@@ -320,14 +398,16 @@ const Users = () => {
 
       {/* Mobile Cards */}
       <div className="md:hidden space-y-3">
-        {paginated.map(u => {
+        {paginated.map((u) => {
           const avatarColor = getAvatarColor(u.name);
           return (
             <Card key={u.id} className="shadow-md">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-full ${avatarColor.bg} ${avatarColor.text} flex items-center justify-center text-sm font-bold`}>
+                    <div
+                      className={`w-10 h-10 rounded-full ${avatarColor.bg} ${avatarColor.text} flex items-center justify-center text-sm font-bold`}
+                    >
                       {getInitials(u.name)}
                     </div>
                     <div>
@@ -335,16 +415,30 @@ const Users = () => {
                       <p className="text-xs text-muted-foreground">{u.email}</p>
                     </div>
                   </div>
-                  <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[u.role] || ''}`}>{u.role}</Badge>
+                  <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[u.role] || ""}`}>
+                    {u.role}
+                  </Badge>
                   <span className="font-semibold">{u.projects} projects</span>
                 </div>
                 <div className="flex gap-1">
-                  <Button variant="outline" size="sm" onClick={() => openProxy(u)}><Eye className="w-3 h-3 mr-1" />View</Button>
+                  <Button variant="outline" size="sm" onClick={() => openProxy(u)}>
+                    <Eye className="w-3 h-3 mr-1" />
+                    View
+                  </Button>
                   <PermissionGate permission="Edit_users">
-                    <Button variant="outline" size="sm" onClick={() => openEdit(u)}>Edit</Button>
+                    <Button variant="outline" size="sm" onClick={() => openEdit(u)}>
+                      Edit
+                    </Button>
                   </PermissionGate>
                   <PermissionGate permission="Delete_users">
-                    <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteConfirm(u.id)}>Delete</Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-destructive"
+                      onClick={() => setDeleteConfirm(u.id)}
+                    >
+                      Delete
+                    </Button>
                   </PermissionGate>
                 </div>
               </CardContent>
@@ -353,47 +447,82 @@ const Users = () => {
         })}
       </div>
 
-      <AdvancedPagination page={page} totalPages={totalPages} totalItems={filtered.length} perPage={perPage} onPageChange={setPage} onPerPageChange={setPerPage} />
+      <AdvancedPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={filtered.length}
+        perPage={perPage}
+        onPageChange={setPage}
+        onPerPageChange={setPerPage}
+      />
 
       {/* Invite User Dialog - Email only */}
       <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="font-display font-bold">Invite New User</DialogTitle>
-            <p className="text-xs text-muted-foreground mt-1">Send a signup invitation link to the user's email address</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Send a signup invitation link to the user's email address
+            </p>
           </DialogHeader>
           {!inviteSent ? (
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-bold mb-1 block">Email Address <span className="text-destructive">*</span></label>
+                <label className="text-sm font-bold mb-1 block">
+                  Email Address <span className="text-destructive">*</span>
+                </label>
                 <Input
                   type="email"
                   value={inviteEmail}
-                  onChange={e => setInviteEmail(e.target.value)}
+                  onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder="user@example.com"
                 />
               </div>
               <div>
-                <label className="text-sm font-bold mb-1 block">Assign Role <span className="text-destructive">*</span></label>
+                <label className="text-sm font-bold mb-1 block">
+                  Assign Role <span className="text-destructive">*</span>
+                </label>
                 <Select value={inviteRole} onValueChange={setInviteRole}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
-                    {roles.filter(r => r.name !== 'Super Admin').map(r => <SelectItem key={r.id} value={r.name}>{r.name}</SelectItem>)}
+                    {roles
+                      .filter((r) => r.name !== "Super Admin")
+                      .map((r) => (
+                        <SelectItem key={r.id} value={r.name}>
+                          {r.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
-                <p className="text-[10px] text-muted-foreground mt-0.5">This role will be assigned when the user signs up</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">
+                  This role will be assigned when the user signs up
+                </p>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Cancel</Button>
+                <Button variant="outline" onClick={() => setShowInviteDialog(false)}>
+                  Cancel
+                </Button>
                 <Button onClick={sendInvite} disabled={!inviteEmail.trim() || inviteSending}>
-                  {inviteSending ? <><Loader2 className="w-4 h-4 mr-1 animate-spin" />Sending...</> : <><Mail className="w-4 h-4 mr-1" />Send Invite</>}
+                  {inviteSending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Mail className="w-4 h-4 mr-1" />
+                      Send Invite
+                    </>
+                  )}
                 </Button>
               </DialogFooter>
             </div>
           ) : (
             <div className="text-center space-y-4 py-4">
               <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto">
-                {inviteMethod === 'email' ? (
+                {inviteMethod === "email" ? (
                   <Mail className="w-8 h-8 text-emerald-600" />
                 ) : (
                   <Link2 className="w-8 h-8 text-emerald-600" />
@@ -401,17 +530,23 @@ const Users = () => {
               </div>
               <div>
                 <p className="font-bold text-foreground">
-                  {inviteMethod === 'email' ? 'Invitation Email Sent!' : 'Invitation Link Ready!'}
+                  {inviteMethod === "email" ? "Invitation Email Sent!" : "Invitation Link Ready!"}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {inviteMethod === 'email'
-                    ? <>Email sent to <span className="font-semibold text-foreground">{inviteEmail}</span>. You can also share the link below.</>
-                    : <>Share this signup link with <span className="font-semibold text-foreground">{inviteEmail}</span></>
-                  }
+                  {inviteMethod === "email" ? (
+                    <>
+                      Email sent to <span className="font-semibold text-foreground">{inviteEmail}</span>. You can also
+                      share the link below.
+                    </>
+                  ) : (
+                    <>
+                      Share this signup link with <span className="font-semibold text-foreground">{inviteEmail}</span>
+                    </>
+                  )}
                 </p>
               </div>
               {/* Copyable signup link */}
-              <div className="bg-muted rounded-lg p-3 text-left">
+              {/* <div className="bg-muted rounded-lg p-3 text-left">
                 <label className="text-xs font-bold text-muted-foreground block mb-1">Signup Link</label>
                 <div className="flex items-center gap-2">
                   <code className="text-xs bg-background px-2 py-1.5 rounded border flex-1 break-all select-all">
@@ -421,19 +556,28 @@ const Users = () => {
                     {linkCopied ? <CheckCheck className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
                   </Button>
                 </div>
-              </div>
-              {inviteMethod === 'link-only' && (
+              </div> */}
+              {inviteMethod === "link-only" && (
                 <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-3 text-left border border-amber-200 dark:border-amber-800">
                   <p className="text-xs text-amber-700 dark:text-amber-300 font-semibold">⚡ EmailJS not configured</p>
                   <p className="text-[10px] text-amber-600 dark:text-amber-400 mt-0.5">
-                    To send real emails, configure EmailJS credentials in <code className="bg-amber-100 dark:bg-amber-900/40 px-1 rounded">src/services/email.service.ts</code>
+                    To send real emails, configure EmailJS credentials in{" "}
+                    <code className="bg-amber-100 dark:bg-amber-900/40 px-1 rounded">
+                      src/services/email.service.ts
+                    </code>
                   </p>
                 </div>
               )}
               <p className="text-xs text-muted-foreground">
-                The user will sign up with the <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[inviteRole] || ''}`}>{inviteRole}</Badge> role and get immediate access.
+                The user will sign up with the{" "}
+                <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[inviteRole] || ""}`}>
+                  {inviteRole}
+                </Badge>{" "}
+                role and get immediate access.
               </p>
-              <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Done</Button>
+              <Button variant="outline" onClick={() => setShowInviteDialog(false)}>
+                Done
+              </Button>
             </div>
           )}
         </DialogContent>
@@ -447,32 +591,52 @@ const Users = () => {
           </DialogHeader>
           <div className="space-y-4 max-h-[60vh] px-1 pb-1 overflow-y-auto scrollbar-themed">
             <div>
-              <label className="text-sm font-bold mb-1 block">Full Name <span className="text-destructive">*</span></label>
-              <Input value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} />
+              <label className="text-sm font-bold mb-1 block">
+                Full Name <span className="text-destructive">*</span>
+              </label>
+              <Input value={formData.name} onChange={(e) => setFormData((f) => ({ ...f, name: e.target.value }))} />
             </div>
             <div>
-              <label className="text-sm font-bold mb-1 block">Email <span className="text-destructive">*</span></label>
-              <Input type="email" value={formData.email} onChange={e => setFormData(f => ({ ...f, email: e.target.value }))} />
+              <label className="text-sm font-bold mb-1 block">
+                Email <span className="text-destructive">*</span>
+              </label>
+              <Input
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData((f) => ({ ...f, email: e.target.value }))}
+              />
             </div>
             <div>
               <label className="text-sm font-bold mb-1 block">Mobile Number</label>
-              <Input value={formData.phone} onChange={e => setFormData(f => ({ ...f, phone: e.target.value }))} />
+              <Input value={formData.phone} onChange={(e) => setFormData((f) => ({ ...f, phone: e.target.value }))} />
             </div>
             <div>
-              <label className="text-sm font-bold mb-1 block">Role <span className="text-destructive">*</span></label>
-              <Select value={formData.role} onValueChange={v => setFormData(f => ({ ...f, role: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <label className="text-sm font-bold mb-1 block">
+                Role <span className="text-destructive">*</span>
+              </label>
+              <Select value={formData.role} onValueChange={(v) => setFormData((f) => ({ ...f, role: v }))}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
-                  {roles.map(r => <SelectItem key={r.id} value={r.name}>{r.name}</SelectItem>)}
+                  {roles.map((r) => (
+                    <SelectItem key={r.id} value={r.name}>
+                      {r.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             {editError && (
-              <p className="text-sm text-destructive font-medium bg-red-50 dark:bg-red-900/20 p-2 rounded-lg">{editError}</p>
+              <p className="text-sm text-destructive font-medium bg-red-50 dark:bg-red-900/20 p-2 rounded-lg">
+                {editError}
+              </p>
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowEditDialog(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+              Cancel
+            </Button>
             <Button onClick={saveUser} disabled={!formData.name.trim() || !formData.email.trim()}>
               Update
             </Button>
@@ -482,11 +646,19 @@ const Users = () => {
 
       <Dialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle className="font-display font-bold">Confirm Delete</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">Are you sure you want to delete this user? This action cannot be undone.</p>
+          <DialogHeader>
+            <DialogTitle className="font-display font-bold">Confirm Delete</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Are you sure you want to delete this user? This action cannot be undone.
+          </p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
-            <Button variant="destructive" onClick={() => deleteUser(deleteConfirm!)}>Delete</Button>
+            <Button variant="outline" onClick={() => setDeleteConfirm(null)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={() => deleteUser(deleteConfirm!)}>
+              Delete
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
