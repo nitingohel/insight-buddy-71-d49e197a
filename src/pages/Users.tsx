@@ -489,12 +489,52 @@ const Users = () => {
 
       <AdvancedPagination page={page} totalPages={totalPages} totalItems={filtered.length} perPage={perPage} onPageChange={setPage} onPerPageChange={setPerPage} />
 
-      {/* Create/Edit Dialog */}
-      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+      {/* Invite User Dialog - Email only */}
+      <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-display font-bold">Invite New User</DialogTitle>
+            <p className="text-xs text-muted-foreground mt-1">Send a signup invitation link to the user's email address</p>
+          </DialogHeader>
+          {!inviteSent ? (
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm font-bold mb-1 block">Email Address <span className="text-destructive">*</span></label>
+                <Input
+                  type="email"
+                  value={inviteEmail}
+                  onChange={e => setInviteEmail(e.target.value)}
+                  placeholder="user@example.com"
+                />
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Cancel</Button>
+                <Button onClick={sendInvite} disabled={!inviteEmail.trim()}>Send Invite</Button>
+              </DialogFooter>
+            </div>
+          ) : (
+            <div className="text-center space-y-4 py-4">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto">
+                <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+              </div>
+              <div>
+                <p className="font-bold text-foreground">Invitation Sent!</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Signup link has been sent to <span className="font-semibold text-foreground">{inviteEmail}</span>
+                </p>
+              </div>
+              <p className="text-xs text-muted-foreground">The user will appear in your list with "Pending" status after they complete signup.</p>
+              <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Done</Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit User Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="font-display font-bold">{editUser ? "Edit User" : "Invite New User"}</DialogTitle>
-            {!editUser && <p className="text-xs text-muted-foreground mt-1">Send signup invitation link to user's email</p>}
+            <DialogTitle className="font-display font-bold">Edit User</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 max-h-[60vh] px-1 pb-1 overflow-y-auto scrollbar-themed">
             <div>
@@ -505,18 +545,6 @@ const Users = () => {
               <label className="text-sm font-bold mb-1 block">Email <span className="text-destructive">*</span></label>
               <Input type="email" value={formData.email} onChange={e => setFormData(f => ({ ...f, email: e.target.value }))} />
             </div>
-            {!editUser && (
-              <>
-                <div>
-                  <label className="text-sm font-bold mb-1 block">Password <span className="text-destructive">*</span></label>
-                  <Input type="password" value={formData.password} onChange={e => setFormData(f => ({ ...f, password: e.target.value }))} />
-                </div>
-                <div>
-                  <label className="text-sm font-bold mb-1 block">Confirm Password <span className="text-destructive">*</span></label>
-                  <Input type="password" value={formData.confirmPassword} onChange={e => setFormData(f => ({ ...f, confirmPassword: e.target.value }))} />
-                </div>
-              </>
-            )}
             <div>
               <label className="text-sm font-bold mb-1 block">Mobile Number</label>
               <Input value={formData.phone} onChange={e => setFormData(f => ({ ...f, phone: e.target.value }))} />
@@ -541,11 +569,14 @@ const Users = () => {
                 </SelectContent>
               </Select>
             </div>
+            {editError && (
+              <p className="text-sm text-destructive font-medium bg-red-50 dark:bg-red-900/20 p-2 rounded-lg">{editError}</p>
+            )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDialog(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowEditDialog(false)}>Cancel</Button>
             <Button onClick={saveUser} disabled={!formData.name.trim() || !formData.email.trim()}>
-              {editUser ? "Update" : "Send Invite"}
+              Update
             </Button>
           </DialogFooter>
         </DialogContent>
