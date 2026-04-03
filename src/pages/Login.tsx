@@ -4,20 +4,42 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Moon, Sun, Eye, EyeOff } from 'lucide-react';
+import { Moon, Sun, Eye, EyeOff, ShieldAlert, Clock } from 'lucide-react';
+import { users as mockUsers } from '@/data/mockData';
 
 const Login = () => {
   const [email, setEmail] = useState('super-admin@adtorise.com');
   const [password, setPassword] = useState('admin123');
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
+  const [errorType, setErrorType] = useState<'general' | 'inactive' | 'pending'>('general');
   const { login } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) { setError('Please fill in all fields'); return; }
-    login(email, password);
+    if (!email || !password) { setError('Please fill in all fields'); setErrorType('general'); return; }
+
+    // Check user status before allowing login
+    const user = mockUsers.find(u => u.email === email);
+    if (user) {
+      if (user.status === 'Inactive') {
+        setError('Your account has been deactivated. Please contact admin for assistance.');
+        setErrorType('inactive');
+        return;
+      }
+      if (user.status === 'Pending') {
+        setError('Your account is pending admin approval. Please wait for activation.');
+        setErrorType('pending');
+        return;
+      }
+    }
+
+    const success = login(email, password);
+    if (!success) {
+      setError('Invalid credentials');
+      setErrorType('general');
+    }
   };
 
   return (
@@ -60,7 +82,19 @@ const Login = () => {
                 </button>
               </div>
             </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
+
+            {error && (
+              <div className={`flex items-start gap-2 p-3 rounded-lg text-sm font-medium ${
+                errorType === 'inactive' ? 'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300 border border-red-200 dark:border-red-800' :
+                errorType === 'pending' ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300 border border-amber-200 dark:border-amber-800' :
+                'text-destructive'
+              }`}>
+                {errorType === 'inactive' && <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />}
+                {errorType === 'pending' && <Clock className="w-4 h-4 mt-0.5 shrink-0" />}
+                <span>{error}</span>
+              </div>
+            )}
+
             <Button type="submit" className="w-full">Sign In</Button>
           </form>
 

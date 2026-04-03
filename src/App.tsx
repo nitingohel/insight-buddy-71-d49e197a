@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { store } from "@/store";
 import { AppLayout } from "@/components/layout/AppLayout";
 import Login from "./pages/Login";
+import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
 import Roles from "./pages/Roles";
@@ -54,6 +55,7 @@ const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/login" element={isLoggedIn ? <Navigate to="/dashboard" replace /> : <Login />} />
+      <Route path="/signup" element={<Signup />} />
       <Route path="/*" element={<ProtectedRoutes />} />
     </Routes>
   );
