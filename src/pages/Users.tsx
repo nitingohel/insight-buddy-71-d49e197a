@@ -113,11 +113,6 @@ const Users = () => {
 
   const totalPages = Math.ceil(filtered.length / perPage);
   const paginated = filtered.slice((page - 1) * perPage, page * perPage);
-  const roleStats = useMemo(() => {
-    const counts: Record<string, number> = {};
-    roles.forEach(r => { counts[r.name] = userList.filter(u => u.role === r.name).length; });
-    return counts;
-  }, [userList]);
 
   const openCreate = () => {
     setInviteEmail(""); setInviteRole("User");
@@ -211,8 +206,8 @@ const Users = () => {
         </div>
       </div>
 
-      {/* KPI Cards - Role-based */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      {/* KPI Cards - Total, Active, Inactive */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="shadow-md">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -226,21 +221,32 @@ const Users = () => {
             </div>
           </CardContent>
         </Card>
-        {roles.map(r => (
-          <Card key={r.id} className="shadow-md">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-2xl font-display font-bold">{roleStats[r.name] || 0}</p>
-                  <p className="text-xs font-semibold text-muted-foreground">{r.name}</p>
-                </div>
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-primary/10 text-primary">
-                  <Shield className="w-5 h-5" />
-                </div>
+        <Card className="shadow-md">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-2xl font-display font-bold">{userList.filter(u => u.status === 'Active').length}</p>
+                <p className="text-xs font-semibold text-muted-foreground">Active Users</p>
               </div>
-            </CardContent>
-          </Card>
-        ))}
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-500/10 text-emerald-600">
+                <UsersIcon className="w-5 h-5" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="shadow-md">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-2xl font-display font-bold">{userList.filter(u => u.status === 'Inactive').length}</p>
+                <p className="text-xs font-semibold text-muted-foreground">Inactive Users</p>
+              </div>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-red-500/10 text-red-600">
+                <UsersIcon className="w-5 h-5" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Filters */}
