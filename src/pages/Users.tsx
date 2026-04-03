@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,18 +8,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
-import { users as allUsers, platforms, roles, projects, chartData } from "@/data/mockData";
+import { users as allUsers, roles } from "@/data/mockData";
 import { useAuth } from "@/contexts/AuthContext";
-import { Search, Plus, Download, Edit, Trash2, Eye, TrendingUp, FolderKanban, Users as UsersIcon, Shield } from "lucide-react";
-import SwitchUserDropdown from "@/components/shared/SwitchUserDropdown";
+import { Search, Plus, Download, Edit, Trash2, Eye, Users as UsersIcon, Shield } from "lucide-react";
 import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
 import AdvancedPagination from "@/components/shared/AdvancedPagination";
 import { addInvite, getSignups, signupToUser, generateSignupLink } from "@/services/inviteStore";
-import { sendInviteEmail, isEmailConfigured } from "@/services/email.service";
+import { sendInviteEmail } from "@/services/email.service";
 import { Copy, CheckCheck, Loader2, Mail, Link2 } from "lucide-react";
-import GlassTabs from "@/components/shared/GlassTabs";
-import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 
 const AVATAR_COLORS = [
   { bg: 'bg-blue-600', text: 'text-white' },
