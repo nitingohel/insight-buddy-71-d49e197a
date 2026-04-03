@@ -93,7 +93,7 @@ const ChartSection = () => {
         </div>
 
         <div className="overflow-hidden">
-          <h4 className="mb-4 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+          {/* <h4 className="mb-4 flex items-center gap-2 text-sm font-semibold text-muted-foreground"> */}
           <ResponsiveContainer width="100%" height={400}>
             <ComposedChart data={filteredData}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />

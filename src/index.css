@@ -1,10 +1,4 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap");
-
-@layer base {
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap");\n\n@tailwind base;\n@tailwind components;\n@tailwind utilities;\n\n@layer base {
   :root {
     --background: 35, 55%, 96%;
     --foreground: 195 30% 15%;
