@@ -37,6 +37,7 @@ const ProtectedRoutes = () => {
         <Route path="/users" element={<Users />} />
         <Route path="/roles" element={<Roles />} />
         <Route path="/platforms" element={<Platforms />} />
+        <Route path="/integrations" element={<Integrations />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/projects/:id" element={<ProjectDetail />} />
         <Route path="/performance" element={<PerformanceEntry />} />
