@@ -131,10 +131,10 @@ const Platforms = () => {
                   </div>
                   <div>
                     <h3 className="font-display font-bold text-base">{p.name}</h3>
-                    <p className="text-xs text-muted-foreground">{p.channels.join(', ')}</p>
+                    <p className="text-[13px] text-muted-foreground">{p.channels.join(', ')}</p>
                   </div>
                 </div>
-                <Badge className={`text-[10px] border-0 font-bold ${STATUS_COLORS[p.status] || ''}`}>
+                <Badge className={`text-[12px] border-0 font-bold ${STATUS_COLORS[p.status] || ''}`}>
                   {p.status}
                 </Badge>
               </div>
@@ -143,32 +143,32 @@ const Platforms = () => {
               <div className="grid grid-cols-3 gap-3 mb-4">
                 <div className="text-center p-2 rounded-lg bg-muted/30">
                   <p className="text-lg font-bold">{p.projects}</p>
-                  <p className="text-[10px] text-muted-foreground font-semibold">Projects</p>
+                  <p className="text-[12px] text-muted-foreground font-semibold">Projects</p>
                 </div>
                 <div className="text-center p-2 rounded-lg bg-muted/30">
                   <p className="text-lg font-bold">{p.spendMTD}</p>
-                  <p className="text-[10px] text-muted-foreground font-semibold">Spend MTD</p>
+                  <p className="text-[12px] text-muted-foreground font-semibold">Spend MTD</p>
                 </div>
                 <div className="text-center p-2 rounded-lg bg-muted/30">
                   <p className="text-lg font-bold">{p.avgROAS}</p>
-                  <p className="text-[10px] text-muted-foreground font-semibold">Avg ROAS</p>
+                  <p className="text-[12px] text-muted-foreground font-semibold">Avg ROAS</p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-3">
+              <div className="flex items-center justify-between text-[12px] text-muted-foreground mb-3">
                 <span className="flex items-center gap-1"><User className="w-3 h-3" />Created by: Admin</span>
                 <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />Updated: Apr 2026</span>
               </div>
 
               {/* Action Buttons */}
               <div className="flex gap-2 pt-3 border-t border-border/50">
-                <Button variant="outline" size="sm" className="flex-1 text-xs gap-1" onClick={() => setViewProjects(p.id)}>
+                <Button variant="outline" size="sm" className="flex-1 text-[13px] gap-1" onClick={() => setViewProjects(p.id)}>
                   <Eye className="w-3.5 h-3.5" /> View Projects
                 </Button>
                 <Button
                   variant={p.status === 'Connected' ? 'outline' : 'default'}
                   size="sm"
-                  className="flex-1 text-xs gap-1"
+                  className="flex-1 text-[13px] gap-1"
                   onClick={() => toggleConnection(p.id)}
                 >
                   {p.status === 'Connected' ? <PlugZap className="w-3.5 h-3.5" /> : <Plug className="w-3.5 h-3.5" />}
@@ -201,9 +201,9 @@ const Platforms = () => {
               <div key={p.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
                 <div>
                   <p className="text-sm font-semibold">{p.name}</p>
-                  <p className="text-xs text-muted-foreground">{p.client}</p>
+                  <p className="text-[13px] text-muted-foreground">{p.client}</p>
                 </div>
-                <Badge variant="outline" className="text-[10px]">{p.status}</Badge>
+                <Badge variant="outline" className="text-[12px]">{p.status}</Badge>
               </div>
             )) : <p className="text-sm text-muted-foreground text-center py-4">No projects connected</p>}
           </div>

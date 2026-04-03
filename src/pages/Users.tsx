@@ -276,7 +276,7 @@ const Users = () => {
               />
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <span className="text-xs font-semibold text-muted-foreground">Filter by:</span>
+              <span className="text-[13px] font-semibold text-muted-foreground">Filter by:</span>
               <Select
                 value={filterBy}
                 onValueChange={(v) => {
@@ -295,7 +295,7 @@ const Users = () => {
               </Select>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <span className="text-xs font-semibold text-muted-foreground">Sort by:</span>
+              <span className="text-[13px] font-semibold text-muted-foreground">Sort by:</span>
               <Select value={sortBy} onValueChange={setSortBy}>
                 <SelectTrigger className="w-[120px] h-9">
                   <SelectValue />
@@ -313,7 +313,7 @@ const Users = () => {
               {filterOptions[filterBy].map((opt) => (
                 <label key={opt} className="flex items-center gap-1.5 text-sm cursor-pointer">
                   <Checkbox checked={selectedFilters.includes(opt)} onCheckedChange={() => toggleFilter(opt)} />
-                  <span className="text-xs font-medium">{opt}</span>
+                  <span className="text-[13px] font-medium">{opt}</span>
                 </label>
               ))}
             </div>
@@ -343,7 +343,7 @@ const Users = () => {
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <div
-                          className={`w-9 h-9 rounded-full ${avatarColor.bg} ${avatarColor.text} flex items-center justify-center text-xs font-bold shadow-sm`}
+                          className={`w-9 h-9 rounded-full ${avatarColor.bg} ${avatarColor.text} flex items-center justify-center text-[13px] font-bold shadow-sm`}
                         >
                           {getInitials(u.name)}
                         </div>
@@ -353,13 +353,13 @@ const Users = () => {
                     <TableCell className="text-[15px] text-muted-foreground">{u.email}</TableCell>
                     <TableCell>
                       <Badge
-                        className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[u.role] || "bg-gray-100 text-gray-600"}`}
+                        className={`text-[12px] border-0 font-bold ${ROLE_BADGE_COLORS[u.role] || "bg-gray-100 text-gray-600"}`}
                       >
                         {u.role}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-sm font-semibold">{u.projects}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{u.lastLogin}</TableCell>
+                    <TableCell className="text-[13px] text-muted-foreground">{u.lastLogin}</TableCell>
                     <TableCell>
                       <div className="flex gap-1">
                         <Button
@@ -412,10 +412,10 @@ const Users = () => {
                     </div>
                     <div>
                       <p className="text-sm font-bold">{u.name}</p>
-                      <p className="text-xs text-muted-foreground">{u.email}</p>
+                      <p className="text-[13px] text-muted-foreground">{u.email}</p>
                     </div>
                   </div>
-                  <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[u.role] || ""}`}>
+                  <Badge className={`text-[12px] border-0 font-bold ${ROLE_BADGE_COLORS[u.role] || ""}`}>
                     {u.role}
                   </Badge>
                   <span className="font-semibold">{u.projects} projects</span>
@@ -461,7 +461,7 @@ const Users = () => {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="font-display font-bold">Invite New User</DialogTitle>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-[13px] text-muted-foreground mt-1">
               Send a signup invitation link to the user's email address
             </p>
           </DialogHeader>
@@ -496,7 +496,7 @@ const Users = () => {
                       ))}
                   </SelectContent>
                 </Select>
-                <p className="text-[10px] text-muted-foreground mt-0.5">
+                <p className="text-[12px] text-muted-foreground mt-0.5">
                   This role will be assigned when the user signs up
                 </p>
               </div>
@@ -547,9 +547,9 @@ const Users = () => {
               </div>
               {/* Copyable signup link */}
               <div className="bg-muted rounded-lg p-3 text-left">
-                <label className="text-xs font-bold text-muted-foreground block mb-1">Signup Link</label>
+                <label className="text-[13px] font-bold text-muted-foreground block mb-1">Signup Link</label>
                 <div className="flex items-center gap-2">
-                  <code className="text-xs bg-background px-2 py-1.5 rounded border flex-1 break-all select-all">
+                  <code className="text-[13px] bg-background px-2 py-1.5 rounded border flex-1 break-all select-all">
                     {inviteLink}
                   </code>
                   <Button size="sm" variant="outline" onClick={copyLink} className="shrink-0">
@@ -559,8 +559,8 @@ const Users = () => {
               </div>
               {inviteMethod === "link-only" && (
                 <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-3 text-left border border-amber-200 dark:border-amber-800">
-                  <p className="text-xs text-amber-700 dark:text-amber-300 font-semibold">⚡ EmailJS not configured</p>
-                  <p className="text-[10px] text-amber-600 dark:text-amber-400 mt-0.5">
+                  <p className="text-[13px] text-amber-700 dark:text-amber-300 font-semibold">⚡ EmailJS not configured</p>
+                  <p className="text-[12px] text-amber-600 dark:text-amber-400 mt-0.5">
                     To send real emails, configure EmailJS credentials in{" "}
                     <code className="bg-amber-100 dark:bg-amber-900/40 px-1 rounded">
                       src/services/email.service.ts
@@ -568,9 +568,9 @@ const Users = () => {
                   </p>
                 </div>
               )}
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[13px] text-muted-foreground">
                 The user will sign up with the{" "}
-                <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[inviteRole] || ""}`}>
+                <Badge className={`text-[12px] border-0 font-bold ${ROLE_BADGE_COLORS[inviteRole] || ""}`}>
                   {inviteRole}
                 </Badge>{" "}
                 role and get immediate access.

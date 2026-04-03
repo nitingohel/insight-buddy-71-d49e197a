@@ -205,7 +205,7 @@ const Signup = () => {
             <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-2xl mx-auto mb-4 font-display">A</div>
             <h1 className="text-[28px] font-display font-bold">Create Your Account</h1>
             <p className="text-sm text-muted-foreground mt-1">Complete your profile to get started</p>
-            <p className="text-xs text-primary font-semibold mt-2">You'll be assigned the <strong>{finalRole}</strong> role</p>
+            <p className="text-[13px] text-primary font-semibold mt-2">You'll be assigned the <strong>{finalRole}</strong> role</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -219,7 +219,7 @@ const Signup = () => {
                   )}
                 </div>
                 <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-                <span className="text-[10px] text-muted-foreground block text-center mt-1">Upload Photo</span>
+                <span className="text-[12px] text-muted-foreground block text-center mt-1">Upload Photo</span>
               </label>
             </div>
 
@@ -231,7 +231,7 @@ const Signup = () => {
             <div>
               <label className="text-[14px] font-bold mb-1 block">Email <span className="text-destructive">*</span></label>
               <Input type="email" value={formData.email} readOnly className="bg-muted cursor-not-allowed" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Email is set from your invitation link</p>
+              <p className="text-[12px] text-muted-foreground mt-0.5">Email is set from your invitation link</p>
             </div>
 
             <div>
@@ -264,7 +264,7 @@ const Signup = () => {
             <Button type="submit" className="w-full">Sign Up</Button>
           </form>
 
-          <p className="text-xs text-muted-foreground text-center mt-4">
+          <p className="text-[13px] text-muted-foreground text-center mt-4">
             Already have an account?{' '}
             <button onClick={() => navigate('/login')} className="text-primary font-semibold hover:underline">Sign In</button>
           </p>

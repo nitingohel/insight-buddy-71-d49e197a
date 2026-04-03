@@ -265,7 +265,7 @@ export const Sidebar = () => {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-sidebar-foreground truncate">{activeUser.name}</p>
-              <p className="text-[10px] text-sidebar-foreground/60 truncate">{activeUser.email}</p>
+              <p className="text-[12px] text-sidebar-foreground/60 truncate">{activeUser.email}</p>
             </div>
             <button
               onClick={logout}

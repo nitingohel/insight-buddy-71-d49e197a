@@ -128,7 +128,7 @@ const PerformanceEntryPage = () => {
           { l: 'Total Revenue', v: `₹${(totals.revenue / 100000).toFixed(1)}L` },
           { l: 'Avg ROAS', v: `${avgROAS}x` },
         ].map((s, i) => (
-          <Card key={i}><CardContent className="p-4 text-center"><p className="text-xl font-display font-bold">{s.v}</p><p className="text-xs text-muted-foreground">{s.l}</p></CardContent></Card>
+          <Card key={i}><CardContent className="p-4 text-center"><p className="text-xl font-display font-bold">{s.v}</p><p className="text-[13px] text-muted-foreground">{s.l}</p></CardContent></Card>
         ))}
       </div>
 
@@ -185,7 +185,7 @@ const PerformanceEntryPage = () => {
                 return (
                   <TableRow key={e.id}>
                     <TableCell className="text-sm font-medium">{e.project}</TableCell>
-                    <TableCell><Badge variant={proj?.type === 'Real Estate' ? 'secondary' : 'default'} className="text-[10px]">{proj?.type || 'Lead Gen'}</Badge></TableCell>
+                    <TableCell><Badge variant={proj?.type === 'Real Estate' ? 'secondary' : 'default'} className="text-[12px]">{proj?.type || 'Lead Gen'}</Badge></TableCell>
                     <TableCell className="text-sm">{proj?.client || e.project}</TableCell>
                     <TableCell className="text-sm">{e.platform}</TableCell>
                     <TableCell className="text-right text-sm">₹{e.spend.toLocaleString()}</TableCell>
@@ -195,7 +195,7 @@ const PerformanceEntryPage = () => {
                     <TableCell className="text-right text-sm">{e.roas > 0 ? e.roas : '-'}</TableCell>
                     <TableCell className="text-sm">2026</TableCell>
                     <TableCell className="text-sm">March</TableCell>
-                    <TableCell><Badge variant="default" className="text-[10px]">Active</Badge></TableCell>
+                    <TableCell><Badge variant="default" className="text-[12px]">Active</Badge></TableCell>
                     <TableCell>
                       <div className="flex gap-1">
                         <Button variant="ghost" size="icon" className="h-7 w-7 bg-info/10 text-info hover:bg-info/20 rounded"><Eye className="w-3 h-3" /></Button>

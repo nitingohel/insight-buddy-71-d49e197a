@@ -181,7 +181,7 @@ const Projects = () => {
               <Input placeholder="Search projects, clients..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="pl-10" />
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <span className="text-xs font-semibold text-muted-foreground">Filter by:</span>
+              <span className="text-[13px] font-semibold text-muted-foreground">Filter by:</span>
               <Select value={filterBy} onValueChange={v => { setFilterBy(v); setSelectedFilters([]); setPage(1); }}>
                 <SelectTrigger className="w-[130px] h-9"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -197,7 +197,7 @@ const Projects = () => {
             {filterBy !== 'all' && filterOptions[filterBy] && (
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" size="sm" className="min-w-[160px] justify-between text-xs h-9">
+                  <Button variant="outline" size="sm" className="min-w-[160px] justify-between text-[13px] h-9">
                     <span>{selectedFilters.length === 0 ? 'Select filters...' : `${selectedFilters.length} selected`}</span>
                     <ChevronDown className="w-3 h-3 ml-1 opacity-50" />
                   </Button>
@@ -207,7 +207,7 @@ const Projects = () => {
                     {filterOptions[filterBy].map(opt => (
                       <label key={opt} className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-muted rounded">
                         <Checkbox checked={selectedFilters.includes(opt)} onCheckedChange={() => toggleFilter(opt)} />
-                        <span className="text-xs truncate">{opt}</span>
+                        <span className="text-[13px] truncate">{opt}</span>
                       </label>
                     ))}
                   </div>
@@ -215,7 +215,7 @@ const Projects = () => {
               </Popover>
             )}
             <div className="flex items-center gap-2 text-sm">
-              <span className="text-xs font-semibold text-muted-foreground">Sort by:</span>
+              <span className="text-[13px] font-semibold text-muted-foreground">Sort by:</span>
               <Select value={sortBy} onValueChange={setSortBy}>
                 <SelectTrigger className="w-[120px] h-9"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -230,7 +230,7 @@ const Projects = () => {
           {selectedFilters.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {selectedFilters.map(f => (
-                <Badge key={f} variant="secondary" className="text-xs gap-1 cursor-pointer" onClick={() => toggleFilter(f)}>
+                <Badge key={f} variant="secondary" className="text-[13px] gap-1 cursor-pointer" onClick={() => toggleFilter(f)}>
                   {f} ✕
                 </Badge>
               ))}
@@ -262,7 +262,7 @@ const Projects = () => {
                 <TableRow key={p.id} className="hover:bg-muted/50">
                   <TableCell className="font-semibold">{p.name}</TableCell>
                   <TableCell className="text-sm">{p.client}</TableCell>
-                  <TableCell><Badge variant="outline" className="text-[10px] font-semibold">{p.type}</Badge></TableCell>
+                  <TableCell><Badge variant="outline" className="text-[12px] font-semibold">{p.type}</Badge></TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
                       {p.platforms.map(pl => (
@@ -275,13 +275,13 @@ const Projects = () => {
                   <TableCell>
                     <div className="space-y-1 min-w-[60px]">
                       <Progress value={p.budgetUsed} className="h-1.5" />
-                      <span className="text-[10px] font-bold text-muted-foreground">{p.budgetUsed}%</span>
+                      <span className="text-[12px] font-bold text-muted-foreground">{p.budgetUsed}%</span>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge className={`text-[10px] border-0 font-bold ${STATUS_COLORS[p.status] || ''}`}>{p.status}</Badge>
+                    <Badge className={`text-[12px] border-0 font-bold ${STATUS_COLORS[p.status] || ''}`}>{p.status}</Badge>
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{p.createdAt}</TableCell>
+                  <TableCell className="text-[13px] text-muted-foreground">{p.createdAt}</TableCell>
                   <TableCell>
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/projects/${p.id}`)}><Eye className="w-3.5 h-3.5" /></Button>
@@ -368,7 +368,7 @@ const Projects = () => {
                 {assignments.map((a, i) => (
                   <div key={i} className="flex items-center gap-3 p-3 rounded-lg border bg-background">
                     <div className="flex-1">
-                      <label className="text-xs font-semibold mb-1 block">Assigned User <span className="text-destructive">*</span></label>
+                      <label className="text-[13px] font-semibold mb-1 block">Assigned User <span className="text-destructive">*</span></label>
                       <Select value={a.userId} onValueChange={v => setAssignments(prev => prev.map((x, j) => j === i ? { ...x, userId: v } : x))}>
                         <SelectTrigger className="h-9"><SelectValue placeholder="Select User" /></SelectTrigger>
                         <SelectContent>
@@ -377,7 +377,7 @@ const Projects = () => {
                       </Select>
                     </div>
                     <div className="flex-1">
-                      <label className="text-xs font-semibold mb-1 block">Platform <span className="text-destructive">*</span></label>
+                      <label className="text-[13px] font-semibold mb-1 block">Platform <span className="text-destructive">*</span></label>
                       <Select value={a.platformId} onValueChange={v => setAssignments(prev => prev.map((x, j) => j === i ? { ...x, platformId: v } : x))}>
                         <SelectTrigger className="h-9"><SelectValue placeholder="Select Platform" /></SelectTrigger>
                         <SelectContent>
@@ -408,7 +408,7 @@ const Projects = () => {
                 {platAccounts.map((pa, i) => (
                   <div key={i} className="p-3 rounded-lg border bg-background space-y-3">
                     <div>
-                      <label className="text-xs font-semibold mb-1 block">Platform <span className="text-destructive">*</span></label>
+                      <label className="text-[13px] font-semibold mb-1 block">Platform <span className="text-destructive">*</span></label>
                       <Select value={pa.platformId} onValueChange={v => setPlatAccounts(prev => prev.map((x, j) => j === i ? { ...x, platformId: v } : x))}>
                         <SelectTrigger className="h-9 w-[200px]"><SelectValue placeholder="Select Platform" /></SelectTrigger>
                         <SelectContent>
@@ -419,7 +419,7 @@ const Projects = () => {
                     {pa.accountIds.map((acc, ai) => (
                       <div key={ai} className="flex items-center gap-2">
                         <div className="flex-1">
-                          <label className="text-xs font-semibold mb-1 block">Account IDs <span className="text-destructive">*</span></label>
+                          <label className="text-[13px] font-semibold mb-1 block">Account IDs <span className="text-destructive">*</span></label>
                           <Input className="h-9" placeholder="Enter Account ID" value={acc.id}
                             onChange={e => setPlatAccounts(prev => prev.map((x, j) => j === i ? {
                               ...x, accountIds: x.accountIds.map((a, k) => k === ai ? { ...a, id: e.target.value } : a)
@@ -427,7 +427,7 @@ const Projects = () => {
                           />
                         </div>
                         <div className="w-[100px]">
-                          <label className="text-xs font-semibold mb-1 block">&nbsp;</label>
+                          <label className="text-[13px] font-semibold mb-1 block">&nbsp;</label>
                           <Select value={acc.status} onValueChange={v => setPlatAccounts(prev => prev.map((x, j) => j === i ? {
                             ...x, accountIds: x.accountIds.map((a, k) => k === ai ? { ...a, status: v as any } : a)
                           } : x))}>
@@ -440,7 +440,7 @@ const Projects = () => {
                         </div>
                       </div>
                     ))}
-                    <Button variant="link" size="sm" className="text-xs p-0 h-auto text-emerald-600" onClick={() => setPlatAccounts(prev => prev.map((x, j) => j === i ? { ...x, accountIds: [...x.accountIds, { id: '', status: 'Active' }] } : x))}>
+                    <Button variant="link" size="sm" className="text-[13px] p-0 h-auto text-emerald-600" onClick={() => setPlatAccounts(prev => prev.map((x, j) => j === i ? { ...x, accountIds: [...x.accountIds, { id: '', status: 'Active' }] } : x))}>
                       + Add Account ID
                     </Button>
                   </div>

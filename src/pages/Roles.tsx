@@ -163,10 +163,10 @@ const Roles = () => {
                     </div>
                     <div>
                       <h3 className="font-display font-bold text-base">{role.name}</h3>
-                      <p className="text-xs text-muted-foreground">{role.userCount} user{role.userCount !== 1 ? 's' : ''} · {role.type}</p>
+                      <p className="text-[13px] text-muted-foreground">{role.userCount} user{role.userCount !== 1 ? 's' : ''} · {role.type}</p>
                     </div>
                   </div>
-                  <Badge className={`text-[10px] border ${ROLE_BADGE_COLORS[role.name] || 'bg-gray-100 text-gray-700'}`}>
+                  <Badge className={`text-[12px] border ${ROLE_BADGE_COLORS[role.name] || 'bg-gray-100 text-gray-700'}`}>
                     {role.type}
                   </Badge>
                 </div>
@@ -177,9 +177,9 @@ const Roles = () => {
                     const level = getModuleLevel(role, module, perms);
                     return (
                       <div key={module} className="flex items-center justify-between py-1.5 px-3 rounded-lg bg-muted/30">
-                        <span className="text-xs font-semibold">{module}</span>
+                        <span className="text-[13px] font-semibold">{module}</span>
                         <Badge
-                          className={`text-[10px] h-5 font-bold border-0 ${
+                          className={`text-[12px] h-5 font-bold border-0 ${
                             level === 'Full'
                               ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
                               : level === 'View'
@@ -233,7 +233,7 @@ const Roles = () => {
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                       {perms.map(perm => (
                         <div key={perm} className="flex items-center justify-between p-2.5 rounded-lg border border-border hover:bg-muted/50 transition-colors shadow-sm">
-                          <span className="text-xs font-medium">{perm.replace(/_/g, ' ')}</span>
+                          <span className="text-[13px] font-medium">{perm.replace(/_/g, ' ')}</span>
                           <Switch checked={formPerms.includes(perm)} onCheckedChange={() => togglePerm(perm)} />
                         </div>
                       ))}

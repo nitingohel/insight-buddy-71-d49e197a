@@ -68,7 +68,7 @@ const SwitchUserDropdown = ({ currentProxyUser, onSwitchUser, onBackToAdmin }: P
                   <p className="text-sm font-medium truncate">{u.name}</p>
                   <p className="text-xs text-muted-foreground truncate">{u.email}</p>
                 </div>
-                <Badge variant="secondary" className="text-[10px] shrink-0">{u.role}</Badge>
+                <Badge variant="secondary" className="text-[12px] shrink-0">{u.role}</Badge>
               </button>
             ))}
           </div>

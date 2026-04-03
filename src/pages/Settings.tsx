@@ -44,7 +44,7 @@ const SettingsPage = () => {
             <div>
               <p className="font-display font-bold text-lg">{currentUser?.name}</p>
               <p className="text-[15px] text-muted-foreground">{currentUser?.role}</p>
-              <p className="text-xs text-muted-foreground mt-1">{currentUser?.email}</p>
+              <p className="text-[13px] text-muted-foreground mt-1">{currentUser?.email}</p>
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -89,7 +89,7 @@ const SettingsPage = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium">Theme</p>
-              <p className="text-xs text-muted-foreground">{theme === 'light' ? 'Olbuz Light (Burnt Orange)' : 'AdtoRise Dark (Coral Pink + Midnight Navy)'}</p>
+              <p className="text-[13px] text-muted-foreground">{theme === 'light' ? 'Olbuz Light (Burnt Orange)' : 'AdtoRise Dark (Coral Pink + Midnight Navy)'}</p>
             </div>
             <Button variant="outline" onClick={toggleTheme}>
               {theme === 'light' ? <Moon className="w-4 h-4 mr-2" /> : <Sun className="w-4 h-4 mr-2" />}

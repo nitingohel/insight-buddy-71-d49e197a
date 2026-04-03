@@ -16,7 +16,7 @@ const Dashboard = () => {
           <h1 className="text-[28px] font-display font-bold">Dashboard</h1>
           <p className="text-[15px] text-muted-foreground">
             Welcome back, <span className="font-semibold text-foreground">{activeUser?.name}</span>!{" "}
-            <Badge variant="default" className="ml-1 text-[10px]">{activeUser?.role}</Badge>
+            <Badge variant="default" className="ml-1 text-[12px]">{activeUser?.role}</Badge>
           </p>
         </div>
         {proxyUser && (

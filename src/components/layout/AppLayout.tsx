@@ -65,14 +65,14 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
             <button onClick={() => setShowNotifs(!showNotifs)} className="relative p-2 rounded-lg hover:bg-muted transition-colors">
               <Bell className="w-5 h-5" />
               {unread > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-destructive text-destructive-foreground rounded-full text-[10px] flex items-center justify-center">{unread}</span>
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-destructive text-destructive-foreground rounded-full text-[12px] flex items-center justify-center">{unread}</span>
               )}
             </button>
             {showNotifs && (
               <div className="absolute right-0 top-12 w-96 bg-card border border-border rounded-xl shadow-xl z-50">
                 <div className="p-3 border-b border-border flex items-center justify-between">
                   <h3 className="font-display font-semibold text-sm">Notifications</h3>
-                  <Badge variant="secondary" className="text-[10px]">{unread} unread</Badge>
+                  <Badge variant="secondary" className="text-[12px]">{unread} unread</Badge>
                 </div>
                 <div className="max-h-80 overflow-y-auto scrollbar-themed">
                   {notifications.map(n => (

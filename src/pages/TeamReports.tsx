@@ -456,7 +456,7 @@ const TeamReports = () => {
                       <TableCell className="text-lg">{rank}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">{u.avatar}</div>
+                          <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[13px] font-bold">{u.avatar}</div>
                           <span className="font-medium">{u.name}</span>
                         </div>
                       </TableCell>
