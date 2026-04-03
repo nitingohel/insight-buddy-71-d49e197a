@@ -48,12 +48,14 @@ const InfoGrids = () => {
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={topSpendChart} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" horizontal={false} />
+
               <XAxis
                 type="number"
                 tick={{ fontSize: 10 }}
                 stroke="hsl(var(--muted-foreground))"
                 tickFormatter={(v) => `₹${v}L`}
               />
+
               <YAxis
                 type="category"
                 dataKey="name"
@@ -61,9 +63,29 @@ const InfoGrids = () => {
                 stroke="hsl(var(--muted-foreground))"
                 width={90}
               />
-              <Bar dataKey="spend" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} activeBar={false} isAnimationActive>
-                {topSpendChart.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill="hsl(var(--primary))" fillOpacity={0.9} />
+
+              {/* ✅ TOOLTIP FIX */}
+              <Tooltip
+                cursor={{ fill: "transparent" }}
+                contentStyle={{
+                  background: "#fff",
+                  border: "none",
+                  borderRadius: "8px",
+                  boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                }}
+                formatter={(v) => [`₹${v}L`, "Spend"]}
+              />
+
+              <Bar
+                dataKey="spend"
+                fill="hsl(var(--primary))"
+                radius={[0, 4, 4, 0]}
+                activeBar={false}
+                isAnimationActive
+                animationDuration={800}
+              >
+                {topSpendChart.map((_, index) => (
+                  <Cell key={`cell-${index}`} fillOpacity={0.9} />
                 ))}
               </Bar>
             </BarChart>
