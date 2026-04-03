@@ -79,7 +79,24 @@ const Users = () => {
   const { proxyLogin } = useAuth();
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteSent, setInviteSent] = useState(false);
+  const [inviteLink, setInviteLink] = useState("");
+  const [linkCopied, setLinkCopied] = useState(false);
   const [editError, setEditError] = useState("");
+
+  // Sync signups from localStorage into user list
+  useState(() => {
+    const signups = getSignups();
+    const signupUsers = signups.map(signupToUser);
+    const existingEmails = new Set(allUsers.map(u => u.email.toLowerCase()));
+    const newUsers = signupUsers.filter(u => !existingEmails.has(u.email.toLowerCase()));
+    if (newUsers.length > 0) {
+      setUserList(prev => {
+        const prevEmails = new Set(prev.map(u => u.email.toLowerCase()));
+        const toAdd = newUsers.filter(u => !prevEmails.has(u.email.toLowerCase()));
+        return toAdd.length > 0 ? [...prev, ...toAdd] : prev;
+      });
+    }
+  });
 
   const [formData, setFormData] = useState({
     name: "", email: "", phone: "",
