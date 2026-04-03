@@ -97,6 +97,7 @@ export interface Invite {
   email: string;
   sentAt: string;
   token: string;
+  role: string;
 }
 
 export interface SignupData {
