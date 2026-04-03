@@ -456,7 +456,6 @@ const Users = () => {
                 <TableHead className="font-bold">Email</TableHead>
                 <TableHead className="font-bold">Role</TableHead>
                 <TableHead className="font-bold">Projects</TableHead>
-                <TableHead className="font-bold">Status</TableHead>
                 <TableHead className="font-bold">Last Login</TableHead>
                 <TableHead className="font-bold">Actions</TableHead>
               </TableRow>
