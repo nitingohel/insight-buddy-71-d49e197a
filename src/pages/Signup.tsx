@@ -5,14 +5,29 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Moon, Sun, Eye, EyeOff, Upload, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { isInvited, addSignup, getSignupByEmail, storePassword, getInviteEmailFromToken, getInviteFromToken } from '@/services/inviteStore';
+import { useUserStore, parseInviteToken } from '@/store/userStore';
 
 const Signup = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const inviteToken = searchParams.get('token');
-  const inviteEmail = searchParams.get('email') || getInviteEmailFromToken(inviteToken);
   const { theme, toggleTheme } = useTheme();
+
+  const inviteToken = searchParams.get('token');
+  const paramEmail = searchParams.get('email')?.trim().toLowerCase() || '';
+
+  // Parse invite token (works without localStorage — self-contained)
+  const tokenData = parseInviteToken(inviteToken);
+  const inviteEmail = tokenData?.email || paramEmail;
+  const assignedRole = tokenData?.role || 'User';
+  const tokenExpired = tokenData?.expired ?? true;
+  const tokenValid = Boolean(tokenData) && !tokenExpired;
+
+  // Also check the Zustand store for the invite (for role info)
+  const storeInvite = useUserStore(s => s.getInviteByEmail)(inviteEmail);
+  const finalRole = storeInvite?.role || assignedRole;
+
+  const isRegistered = useUserStore(s => s.isEmailRegistered)(inviteEmail);
+  const registerUser = useUserStore(s => s.registerUser);
 
   const [submitted, setSubmitted] = useState(false);
   const [showPw, setShowPw] = useState(false);
@@ -29,14 +44,6 @@ const Signup = () => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const hasInviteParams = Boolean(inviteEmail || inviteToken);
-  const inviteIsValid = Boolean(inviteEmail) && isInvited(inviteEmail, inviteToken);
-  const emailNotInvited = hasInviteParams && !inviteIsValid;
-  const existingSignup = inviteIsValid ? getSignupByEmail(inviteEmail) : null;
-  const alreadySignedUp = Boolean(existingSignup);
-
-  // Get the assigned role from the invite
-  const inviteData = getInviteFromToken(inviteToken);
-  const assignedRole = inviteData?.role || 'User';
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -46,20 +53,11 @@ const Signup = () => {
     }
   };
 
-  const validate = () => {
-    if (!formData.fullName.trim()) return 'Full name is required';
-    if (!formData.email.trim()) return 'Email is required';
-    if (!isInvited(formData.email, inviteToken)) return 'This email has not been invited. Please contact your admin.';
-    if (getSignupByEmail(formData.email)) return 'This email has already been registered.';
-    if (formData.password.length < 6) return 'Password must be at least 6 characters';
-    if (formData.password !== formData.confirmPassword) return 'Passwords do not match';
-    return '';
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const err = validate();
-    if (err) { setError(err); return; }
+    if (!formData.fullName.trim()) { setError('Full name is required'); return; }
+    if (formData.password.length < 6) { setError('Password must be at least 6 characters'); return; }
+    if (formData.password !== formData.confirmPassword) { setError('Passwords do not match'); return; }
 
     let profilePicBase64: string | null = null;
     if (formData.profilePicture) {
@@ -70,24 +68,20 @@ const Signup = () => {
       });
     }
 
-    addSignup({
+    registerUser({
       fullName: formData.fullName,
       email: formData.email,
       mobile: formData.mobile,
       profilePicture: profilePicBase64,
+      password: formData.password,
+      role: finalRole,
     });
-
-    // Store password and role
-    storePassword(formData.email, formData.password);
-    const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
-    statusUpdates[`${formData.email.trim().toLowerCase()}_role`] = assignedRole;
-    localStorage.setItem('pms_user_status', JSON.stringify(statusUpdates));
 
     setSubmitted(true);
   };
 
-  // Already signed up
-  if (alreadySignedUp) {
+  // Already registered
+  if (hasInviteParams && isRegistered && !submitted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
         <button onClick={toggleTheme} className="absolute top-4 right-4 p-2 rounded-lg hover:bg-muted">
@@ -101,20 +95,18 @@ const Signup = () => {
             <div>
               <h1 className="text-2xl font-display font-bold text-foreground">Already Registered</h1>
               <p className="text-sm text-muted-foreground mt-2">
-                The email <span className="font-semibold text-foreground">{inviteEmail}</span> is already registered. You can sign in now.
+                <span className="font-semibold text-foreground">{inviteEmail}</span> is already registered. You can sign in now.
               </p>
             </div>
-            <Button className="w-full" onClick={() => navigate('/login')}>
-              Go to Sign In
-            </Button>
+            <Button className="w-full" onClick={() => navigate('/login')}>Go to Sign In</Button>
           </CardContent>
         </Card>
       </div>
     );
   }
 
-  // Not invited
-  if (emailNotInvited) {
+  // Invalid/expired token
+  if (hasInviteParams && !tokenValid && !submitted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
         <button onClick={toggleTheme} className="absolute top-4 right-4 p-2 rounded-lg hover:bg-muted">
@@ -131,9 +123,7 @@ const Signup = () => {
                 This signup link is invalid or expired. Please contact your admin for a new invitation.
               </p>
             </div>
-            <Button variant="outline" className="w-full" onClick={() => navigate('/login')}>
-              Back to Sign In
-            </Button>
+            <Button variant="outline" className="w-full" onClick={() => navigate('/login')}>Back to Sign In</Button>
           </CardContent>
         </Card>
       </div>
@@ -154,13 +144,9 @@ const Signup = () => {
             </div>
             <div>
               <h1 className="text-2xl font-display font-bold text-foreground">Invitation Required</h1>
-              <p className="text-sm text-muted-foreground mt-2">
-                You need a valid invitation link to sign up. Please contact your administrator.
-              </p>
+              <p className="text-sm text-muted-foreground mt-2">You need a valid invitation link to sign up.</p>
             </div>
-            <Button variant="outline" className="w-full" onClick={() => navigate('/login')}>
-              Back to Sign In
-            </Button>
+            <Button variant="outline" className="w-full" onClick={() => navigate('/login')}>Back to Sign In</Button>
           </CardContent>
         </Card>
       </div>
@@ -185,26 +171,21 @@ const Signup = () => {
             <div>
               <h1 className="text-2xl font-display font-bold text-foreground">Account Created!</h1>
               <p className="text-sm text-muted-foreground mt-2">
-                Your account is <span className="font-bold text-emerald-600">active</span> with the <span className="font-bold text-foreground">{assignedRole}</span> role. You can sign in now.
+                Your account is <span className="font-bold text-emerald-600">active</span> with the <span className="font-bold text-foreground">{finalRole}</span> role.
               </p>
             </div>
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Account created</span>
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" /><span>Account created</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Role assigned: <span className="font-bold">{assignedRole}</span></span>
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" /><span>Role: <strong>{finalRole}</strong></span>
               </div>
               <div className="flex items-center gap-2 text-sm text-emerald-600">
-                <CheckCircle2 className="w-4 h-4" />
-                <span className="font-bold">Ready to sign in</span>
+                <CheckCircle2 className="w-4 h-4" /><span className="font-bold">Ready to sign in</span>
               </div>
             </div>
-            <Button className="w-full" onClick={() => navigate('/login')}>
-              Sign In Now
-            </Button>
+            <Button className="w-full" onClick={() => navigate('/login')}>Sign In Now</Button>
           </CardContent>
         </Card>
       </div>
@@ -221,12 +202,10 @@ const Signup = () => {
       <Card className="w-full max-w-md shadow-2xl">
         <CardContent className="p-8">
           <div className="text-center mb-6">
-            <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-2xl mx-auto mb-4 font-display">
-              A
-            </div>
+            <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-2xl mx-auto mb-4 font-display">A</div>
             <h1 className="text-2xl font-display font-bold">Create Your Account</h1>
             <p className="text-sm text-muted-foreground mt-1">Complete your profile to get started</p>
-            <p className="text-xs text-primary font-semibold mt-2">You'll be assigned the <span className="font-bold">{assignedRole}</span> role</p>
+            <p className="text-xs text-primary font-semibold mt-2">You'll be assigned the <strong>{finalRole}</strong> role</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -246,33 +225,19 @@ const Signup = () => {
 
             <div>
               <label className="text-sm font-bold mb-1 block">Full Name <span className="text-destructive">*</span></label>
-              <Input
-                value={formData.fullName}
-                onChange={e => { setFormData(f => ({ ...f, fullName: e.target.value })); setError(''); }}
-                placeholder="Enter your full name"
-              />
+              <Input value={formData.fullName} onChange={e => { setFormData(f => ({ ...f, fullName: e.target.value })); setError(''); }} placeholder="Enter your full name" />
             </div>
 
             <div>
               <label className="text-sm font-bold mb-1 block">Email <span className="text-destructive">*</span></label>
-              <Input
-                type="email"
-                value={formData.email}
-                readOnly
-                className="bg-muted cursor-not-allowed"
-              />
+              <Input type="email" value={formData.email} readOnly className="bg-muted cursor-not-allowed" />
               <p className="text-[10px] text-muted-foreground mt-0.5">Email is set from your invitation link</p>
             </div>
 
             <div>
               <label className="text-sm font-bold mb-1 block">Password <span className="text-destructive">*</span></label>
               <div className="relative">
-                <Input
-                  type={showPw ? 'text' : 'password'}
-                  value={formData.password}
-                  onChange={e => { setFormData(f => ({ ...f, password: e.target.value })); setError(''); }}
-                  placeholder="Min 6 characters"
-                />
+                <Input type={showPw ? 'text' : 'password'} value={formData.password} onChange={e => { setFormData(f => ({ ...f, password: e.target.value })); setError(''); }} placeholder="Min 6 characters" />
                 <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                   {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -282,12 +247,7 @@ const Signup = () => {
             <div>
               <label className="text-sm font-bold mb-1 block">Confirm Password <span className="text-destructive">*</span></label>
               <div className="relative">
-                <Input
-                  type={showCpw ? 'text' : 'password'}
-                  value={formData.confirmPassword}
-                  onChange={e => { setFormData(f => ({ ...f, confirmPassword: e.target.value })); setError(''); }}
-                  placeholder="Re-enter password"
-                />
+                <Input type={showCpw ? 'text' : 'password'} value={formData.confirmPassword} onChange={e => { setFormData(f => ({ ...f, confirmPassword: e.target.value })); setError(''); }} placeholder="Re-enter password" />
                 <button type="button" onClick={() => setShowCpw(!showCpw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                   {showCpw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -296,11 +256,7 @@ const Signup = () => {
 
             <div>
               <label className="text-sm font-bold mb-1 block">Mobile Number</label>
-              <Input
-                value={formData.mobile}
-                onChange={e => setFormData(f => ({ ...f, mobile: e.target.value }))}
-                placeholder="+91 98765 43210"
-              />
+              <Input value={formData.mobile} onChange={e => setFormData(f => ({ ...f, mobile: e.target.value }))} placeholder="+91 98765 43210" />
             </div>
 
             {error && <p className="text-sm text-destructive font-medium">{error}</p>}

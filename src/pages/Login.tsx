@@ -5,8 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Moon, Sun, Eye, EyeOff } from 'lucide-react';
+import { useUserStore } from '@/store/userStore';
 import { users as mockUsers } from '@/data/mockData';
-import { getSignupByEmail, verifyPassword, getSignups, signupToUser } from '@/services/inviteStore';
 
 const Login = () => {
   const [email, setEmail] = useState('super-admin@adtorise.com');
@@ -15,52 +15,28 @@ const Login = () => {
   const [error, setError] = useState('');
   const { login } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const verifyLogin = useUserStore(s => s.verifyLogin);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) { setError('Please fill in all fields'); return; }
 
-    // Check mock users first
-    const user = mockUsers.find(u => u.email === email);
-    if (user) {
-      const success = login(email, password);
-      if (!success) { setError('Invalid credentials'); }
+    // Verify credentials via Zustand store
+    const user = verifyLogin(email, password);
+    if (!user) {
+      setError('Invalid email or password.');
       return;
     }
 
-    // Check signup users from localStorage
-    const signupUser = getSignupByEmail(email);
-    if (signupUser) {
-      if (!verifyPassword(email, password)) {
-        setError('Invalid password. Please try again.');
-        return;
-      }
-
-      // Push to mockUsers so auth service can find them
-      if (!mockUsers.find(u => u.email === email)) {
-        const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
-        const role = statusUpdates[`${email.toLowerCase()}_role`] || 'User';
-        mockUsers.push({
-          id: signupUser.id,
-          name: signupUser.fullName,
-          email: signupUser.email,
-          role,
-          avatar: '',
-          projects: 0,
-          status: 'Active',
-          lastLogin: new Date().toLocaleString(),
-          phone: signupUser.mobile,
-          department: '',
-        });
-      }
-      const success = login(email, password);
-      if (!success) { setError('Login failed. Please try again.'); }
-      return;
+    // Ensure user exists in mockUsers array so auth service can find them
+    if (!mockUsers.find(u => u.email.toLowerCase() === email.toLowerCase())) {
+      mockUsers.push(user);
     }
 
-    // Demo fallback
     const success = login(email, password);
-    if (!success) { setError('Invalid credentials'); }
+    if (!success) {
+      setError('Login failed. Please try again.');
+    }
   };
 
   return (
