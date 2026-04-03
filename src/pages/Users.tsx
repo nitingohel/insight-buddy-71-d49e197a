@@ -615,7 +615,8 @@ const Users = () => {
                 </div>
               )}
               <p className="text-xs text-muted-foreground">
-                The user will open this link, fill their details, and appear in your list with <Badge className="bg-amber-100 text-amber-700 text-[10px]">Pending</Badge> status.
+                The user will sign up with the <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[inviteRole] || ''}`}>{inviteRole}</Badge> role and get immediate access.
+              </p>
               </p>
               <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Done</Button>
             </div>
