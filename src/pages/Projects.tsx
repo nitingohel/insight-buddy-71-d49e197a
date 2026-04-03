@@ -16,6 +16,7 @@ import { Search, Plus, Edit, Trash2, Eye, Download, FolderKanban, AlertTriangle,
 import type { Project } from '@/data/mockData';
 import AdvancedPagination from '@/components/shared/AdvancedPagination';
 import PermissionGate from '@/components/shared/PermissionGate';
+import PremiumKpiCard, { type KpiCardData } from '@/components/shared/PremiumKpiCard';
 
 const STATUS_COLORS: Record<string, string> = {
   Active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
