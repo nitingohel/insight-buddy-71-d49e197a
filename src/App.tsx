@@ -14,6 +14,7 @@ import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
 import Roles from "./pages/Roles";
 import Platforms from "./pages/Platforms";
+import Integrations from "./pages/Integrations";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
 import PerformanceEntry from "./pages/PerformanceEntry";
