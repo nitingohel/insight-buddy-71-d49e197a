@@ -96,8 +96,8 @@ const Integrations = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-display font-bold">Integrations</h1>
-          <p className="text-sm text-muted-foreground">Manage platform connectors and integrations</p>
+          <h1 className="text-[28px] font-display font-bold">Integrations</h1>
+          <p className="text-[15px] text-muted-foreground">Manage platform connectors and integrations</p>
         </div>
         {activeTab === 'connectors' && (
           <PermissionGate permission="Edit_platforms">
@@ -156,10 +156,10 @@ const Integrations = () => {
                       </div>
                       <div>
                         <h3 className="font-display font-bold text-base">{p.name}</h3>
-                        <p className="text-xs text-muted-foreground">{p.channels.join(', ')}</p>
+                        <p className="text-[13px] text-muted-foreground">{p.channels.join(', ')}</p>
                       </div>
                     </div>
-                    <Badge className={`text-[10px] border-0 font-bold ${STATUS_COLORS[p.status] || ''}`}>
+                    <Badge className={`text-[12px] border-0 font-bold ${STATUS_COLORS[p.status] || ''}`}>
                       {p.status}
                     </Badge>
                   </div>
@@ -168,32 +168,32 @@ const Integrations = () => {
                   <div className="grid grid-cols-3 gap-3 mb-4">
                     <div className="text-center p-2 rounded-lg bg-muted/30">
                       <p className="text-lg font-bold">{p.projects}</p>
-                      <p className="text-[10px] text-muted-foreground font-semibold">Projects</p>
+                      <p className="text-[12px] text-muted-foreground font-semibold">Projects</p>
                     </div>
                     <div className="text-center p-2 rounded-lg bg-muted/30">
                       <p className="text-lg font-bold">{p.spendMTD}</p>
-                      <p className="text-[10px] text-muted-foreground font-semibold">Spend MTD</p>
+                      <p className="text-[12px] text-muted-foreground font-semibold">Spend MTD</p>
                     </div>
                     <div className="text-center p-2 rounded-lg bg-muted/30">
                       <p className="text-lg font-bold">{p.avgROAS}</p>
-                      <p className="text-[10px] text-muted-foreground font-semibold">Avg ROAS</p>
+                      <p className="text-[12px] text-muted-foreground font-semibold">Avg ROAS</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-3">
+                  <div className="flex items-center justify-between text-[12px] text-muted-foreground mb-3">
                     <span className="flex items-center gap-1"><User className="w-3 h-3" />Created by: Admin</span>
                     <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />Updated: Apr 2026</span>
                   </div>
 
                   {/* Action Buttons */}
                   <div className="flex gap-2 pt-3 border-t border-border/50">
-                    <Button variant="outline" size="sm" className="flex-1 text-xs gap-1" onClick={() => setViewProjects(p.id)}>
+                    <Button variant="outline" size="sm" className="flex-1 text-[13px] gap-1" onClick={() => setViewProjects(p.id)}>
                       <Eye className="w-3.5 h-3.5" /> View Projects
                     </Button>
                     <Button
                       variant={p.status === 'Connected' ? 'outline' : 'default'}
                       size="sm"
-                      className="flex-1 text-xs gap-1"
+                      className="flex-1 text-[13px] gap-1"
                       onClick={() => toggleConnection(p.id)}
                     >
                       {p.status === 'Connected' ? <PlugZap className="w-3.5 h-3.5" /> : <Plug className="w-3.5 h-3.5" />}
@@ -233,9 +233,9 @@ const Integrations = () => {
               <div key={p.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
                 <div>
                   <p className="text-sm font-semibold">{p.name}</p>
-                  <p className="text-xs text-muted-foreground">{p.client}</p>
+                  <p className="text-[13px] text-muted-foreground">{p.client}</p>
                 </div>
-                <Badge variant="outline" className="text-[10px]">{p.status}</Badge>
+                <Badge variant="outline" className="text-[12px]">{p.status}</Badge>
               </div>
             )) : <p className="text-sm text-muted-foreground text-center py-4">No projects connected</p>}
           </div>
@@ -248,15 +248,15 @@ const Integrations = () => {
           <DialogHeader><DialogTitle className="font-display font-bold">{editPlat ? 'Edit Platform' : 'Add Platform'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div>
-              <label className="text-sm font-bold mb-1 block">Platform Name <span className="text-destructive">*</span></label>
+              <label className="text-[14px] font-bold mb-1 block">Platform Name <span className="text-destructive">*</span></label>
               <Input value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} />
             </div>
             <div>
-              <label className="text-sm font-bold mb-1 block">Description (channels)</label>
+              <label className="text-[14px] font-bold mb-1 block">Description (channels)</label>
               <Textarea value={formData.description} onChange={e => setFormData(f => ({ ...f, description: e.target.value }))} placeholder="Search, Display, Shopping..." />
             </div>
             <div>
-              <label className="text-sm font-bold mb-1 block">Status</label>
+              <label className="text-[14px] font-bold mb-1 block">Status</label>
               <Select value={formData.status} onValueChange={v => setFormData(f => ({ ...f, status: v as any }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -266,7 +266,7 @@ const Integrations = () => {
               </Select>
             </div>
             <div>
-              <label className="text-sm font-bold mb-1 block">Icon (letter or emoji)</label>
+              <label className="text-[14px] font-bold mb-1 block">Icon (letter or emoji)</label>
               <Input value={formData.icon} onChange={e => setFormData(f => ({ ...f, icon: e.target.value }))} placeholder="G" maxLength={3} />
             </div>
           </div>
@@ -280,7 +280,7 @@ const Integrations = () => {
       <Dialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle className="font-display font-bold">Confirm Delete</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">Are you sure you want to delete this platform?</p>
+          <p className="text-[15px] text-muted-foreground">Are you sure you want to delete this platform?</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
             <Button variant="destructive" onClick={() => deletePlat(deleteConfirm!)}>Delete</Button>

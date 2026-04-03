@@ -99,9 +99,9 @@ const InfoGrids = () => {
               <div key={p.id} className="flex items-center justify-between p-2.5 rounded-lg bg-warning/5 border border-warning/20">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold truncate">{p.name}</p>
-                  <p className="text-[10px] text-muted-foreground">Budget: {p.budget}</p>
+                  <p className="text-[12px] text-muted-foreground">Budget: {p.budget}</p>
                 </div>
-                <Badge variant="destructive" className="text-[10px] shrink-0">{p.budgetUsed}% used</Badge>
+                <Badge variant="destructive" className="text-[12px] shrink-0">{p.budgetUsed}% used</Badge>
               </div>
             ))}
             {systemAlerts.map(n => (
@@ -109,7 +109,7 @@ const InfoGrids = () => {
                 <div className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${n.type === 'warning' ? 'bg-warning' : n.type === 'error' ? 'bg-destructive' : n.type === 'success' ? 'bg-emerald-500' : 'bg-blue-500'}`} />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs leading-snug">{n.message}</p>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">{n.time}</p>
+                  <p className="text-[12px] text-muted-foreground mt-0.5">{n.time}</p>
                 </div>
               </div>
             ))}

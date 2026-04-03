@@ -41,13 +41,13 @@ const Login = () => {
             <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-2xl mx-auto mb-4 font-display">
               A
             </div>
-            <h1 className="text-2xl font-display font-bold">AdtoRise PMS</h1>
-            <p className="text-sm text-muted-foreground mt-1">Performance Management System</p>
+            <h1 className="text-[28px] font-display font-bold">AdtoRise PMS</h1>
+            <p className="text-[15px] text-muted-foreground mt-1">Performance Management System</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-sm font-medium mb-1.5 block">Email</label>
+              <label className="text-[14px] font-semibold mb-1.5 block">Email</label>
               <Input
                 type="email"
                 value={email}
@@ -56,7 +56,7 @@ const Login = () => {
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1.5 block">Password</label>
+              <label className="text-[14px] font-semibold mb-1.5 block">Password</label>
               <div className="relative">
                 <Input
                   type={showPw ? 'text' : 'password'}
@@ -77,7 +77,7 @@ const Login = () => {
             <Button type="submit" className="w-full">Sign In</Button>
           </form>
 
-          <p className="text-xs text-muted-foreground text-center mt-6">
+          <p className="text-[13px] text-muted-foreground text-center mt-6">
             Demo: Use pre-filled credentials to log in
           </p>
         </CardContent>

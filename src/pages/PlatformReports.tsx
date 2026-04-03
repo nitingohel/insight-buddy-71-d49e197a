@@ -118,8 +118,8 @@ const PlatformReports = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold">Platform Reports</h1>
-          <p className="text-sm text-muted-foreground">Cross-platform performance comparison</p>
+          <h1 className="text-[28px] font-display font-bold">Platform Reports</h1>
+          <p className="text-[15px] text-muted-foreground">Cross-platform performance comparison</p>
         </div>
         <Button variant="outline" size="sm"><Download className="w-4 h-4 mr-1" />Export CSV</Button>
       </div>
@@ -348,9 +348,9 @@ const PlatformReports = () => {
           {detailData && (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-3">
-                <div className="text-center p-3 bg-muted rounded-lg"><p className="text-lg font-bold">{detailData.platform?.spendMTD}</p><p className="text-xs text-muted-foreground">Spend MTD</p></div>
-                <div className="text-center p-3 bg-muted rounded-lg"><p className="text-lg font-bold">{detailData.platform?.avgROAS}</p><p className="text-xs text-muted-foreground">Avg ROAS</p></div>
-                <div className="text-center p-3 bg-muted rounded-lg"><p className="text-lg font-bold">{detailData.platform?.projects}</p><p className="text-xs text-muted-foreground">Projects</p></div>
+                <div className="text-center p-3 bg-muted rounded-lg"><p className="text-lg font-bold">{detailData.platform?.spendMTD}</p><p className="text-[13px] text-muted-foreground">Spend MTD</p></div>
+                <div className="text-center p-3 bg-muted rounded-lg"><p className="text-lg font-bold">{detailData.platform?.avgROAS}</p><p className="text-[13px] text-muted-foreground">Avg ROAS</p></div>
+                <div className="text-center p-3 bg-muted rounded-lg"><p className="text-lg font-bold">{detailData.platform?.projects}</p><p className="text-[13px] text-muted-foreground">Projects</p></div>
               </div>
               <h4 className="font-semibold text-sm">Projects on {detailPlatform}</h4>
               <Table>

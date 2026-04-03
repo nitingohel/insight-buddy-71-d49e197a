@@ -67,10 +67,10 @@ const ProjectDetail = () => {
         <Button variant="ghost" size="icon" onClick={() => navigate('/projects')}><ArrowLeft className="w-5 h-5" /></Button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-display font-bold">{project.name}</h1>
+            <h1 className="text-[28px] font-display font-bold">{project.name}</h1>
             <Badge variant={project.status === 'Active' ? 'default' : 'secondary'}>{project.status}</Badge>
           </div>
-          <p className="text-sm text-muted-foreground">{project.client} · {project.type} · {project.country}</p>
+          <p className="text-[15px] text-muted-foreground">{project.client} · {project.type} · {project.country}</p>
         </div>
       </div>
 
@@ -79,21 +79,21 @@ const ProjectDetail = () => {
         <CardContent className="p-6">
           <h3 className="font-display font-semibold mb-4">Project Information</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <div><p className="text-xs text-muted-foreground">Project Name</p><p className="text-sm font-medium">{project.name}</p></div>
-            <div><p className="text-xs text-muted-foreground">Project Type</p><Badge variant="secondary">{project.type}</Badge></div>
-            <div><p className="text-xs text-muted-foreground">Status</p><Badge variant={project.status === 'Active' ? 'default' : 'secondary'}>{project.status}</Badge></div>
-            <div><p className="text-xs text-muted-foreground">Country</p><p className="text-sm">📍 {project.country}</p></div>
+            <div><p className="text-[13px] text-muted-foreground">Project Name</p><p className="text-sm font-medium">{project.name}</p></div>
+            <div><p className="text-[13px] text-muted-foreground">Project Type</p><Badge variant="secondary">{project.type}</Badge></div>
+            <div><p className="text-[13px] text-muted-foreground">Status</p><Badge variant={project.status === 'Active' ? 'default' : 'secondary'}>{project.status}</Badge></div>
+            <div><p className="text-[13px] text-muted-foreground">Country</p><p className="text-sm">📍 {project.country}</p></div>
             <div>
-              <p className="text-xs text-muted-foreground">Client</p>
+              <p className="text-[13px] text-muted-foreground">Client</p>
               <p className="text-sm font-medium">{project.client}</p>
-              <p className="text-xs text-muted-foreground">{project.client.toLowerCase().replace(/\s/g, '')}@gmail.com</p>
+              <p className="text-[13px] text-muted-foreground">{project.client.toLowerCase().replace(/\s/g, '')}@gmail.com</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Platforms</p>
+              <p className="text-[13px] text-muted-foreground">Platforms</p>
               <div className="flex gap-1 mt-1">{project.platforms.map((pl, i) => <Badge key={i} variant="outline" className="text-xs">{pl}</Badge>)}</div>
             </div>
-            <div><p className="text-xs text-muted-foreground">Created</p><p className="text-sm">{project.createdAt}</p></div>
-            <div><p className="text-xs text-muted-foreground">Last Updated</p><p className="text-sm">{project.updatedAt}</p></div>
+            <div><p className="text-[13px] text-muted-foreground">Created</p><p className="text-sm">{project.createdAt}</p></div>
+            <div><p className="text-[13px] text-muted-foreground">Last Updated</p><p className="text-sm">{project.updatedAt}</p></div>
           </div>
         </CardContent>
       </Card>
@@ -193,17 +193,17 @@ const ProjectDetail = () => {
                   <TableRow>
                     <TableCell className="text-muted-foreground text-xs">Spend</TableCell>
                     {timelineData.map((d, i) => <TableCell key={i} className="text-right text-xs">₹{(d.spend / 1000).toFixed(0)}K</TableCell>)}
-                    <TableCell className="text-right text-xs font-medium">{project.spend}</TableCell>
+                    <TableCell className="text-right text-[13px] font-medium">{project.spend}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="text-muted-foreground text-xs">Leads/Conversion</TableCell>
                     {timelineData.map((d, i) => <TableCell key={i} className="text-right text-xs">{d.leads}</TableCell>)}
-                    <TableCell className="text-right text-xs font-medium">{project.leads.toLocaleString()}</TableCell>
+                    <TableCell className="text-right text-[13px] font-medium">{project.leads.toLocaleString()}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="text-muted-foreground text-xs">CPA</TableCell>
                     {timelineData.map((d, i) => <TableCell key={i} className="text-right text-xs">₹{d.cpa}</TableCell>)}
-                    <TableCell className="text-right text-xs font-medium">{project.cpl}</TableCell>
+                    <TableCell className="text-right text-[13px] font-medium">{project.cpl}</TableCell>
                   </TableRow>
                 </TableBody>
               </Table>
@@ -224,7 +224,7 @@ const ProjectDetail = () => {
             {/* Report Filters */}
             <div className="grid grid-cols-2 gap-4 mb-6 p-4 rounded-lg bg-muted/30 border border-border">
               <div>
-                <label className="text-xs text-muted-foreground block mb-1">Date Range</label>
+                <label className="text-[13px] text-muted-foreground block mb-1">Date Range</label>
                 <Select defaultValue="6months">
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -236,7 +236,7 @@ const ProjectDetail = () => {
                 </Select>
               </div>
               <div>
-                <label className="text-xs text-muted-foreground block mb-1">Platform</label>
+                <label className="text-[13px] text-muted-foreground block mb-1">Platform</label>
                 <Select defaultValue="all">
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -255,9 +255,9 @@ const ProjectDetail = () => {
 
               {/* Blended Overview */}
               <div className="grid grid-cols-3 gap-4">
-                <Card><CardContent className="p-4 text-center"><p className="text-xs text-muted-foreground">Total Spend</p><p className="text-xl font-bold text-primary">{project.spend}</p></CardContent></Card>
-                <Card><CardContent className="p-4 text-center"><p className="text-xs text-muted-foreground">Total Leads</p><p className="text-xl font-bold">{project.leads.toLocaleString()}</p></CardContent></Card>
-                <Card><CardContent className="p-4 text-center"><p className="text-xs text-muted-foreground">Avg CPL</p><p className="text-xl font-bold">{project.cpl}</p></CardContent></Card>
+                <Card><CardContent className="p-4 text-center"><p className="text-[13px] text-muted-foreground">Total Spend</p><p className="text-xl font-bold text-primary">{project.spend}</p></CardContent></Card>
+                <Card><CardContent className="p-4 text-center"><p className="text-[13px] text-muted-foreground">Total Leads</p><p className="text-xl font-bold">{project.leads.toLocaleString()}</p></CardContent></Card>
+                <Card><CardContent className="p-4 text-center"><p className="text-[13px] text-muted-foreground">Avg CPL</p><p className="text-xl font-bold">{project.cpl}</p></CardContent></Card>
               </div>
 
               {/* Spend & Conversion Trend */}
@@ -300,7 +300,7 @@ const ProjectDetail = () => {
                     }`} />
                     <div className="flex-1 p-3 rounded-lg border border-border hover:bg-muted/30 transition-colors">
                       <p className="text-sm font-medium">{h.action}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{h.date} · by {h.user}</p>
+                      <p className="text-[13px] text-muted-foreground mt-1">{h.date} · by {h.user}</p>
                     </div>
                   </div>
                 ))}

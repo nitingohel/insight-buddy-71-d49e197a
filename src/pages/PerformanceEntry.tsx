@@ -102,8 +102,8 @@ const PerformanceEntryPage = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold">Performance Entries</h1>
-          <p className="text-sm text-muted-foreground">Log daily Spend, Leads, CPL, Revenue and ROAS per project</p>
+          <h1 className="text-[28px] font-display font-bold">Performance Entries</h1>
+          <p className="text-[15px] text-muted-foreground">Log daily Spend, Leads, CPL, Revenue and ROAS per project</p>
         </div>
         <div className="flex gap-2">
           <PermissionGate permission="Export_performance_entries">
@@ -128,7 +128,7 @@ const PerformanceEntryPage = () => {
           { l: 'Total Revenue', v: `₹${(totals.revenue / 100000).toFixed(1)}L` },
           { l: 'Avg ROAS', v: `${avgROAS}x` },
         ].map((s, i) => (
-          <Card key={i}><CardContent className="p-4 text-center"><p className="text-xl font-display font-bold">{s.v}</p><p className="text-xs text-muted-foreground">{s.l}</p></CardContent></Card>
+          <Card key={i}><CardContent className="p-4 text-center"><p className="text-xl font-display font-bold">{s.v}</p><p className="text-[13px] text-muted-foreground">{s.l}</p></CardContent></Card>
         ))}
       </div>
 
@@ -185,7 +185,7 @@ const PerformanceEntryPage = () => {
                 return (
                   <TableRow key={e.id}>
                     <TableCell className="text-sm font-medium">{e.project}</TableCell>
-                    <TableCell><Badge variant={proj?.type === 'Real Estate' ? 'secondary' : 'default'} className="text-[10px]">{proj?.type || 'Lead Gen'}</Badge></TableCell>
+                    <TableCell><Badge variant={proj?.type === 'Real Estate' ? 'secondary' : 'default'} className="text-[12px]">{proj?.type || 'Lead Gen'}</Badge></TableCell>
                     <TableCell className="text-sm">{proj?.client || e.project}</TableCell>
                     <TableCell className="text-sm">{e.platform}</TableCell>
                     <TableCell className="text-right text-sm">₹{e.spend.toLocaleString()}</TableCell>
@@ -195,7 +195,7 @@ const PerformanceEntryPage = () => {
                     <TableCell className="text-right text-sm">{e.roas > 0 ? e.roas : '-'}</TableCell>
                     <TableCell className="text-sm">2026</TableCell>
                     <TableCell className="text-sm">March</TableCell>
-                    <TableCell><Badge variant="default" className="text-[10px]">Active</Badge></TableCell>
+                    <TableCell><Badge variant="default" className="text-[12px]">Active</Badge></TableCell>
                     <TableCell>
                       <div className="flex gap-1">
                         <Button variant="ghost" size="icon" className="h-7 w-7 bg-info/10 text-info hover:bg-info/20 rounded"><Eye className="w-3 h-3" /></Button>
@@ -223,29 +223,29 @@ const PerformanceEntryPage = () => {
           <DialogHeader><DialogTitle>{editEntry ? 'Edit Entry' : 'Add Performance Entry'}</DialogTitle></DialogHeader>
           <div className="space-y-4 max-h-[60vh] overflow-y-auto">
             <div>
-              <label className="text-sm font-medium mb-1 block">Project *</label>
+              <label className="text-[14px] font-semibold mb-1 block">Project *</label>
               <Select value={formData.project} onValueChange={v => setFormData(f => ({ ...f, project: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select project" /></SelectTrigger>
                 <SelectContent>{projects.map(p => <SelectItem key={p.id} value={p.name}>{p.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Platform *</label>
+              <label className="text-[14px] font-semibold mb-1 block">Platform *</label>
               <Select value={formData.platform} onValueChange={v => setFormData(f => ({ ...f, platform: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select platform" /></SelectTrigger>
                 <SelectContent>{platforms.map(p => <SelectItem key={p.id} value={p.name}>{p.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div><label className="text-sm font-medium mb-1 block">Spend (₹) *</label><Input type="number" value={formData.spend || ''} onChange={e => setFormData(f => ({ ...f, spend: +e.target.value }))} /></div>
-              <div><label className="text-sm font-medium mb-1 block">Leads</label><Input type="number" value={formData.leads || ''} onChange={e => setFormData(f => ({ ...f, leads: +e.target.value }))} /></div>
-              <div><label className="text-sm font-medium mb-1 block">Revenue (₹)</label><Input type="number" value={formData.revenue || ''} onChange={e => setFormData(f => ({ ...f, revenue: +e.target.value }))} /></div>
-              <div><label className="text-sm font-medium mb-1 block">ROAS</label><Input type="number" step="0.1" value={formData.roas || ''} onChange={e => setFormData(f => ({ ...f, roas: +e.target.value }))} /></div>
+              <div><label className="text-[14px] font-semibold mb-1 block">Spend (₹) *</label><Input type="number" value={formData.spend || ''} onChange={e => setFormData(f => ({ ...f, spend: +e.target.value }))} /></div>
+              <div><label className="text-[14px] font-semibold mb-1 block">Leads</label><Input type="number" value={formData.leads || ''} onChange={e => setFormData(f => ({ ...f, leads: +e.target.value }))} /></div>
+              <div><label className="text-[14px] font-semibold mb-1 block">Revenue (₹)</label><Input type="number" value={formData.revenue || ''} onChange={e => setFormData(f => ({ ...f, revenue: +e.target.value }))} /></div>
+              <div><label className="text-[14px] font-semibold mb-1 block">ROAS</label><Input type="number" step="0.1" value={formData.roas || ''} onChange={e => setFormData(f => ({ ...f, roas: +e.target.value }))} /></div>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div><label className="text-sm font-medium mb-1 block">Year</label><Input value="2026" readOnly /></div>
+              <div><label className="text-[14px] font-semibold mb-1 block">Year</label><Input value="2026" readOnly /></div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Month</label>
+                <label className="text-[14px] font-semibold mb-1 block">Month</label>
                 <Select value={formData.date || 'March'} onValueChange={v => setFormData(f => ({ ...f, date: v }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{['January','February','March','April','May','June','July','August','September','October','November','December'].map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
@@ -263,7 +263,7 @@ const PerformanceEntryPage = () => {
       <Dialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Confirm Delete</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">Are you sure you want to delete this entry?</p>
+          <p className="text-[15px] text-muted-foreground">Are you sure you want to delete this entry?</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
             <Button variant="destructive" onClick={() => deleteEntry(deleteConfirm!)}>Delete</Button>
