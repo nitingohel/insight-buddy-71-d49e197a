@@ -162,12 +162,11 @@ const Users = () => {
   const sendInvite = async () => {
     if (!inviteEmail.trim()) return;
     setInviteSending(true);
-    const invite = addInvite(inviteEmail.trim());
+    const invite = addInvite(inviteEmail.trim(), inviteRole);
     const link = generateSignupLink(invite.email, invite.token);
     setInviteLink(link);
     setLinkCopied(false);
 
-    // Try sending real email
     const result = await sendInviteEmail(invite.email, link);
     setInviteMethod(result.method);
     setInviteSending(false);
