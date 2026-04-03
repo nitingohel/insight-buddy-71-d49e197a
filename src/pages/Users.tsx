@@ -371,23 +371,31 @@ const Users = () => {
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: "Total Users", value: stats.total, icon: UsersIcon, color: "bg-blue-500/10 text-blue-600" },
-          { label: "Active", value: stats.active, icon: UserCheck, color: "bg-emerald-500/10 text-emerald-600" },
-          { label: "Inactive", value: stats.inactive, icon: UserX, color: "bg-red-500/10 text-red-600" },
-          { label: "Pending", value: stats.pending, icon: Clock, color: "bg-amber-500/10 text-amber-600" },
-        ].map((s, i) => (
-          <Card key={i} className="shadow-md">
+      {/* KPI Cards - Role-based */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <Card className="shadow-md">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-2xl font-display font-bold">{userList.length}</p>
+                <p className="text-xs font-semibold text-muted-foreground">Total Users</p>
+              </div>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-blue-500/10 text-blue-600">
+                <UsersIcon className="w-5 h-5" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        {roles.map(r => (
+          <Card key={r.id} className="shadow-md">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-2xl font-display font-bold">{s.value}</p>
-                  <p className="text-xs font-semibold text-muted-foreground">{s.label}</p>
+                  <p className="text-2xl font-display font-bold">{roleStats[r.name] || 0}</p>
+                  <p className="text-xs font-semibold text-muted-foreground">{r.name}</p>
                 </div>
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${s.color}`}>
-                  <s.icon className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-primary/10 text-primary">
+                  <Shield className="w-5 h-5" />
                 </div>
               </div>
             </CardContent>
