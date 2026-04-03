@@ -83,8 +83,8 @@ const Users = () => {
   const [linkCopied, setLinkCopied] = useState(false);
   const [editError, setEditError] = useState("");
 
-  // Sync signups from localStorage into user list
-  useState(() => {
+  // Sync signups from localStorage into user list on mount
+  useEffect(() => {
     const signups = getSignups();
     const signupUsers = signups.map(signupToUser);
     const existingEmails = new Set(allUsers.map(u => u.email.toLowerCase()));
@@ -96,7 +96,7 @@ const Users = () => {
         return toAdd.length > 0 ? [...prev, ...toAdd] : prev;
       });
     }
-  });
+  }, []);
 
   const [formData, setFormData] = useState({
     name: "", email: "", phone: "",
