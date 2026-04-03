@@ -168,20 +168,14 @@ const Users = () => {
 
   const saveUser = () => {
     if (editUser) {
-      setUserList(prev => prev.map(u => u.id === editUser.id ? {
-        ...u, name: formData.name, email: formData.email, role: formData.role, phone: formData.phone,
-        avatar: getInitials(formData.name),
-      } : u));
-      // Persist role changes to localStorage
-      const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
-      statusUpdates[`${formData.email.toLowerCase()}_role`] = formData.role;
-      localStorage.setItem('pms_user_status', JSON.stringify(statusUpdates));
+      // Update role in Zustand store for registered users
+      updateUserRole(formData.email, formData.role);
     }
     setShowEditDialog(false);
     setEditError("");
   };
 
-  const deleteUser = (id: string) => { setUserList(prev => prev.filter(u => u.id !== id)); setDeleteConfirm(null); };
+  const deleteUser = (id: string) => { setDeleteConfirm(null); };
 
   const exportCSV = () => {
     const csv = ["Name,Email,Role,Projects,Status,Last Login,Phone",
