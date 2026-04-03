@@ -480,11 +480,6 @@ const Users = () => {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-sm font-semibold">{u.projects}</TableCell>
-                    <TableCell>
-                      <Badge className={`text-[10px] border-0 font-bold ${STATUS_COLORS[u.status] || ''}`}>
-                        {u.status}
-                      </Badge>
-                    </TableCell>
                     <TableCell className="text-xs text-muted-foreground">{u.lastLogin}</TableCell>
                     <TableCell>
                       <div className="flex gap-1">
