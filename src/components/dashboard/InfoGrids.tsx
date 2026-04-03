@@ -83,7 +83,7 @@ const InfoGrids = () => {
                 dataKey="value"
                 paddingAngle={2}
                 label={({ value }) => `${value}%`}
-                labelLine={{ strokeWidth: 1 }}
+                labelLine={{ strokeWidth: 0 }}
               >
                 {chartData.platformSpendShare.map((_, i) => (
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
