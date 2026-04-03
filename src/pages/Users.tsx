@@ -418,7 +418,6 @@ const Users = () => {
                 <SelectContent>
                   <SelectItem value="all">All</SelectItem>
                   <SelectItem value="role">Role</SelectItem>
-                  <SelectItem value="status">Status</SelectItem>
                 </SelectContent>
               </Select>
             </div>
