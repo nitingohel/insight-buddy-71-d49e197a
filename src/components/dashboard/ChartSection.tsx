@@ -56,7 +56,7 @@ const ChartSection = () => {
         <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <h3 className="text-lg font-display font-bold">Performance Overview</h3>
           <div className="flex items-center gap-3">
-            <Select value={dateFilter} onValueChange={v => setDateFilter(v as DateFilter)}>
+            {/* <Select value={dateFilter} onValueChange={v => setDateFilter(v as DateFilter)}>
               <SelectTrigger className="w-[180px] h-9 text-xs">
                 <Calendar className="w-3.5 h-3.5 mr-1.5" />
                 <SelectValue />
@@ -66,7 +66,7 @@ const ChartSection = () => {
                   <SelectItem key={f.key} value={f.key}>{f.label}</SelectItem>
                 ))}
               </SelectContent>
-            </Select>
+            </Select> */}
             {dateFilter === 'custom' && (
               <Popover>
                 <PopoverTrigger asChild>
