@@ -107,7 +107,7 @@ const Users = () => {
 
   const [formData, setFormData] = useState({
     name: "", email: "", phone: "",
-    role: "User", status: "Pending" as "Active" | "Inactive" | "Pending",
+    role: "User",
   });
 
   const filterOptions: Record<string, string[]> = {
