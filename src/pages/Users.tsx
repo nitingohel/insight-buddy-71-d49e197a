@@ -112,7 +112,6 @@ const Users = () => {
 
   const filterOptions: Record<string, string[]> = {
     role: [...new Set(userList.map(u => u.role))],
-    status: ["Active", "Inactive", "Pending"],
   };
 
   const toggleFilter = (val: string) => {
