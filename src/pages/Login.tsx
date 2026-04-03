@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +10,7 @@ import { useUserStore } from '@/store/userStore';
 import { users as mockUsers } from '@/data/mockData';
 
 const Login = () => {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('super-admin@adtorise.com');
   const [password, setPassword] = useState('admin123');
   const [showPw, setShowPw] = useState(false);
@@ -36,7 +38,10 @@ const Login = () => {
     const success = login(email, password);
     if (!success) {
       setError('Login failed. Please try again.');
+      return;
     }
+
+    navigate('/dashboard', { replace: true });
   };
 
   return (
