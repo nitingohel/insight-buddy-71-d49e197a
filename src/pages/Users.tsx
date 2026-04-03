@@ -617,7 +617,6 @@ const Users = () => {
               <p className="text-xs text-muted-foreground">
                 The user will sign up with the <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[inviteRole] || ''}`}>{inviteRole}</Badge> role and get immediate access.
               </p>
-              </p>
               <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Done</Button>
             </div>
           )}
