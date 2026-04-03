@@ -76,6 +76,7 @@ const Users = () => {
   const [metricsFilter, setMetricsFilter] = useState("all");
   const { proxyLogin } = useAuth();
   const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState("User");
   const [inviteSent, setInviteSent] = useState(false);
   const [inviteLink, setInviteLink] = useState("");
   const [linkCopied, setLinkCopied] = useState(false);
