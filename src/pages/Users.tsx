@@ -519,10 +519,7 @@ const Users = () => {
                       <p className="text-xs text-muted-foreground">{u.email}</p>
                     </div>
                   </div>
-                  <Badge className={`text-[10px] border-0 font-bold ${STATUS_COLORS[u.status]}`}>{u.status}</Badge>
-                </div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
-                  <Badge className={`text-[10px] border-0 ${ROLE_BADGE_COLORS[u.role] || ''}`}>{u.role}</Badge>
+                  <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[u.role] || ''}`}>{u.role}</Badge>
                   <span className="font-semibold">{u.projects} projects</span>
                 </div>
                 <div className="flex gap-1">
