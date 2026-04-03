@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Moon, Sun, Eye, EyeOff, ShieldAlert, Clock } from 'lucide-react';
 import { users as mockUsers } from '@/data/mockData';
+import { getSignupByEmail, verifyPassword, getSignups, signupToUser } from '@/services/inviteStore';
 
 const Login = () => {
   const [email, setEmail] = useState('super-admin@adtorise.com');
@@ -20,7 +21,7 @@ const Login = () => {
     e.preventDefault();
     if (!email || !password) { setError('Please fill in all fields'); setErrorType('general'); return; }
 
-    // Check user status before allowing login
+    // Check mock users first
     const user = mockUsers.find(u => u.email === email);
     if (user) {
       if (user.status === 'Inactive') {
@@ -33,13 +34,66 @@ const Login = () => {
         setErrorType('pending');
         return;
       }
+      const success = login(email, password);
+      if (!success) { setError('Invalid credentials'); setErrorType('general'); }
+      return;
     }
 
-    const success = login(email, password);
-    if (!success) {
-      setError('Invalid credentials');
-      setErrorType('general');
+    // Check signup users from localStorage
+    const signupUser = getSignupByEmail(email);
+    if (signupUser) {
+      // Find the user in the "all users" list (admin may have changed status)
+      const allSignupUsers = getSignups().map(signupToUser);
+      const su = allSignupUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+      
+      // Check password
+      if (!verifyPassword(email, password)) {
+        setError('Invalid password. Please try again.');
+        setErrorType('general');
+        return;
+      }
+
+      // For signup users, check if admin has activated them
+      // We check localStorage for status updates
+      const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
+      const currentStatus = statusUpdates[email.toLowerCase()] || 'Pending';
+      
+      if (currentStatus === 'Inactive') {
+        setError('Your account has been deactivated. Please contact admin for assistance.');
+        setErrorType('inactive');
+        return;
+      }
+      if (currentStatus === 'Pending') {
+        setError('Your account is pending admin approval. Please wait for activation.');
+        setErrorType('pending');
+        return;
+      }
+
+      // Active - allow login
+      // Push to mockUsers so auth service can find them
+      if (!mockUsers.find(u => u.email === email)) {
+        const role = statusUpdates[`${email.toLowerCase()}_role`] || 'User';
+        mockUsers.push({
+          id: signupUser.id,
+          name: signupUser.fullName,
+          email: signupUser.email,
+          role,
+          avatar: '',
+          projects: 0,
+          status: 'Active',
+          lastLogin: new Date().toLocaleString(),
+          phone: signupUser.mobile,
+          department: '',
+        });
+      }
+      const success = login(email, password);
+      if (!success) { setError('Login failed. Please try again.'); setErrorType('general'); }
+      return;
     }
+
+    // Demo fallback for mock users
+    const success = login(email, password);
+    if (!success) { setError('Invalid credentials'); setErrorType('general'); }
   };
 
   return (

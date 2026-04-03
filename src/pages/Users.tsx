@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,8 @@ import SwitchUserDropdown from "@/components/shared/SwitchUserDropdown";
 import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
 import AdvancedPagination from "@/components/shared/AdvancedPagination";
+import { addInvite, getSignups, signupToUser, generateSignupLink } from "@/services/inviteStore";
+import { Copy, CheckCheck } from "lucide-react";
 import GlassTabs from "@/components/shared/GlassTabs";
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 
@@ -77,7 +79,24 @@ const Users = () => {
   const { proxyLogin } = useAuth();
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteSent, setInviteSent] = useState(false);
+  const [inviteLink, setInviteLink] = useState("");
+  const [linkCopied, setLinkCopied] = useState(false);
   const [editError, setEditError] = useState("");
+
+  // Sync signups from localStorage into user list on mount
+  useEffect(() => {
+    const signups = getSignups();
+    const signupUsers = signups.map(signupToUser);
+    const existingEmails = new Set(allUsers.map(u => u.email.toLowerCase()));
+    const newUsers = signupUsers.filter(u => !existingEmails.has(u.email.toLowerCase()));
+    if (newUsers.length > 0) {
+      setUserList(prev => {
+        const prevEmails = new Set(prev.map(u => u.email.toLowerCase()));
+        const toAdd = newUsers.filter(u => !prevEmails.has(u.email.toLowerCase()));
+        return toAdd.length > 0 ? [...prev, ...toAdd] : prev;
+      });
+    }
+  }, []);
 
   const [formData, setFormData] = useState({
     name: "", email: "", phone: "",
@@ -133,13 +152,33 @@ const Users = () => {
 
   const sendInvite = () => {
     if (!inviteEmail.trim()) return;
-    // Simulate sending invite email with signup link
+    const invite = addInvite(inviteEmail.trim());
+    const link = generateSignupLink(inviteEmail.trim());
+    setInviteLink(link);
+    setLinkCopied(false);
     setInviteSent(true);
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(inviteLink);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      // Fallback
+      const el = document.createElement('textarea');
+      el.value = inviteLink;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    }
   };
 
   const saveUser = () => {
     if (editUser) {
-      // Validation: can't activate without assigning a proper role
       if (formData.status === "Active" && formData.role === "User") {
         setEditError("Please assign a proper role before activating the user.");
         return;
@@ -148,6 +187,11 @@ const Users = () => {
         ...u, name: formData.name, email: formData.email, role: formData.role, status: formData.status, phone: formData.phone,
         avatar: getInitials(formData.name),
       } : u));
+      // Persist status + role changes to localStorage for login checks
+      const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
+      statusUpdates[formData.email.toLowerCase()] = formData.status;
+      statusUpdates[`${formData.email.toLowerCase()}_role`] = formData.role;
+      localStorage.setItem('pms_user_status', JSON.stringify(statusUpdates));
     }
     setShowEditDialog(false);
     setEditError("");
@@ -518,12 +562,26 @@ const Users = () => {
                 <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
               </div>
               <div>
-                <p className="font-bold text-foreground">Invitation Sent!</p>
+                <p className="font-bold text-foreground">Invitation Created!</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Signup link has been sent to <span className="font-semibold text-foreground">{inviteEmail}</span>
+                  Share this signup link with <span className="font-semibold text-foreground">{inviteEmail}</span>
                 </p>
               </div>
-              <p className="text-xs text-muted-foreground">The user will appear in your list with "Pending" status after they complete signup.</p>
+              {/* Copyable signup link */}
+              <div className="bg-muted rounded-lg p-3 text-left">
+                <label className="text-xs font-bold text-muted-foreground block mb-1">Signup Link</label>
+                <div className="flex items-center gap-2">
+                  <code className="text-xs bg-background px-2 py-1.5 rounded border flex-1 break-all select-all">
+                    {inviteLink}
+                  </code>
+                  <Button size="sm" variant="outline" onClick={copyLink} className="shrink-0">
+                    {linkCopied ? <CheckCheck className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                  </Button>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                The user will open this link, fill their details, and appear in your list with <Badge className="bg-amber-100 text-amber-700 text-[10px]">Pending</Badge> status.
+              </p>
               <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Done</Button>
             </div>
           )}
