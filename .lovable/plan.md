@@ -1,31 +1,39 @@
 
-## Phase 1: Permission-Based UI & Switch Account (Items 1, 2, 9)
-- Fix sidebar tab visibility based on granular role permissions
-- Hide/show CRUD buttons (Edit, Delete, Create) per module per role
-- Ensure proxy/switch account instantly re-renders sidebar, pages, and action buttons
-- Enforce permissions at logic level (prevent unauthorized actions)
+# Comprehensive UI & Data Overhaul
 
-## Phase 2: API Layer & Dynamic Data (Items 4, 5, 6)
-- Create `src/services/api/` with structured mock API layer (async, Promise-based)
-- Standard response format `{ success, message, data, error }`
-- Replace direct mock data imports with API service calls
-- Add loading states, error handling, empty states across all pages
-- Create `src/docs/api-contracts.md` with endpoint documentation
+## Phase 1: Foundation & Design System
+- Update global styles: bolder fonts, proper shadows, professional spacing
+- Badge color system (role-based, status-based colors)
+- Responsive checks across all screens
 
-## Phase 3: Component Refactoring (Items 3, 8)
-- Extract reusable components: ActionButton, DataTable, StatCard, ChartCard, ConfirmModal
-- Clean separation of UI, logic, and data layers
-- Scalable folder structure with barrel exports
+## Phase 2: Dashboard Revamp
+- KPI Cards: Active Projects, Total Spend, Total Revenue, Avg CPL, Avg ROAS, Total Leads
+- Chart: Single performance graph with date filters (7 days, last month, 6 months, quarterly, custom)
+- Remove tabs (team/platform/project reports), hide quarterly team lead button
+- Grid boxes: Top Spenders, Platform Spend Split, System Alerts
 
-## Phase 4: Responsive Design & Animations (Item 7)
-- Make sidebar collapsible/drawer on mobile
-- Responsive tables (horizontal scroll or card view)
-- Adaptive layouts for all pages
-- Framer-motion page transitions, button interactions, modal animations
+## Phase 3: Users Management
+- KPI Cards: Total, Active, Inactive, Pending users
+- User list with avatar (image or initials with random colors), name, email, role badge, projects, status, last login, actions
+- Create user flow: send signup email invite → user signs up → admin approval → role assignment → activation email
+- Export functionality
 
-## Phase 5: Dynamic HTML Report (Item 11)
-- Build a printable/exportable report page
-- Header with branding, KPI cards, platform breakdown, charts, tables
-- All content driven by mock data (dates, titles, metrics)
+## Phase 4: Roles & Permissions
+- 5 roles: Super Admin, Admin, Manager, Client, User
+- Grid box layout showing each role with permission badges (Full/View/None)
+- Super Admin: no edit/delete buttons, full access badges
+- Others: edit/delete buttons, granular permission display
+- Permission list as specified
 
-**Recommendation:** Start with Phase 1 since it directly impacts current UX and is foundational for everything else.
+## Phase 5: Platforms
+- Grid layout (2x2 cards)
+- Each card: icon, name, description, connected status, project count, Spend MTD, Avg ROAS
+- Buttons: View Connected Projects, Connect/Disconnect, Edit
+- Filters: Connected/Disconnected/All, search bar
+- Create: name, description, status, icon upload
+
+## Phase 6: Projects
+- KPI Cards: Total, Active, On Hold, Budget Warning
+- Searchbar, filter by (status, type, manager, country, client), sort by (name, budget, status, created)
+- Table: project name, client, type, platform(s), manager, budget, spent%, status, created, actions
+- Create/Edit form: name, type, description, client dropdown, Assign Users & Platforms (multiple rows with +/- buttons), Platforms & Account IDs (multiple with account IDs), country, status, WhatsApp Lead checkbox

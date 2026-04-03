@@ -1,97 +1,97 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { FolderKanban, Globe2, TrendingUp, UserCheck, Users, Wallet } from "lucide-react";
-import { platforms, projectChartData, projects, users } from "@/data/mockData";
+import { FolderKanban, TrendingUp, Wallet, Target, BarChart3, Users } from "lucide-react";
+import { projects } from "@/data/mockData";
+import { useMemo } from "react";
 
-const formatAmount = (valueInLakhs: number) => {
-  if (valueInLakhs >= 100) return `₹${(valueInLakhs / 100).toFixed(2)}Cr`;
-  return `₹${valueInLakhs.toFixed(1)}L`;
+const parseSpend = (s: string) => {
+  const num = parseFloat(s.replace(/[₹L,]/g, ""));
+  return isNaN(num) ? 0 : num;
 };
 
 const KpiCards = () => {
-  const totalUsers = users.length;
-  const activeUsers = users.filter((user) => user.status === "Active").length;
-  const pendingUsers = users.filter((user) => user.status === "Pending").length;
-  const connectedPlatforms = platforms.filter((platform) => platform.status === "Connected").length;
-  const expiringPlatforms = platforms.filter((platform) => platform.status === "Expiring").length;
-  const liveProjects = projects.filter(
-    (project) => project.status === "Active" || project.status === "Budget Warning",
-  ).length;
-  const budgetAlerts = projects.filter((project) => project.status === "Budget Warning").length;
+  const kpis = useMemo(() => {
+    const activeProjects = projects.filter(p => p.status === "Active" || p.status === "Budget Warning").length;
+    const totalSpend = projects.reduce((sum, p) => sum + parseSpend(p.spend), 0);
+    const totalRevenue = projects.reduce((sum, p) => sum + parseSpend(p.revenue), 0);
+    const totalLeads = projects.reduce((sum, p) => sum + p.leads, 0);
+    const validCPL = projects.filter(p => parseFloat(p.cpl.replace("₹", "")) > 0);
+    const avgCPL = validCPL.length > 0
+      ? validCPL.reduce((sum, p) => sum + parseFloat(p.cpl.replace("₹", "")), 0) / validCPL.length
+      : 0;
+    const validROAS = projects.filter(p => parseFloat(p.roas) > 0);
+    const avgROAS = validROAS.length > 0
+      ? validROAS.reduce((sum, p) => sum + parseFloat(p.roas), 0) / validROAS.length
+      : 0;
 
-  const latestIndex = projectChartData.performanceTrend.length - 1;
-  const latestPerformance = projectChartData.performanceTrend[latestIndex];
-  const previousPerformance = projectChartData.performanceTrend[Math.max(0, latestIndex - 1)];
+    return { activeProjects, totalSpend, totalRevenue, totalLeads, avgCPL, avgROAS };
+  }, []);
 
-  const spendChange = previousPerformance.spend
-    ? ((latestPerformance.spend - previousPerformance.spend) / previousPerformance.spend) * 100
-    : 0;
-  const revenueChange = previousPerformance.revenue
-    ? ((latestPerformance.revenue - previousPerformance.revenue) / previousPerformance.revenue) * 100
-    : 0;
+  const formatAmount = (v: number) => {
+    if (v >= 100) return `₹${(v / 100).toFixed(1)}Cr`;
+    return `₹${v.toFixed(1)}L`;
+  };
 
   const cards = [
     {
-      label: "Team Members",
-      value: totalUsers.toString(),
-      icon: Users,
-      subtitle: `${new Set(users.map((user) => user.department)).size} active departments`,
-      tone: "text-muted-foreground",
-    },
-    {
-      label: "Active Users",
-      value: activeUsers.toString(),
-      icon: UserCheck,
-      subtitle: `${pendingUsers} pending activation`,
-      tone: "text-primary",
-    },
-    {
-      label: "Connected Platforms",
-      value: connectedPlatforms.toString(),
-      icon: Globe2,
-      subtitle: `${expiringPlatforms} expiring connection`,
-      tone: "text-muted-foreground",
-    },
-    {
-      label: "Live Projects",
-      value: liveProjects.toString(),
+      label: "Active Projects",
+      value: kpis.activeProjects.toString(),
       icon: FolderKanban,
-      subtitle: `${budgetAlerts} budget alerts`,
-      tone: "text-primary",
+      subtitle: `${projects.length} total projects`,
+      color: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
     },
     {
-      label: "Current Month Spend",
-      value: formatAmount(latestPerformance.spend),
+      label: "Total Spend",
+      value: formatAmount(kpis.totalSpend),
       icon: Wallet,
-      subtitle: `${spendChange >= 0 ? "+" : ""}${spendChange.toFixed(1)}% vs ${previousPerformance.month}`,
-      tone: spendChange >= 0 ? "text-success" : "text-destructive",
+      subtitle: "Across all projects",
+      color: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
     },
     {
-      label: "Current Month Revenue",
-      value: formatAmount(latestPerformance.revenue),
+      label: "Total Revenue",
+      value: formatAmount(kpis.totalRevenue),
       icon: TrendingUp,
-      subtitle: `${revenueChange >= 0 ? "+" : ""}${revenueChange.toFixed(1)}% vs ${previousPerformance.month}`,
-      tone: revenueChange >= 0 ? "text-success" : "text-destructive",
+      subtitle: "Generated revenue",
+      color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    },
+    {
+      label: "Average CPL",
+      value: `₹${Math.round(kpis.avgCPL)}`,
+      icon: Target,
+      subtitle: "Cost per lead",
+      color: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
+    },
+    {
+      label: "Average ROAS",
+      value: `${kpis.avgROAS.toFixed(1)}x`,
+      icon: BarChart3,
+      subtitle: "Return on ad spend",
+      color: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400",
+    },
+    {
+      label: "Total Leads",
+      value: kpis.totalLeads.toLocaleString("en-IN"),
+      icon: Users,
+      subtitle: "All conversions",
+      color: "bg-pink-500/10 text-pink-600 dark:text-pink-400",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
       {cards.map((card) => (
         <Card
           key={card.label}
-          className="border-border/50 bg-card/80 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+          className="border-border/50 bg-card shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
         >
           <CardContent className="p-5">
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">{card.label}</p>
-                <p className="mt-2 text-3xl font-display font-bold text-foreground">{card.value}</p>
-              </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <div className="mb-3 flex items-start justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{card.label}</p>
+              <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${card.color}`}>
                 <card.icon className="h-5 w-5" />
               </div>
             </div>
-            <p className={`text-xs font-medium ${card.tone}`}>{card.subtitle}</p>
+            <p className="text-2xl font-display font-bold text-foreground">{card.value}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{card.subtitle}</p>
           </CardContent>
         </Card>
       ))}

@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Checkbox } from "@/components/ui/checkbox";
 import { users as allUsers, platforms, roles, projects, chartData } from "@/data/mockData";
 import { useAuth } from "@/contexts/AuthContext";
-import { Search, Plus, Download, Edit, Trash2, Eye, ArrowLeft, TrendingUp, FolderKanban } from "lucide-react";
+import { Search, Plus, Download, Edit, Trash2, Eye, TrendingUp, FolderKanban, Users as UsersIcon, UserCheck, UserX, Clock } from "lucide-react";
 import SwitchUserDropdown from "@/components/shared/SwitchUserDropdown";
 import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
@@ -17,35 +17,47 @@ import AdvancedPagination from "@/components/shared/AdvancedPagination";
 import GlassTabs from "@/components/shared/GlassTabs";
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 
-const ALL_PERMISSIONS = [
-  "View_dashboard",
-  "View_users",
-  "Create_users",
-  "Edit_users",
-  "View_roles",
-  "Create_roles",
-  "Edit_roles",
-  "View_projects",
-  "Create_projects",
-  "Edit_projects",
-  "Delete_projects",
-  "View_platforms",
-  "View_performance_entries",
-  "Create_performance_entries",
-  "Edit_performance_entries",
-  "Delete_performance_entries",
-  "Team_spend",
-  "Spend_chart",
-  "Spend_chart_report",
-  "Platform_spend_report",
-  "Monthly_spend",
-  "Quarterly_spend_report",
-  "Project_spend_report",
-  "Export_performance_entries",
-  "Import_performance_entries",
-  "Team_spend_report",
-  "View_reports",
+const AVATAR_COLORS = [
+  { bg: 'bg-blue-600', text: 'text-white' },
+  { bg: 'bg-emerald-600', text: 'text-white' },
+  { bg: 'bg-purple-600', text: 'text-white' },
+  { bg: 'bg-orange-600', text: 'text-white' },
+  { bg: 'bg-pink-600', text: 'text-white' },
+  { bg: 'bg-cyan-600', text: 'text-white' },
+  { bg: 'bg-red-600', text: 'text-white' },
+  { bg: 'bg-indigo-600', text: 'text-white' },
+  { bg: 'bg-teal-600', text: 'text-white' },
+  { bg: 'bg-amber-600', text: 'text-white' },
 ];
+
+const ROLE_BADGE_COLORS: Record<string, string> = {
+  'Super Admin': 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+  'Admin': 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
+  'Account Manager': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+  'Media Buyer': 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+  'Data Analyst': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
+  'Manager': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300',
+  'Client': 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
+  'User': 'bg-gray-100 text-gray-600 dark:bg-gray-800/50 dark:text-gray-300',
+};
+
+const STATUS_COLORS: Record<string, string> = {
+  Active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+  Inactive: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+  Pending: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+};
+
+const getAvatarColor = (name: string) => {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+};
+
+const getInitials = (name: string) => {
+  const parts = name.split(' ').filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  return name.slice(0, 2).toUpperCase();
+};
 
 const Users = () => {
   const [userList, setUserList] = useState(allUsers);
@@ -64,34 +76,27 @@ const Users = () => {
   const { proxyLogin } = useAuth();
 
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-    phone: "",
-    role: "Media Buyer",
-    status: "Active" as "Active" | "Inactive" | "Pending",
+    name: "", email: "", password: "", confirmPassword: "", phone: "",
+    role: "Media Buyer", status: "Active" as "Active" | "Inactive" | "Pending",
   });
 
   const filterOptions: Record<string, string[]> = {
-    role: ["Super Admin", "Account Manager", "Media Buyer", "Data Analyst"],
+    role: [...new Set(userList.map(u => u.role))],
     status: ["Active", "Inactive", "Pending"],
-    platform: platforms.map((p) => p.name),
   };
 
   const toggleFilter = (val: string) => {
-    setSelectedFilters((prev) => (prev.includes(val) ? prev.filter((f) => f !== val) : [...prev, val]));
+    setSelectedFilters(prev => prev.includes(val) ? prev.filter(f => f !== val) : [...prev, val]);
     setPage(1);
   };
 
-  let filtered = useMemo(() => {
-    let list = userList.filter(
-      (u) =>
-        u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase()),
+  const filtered = useMemo(() => {
+    let list = userList.filter(u =>
+      u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase())
     );
     if (filterBy !== "all" && selectedFilters.length > 0) {
-      if (filterBy === "role") list = list.filter((u) => selectedFilters.includes(u.role));
-      if (filterBy === "status") list = list.filter((u) => selectedFilters.includes(u.status));
+      if (filterBy === "role") list = list.filter(u => selectedFilters.includes(u.role));
+      if (filterBy === "status") list = list.filter(u => selectedFilters.includes(u.status));
     }
     return [...list].sort((a, b) => {
       if (sortBy === "name") return a.name.localeCompare(b.name);
@@ -105,125 +110,60 @@ const Users = () => {
   const paginated = filtered.slice((page - 1) * perPage, page * perPage);
   const stats = {
     total: userList.length,
-    active: userList.filter((u) => u.status === "Active").length,
-    inactive: userList.filter((u) => u.status === "Inactive").length,
-    pending: userList.filter((u) => u.status === "Pending").length,
+    active: userList.filter(u => u.status === "Active").length,
+    inactive: userList.filter(u => u.status === "Inactive").length,
+    pending: userList.filter(u => u.status === "Pending").length,
   };
 
   const openCreate = () => {
     setEditUser(null);
-    setFormData({
-      name: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-      phone: "",
-      role: "Media Buyer",
-      status: "Active",
-    });
+    setFormData({ name: "", email: "", password: "", confirmPassword: "", phone: "", role: "Media Buyer", status: "Pending" });
     setShowDialog(true);
   };
   const openEdit = (u: User) => {
     setEditUser(u);
-    setFormData({
-      name: u.name,
-      email: u.email,
-      password: "",
-      confirmPassword: "",
-      phone: u.phone || "",
-      role: u.role,
-      status: u.status,
-    });
+    setFormData({ name: u.name, email: u.email, password: "", confirmPassword: "", phone: u.phone || "", role: u.role, status: u.status });
     setShowDialog(true);
   };
 
   const saveUser = () => {
     if (editUser) {
-      setUserList((prev) =>
-        prev.map((u) =>
-          u.id === editUser.id
-            ? {
-                ...u,
-                name: formData.name,
-                email: formData.email,
-                role: formData.role,
-                status: formData.status,
-                phone: formData.phone,
-              }
-            : u,
-        ),
-      );
+      setUserList(prev => prev.map(u => u.id === editUser.id ? {
+        ...u, name: formData.name, email: formData.email, role: formData.role, status: formData.status, phone: formData.phone,
+        avatar: getInitials(formData.name),
+      } : u));
     } else {
       const newUser: User = {
-        id: String(Date.now()),
-        name: formData.name,
-        email: formData.email,
-        role: formData.role,
-        status: formData.status,
-        avatar: formData.name
-          .split(" ")
-          .map((n) => n[0])
-          .join("")
-          .toUpperCase()
-          .slice(0, 2),
-        projects: 0,
-        lastLogin: "Never",
-        phone: formData.phone,
-        department: "",
+        id: String(Date.now()), name: formData.name, email: formData.email, role: formData.role,
+        status: formData.status, avatar: getInitials(formData.name), projects: 0, lastLogin: "Never", phone: formData.phone, department: "",
       };
-      setUserList((prev) => [...prev, newUser]);
+      setUserList(prev => [...prev, newUser]);
     }
     setShowDialog(false);
   };
 
-  const deleteUser = (id: string) => {
-    setUserList((prev) => prev.filter((u) => u.id !== id));
-    setDeleteConfirm(null);
-  };
+  const deleteUser = (id: string) => { setUserList(prev => prev.filter(u => u.id !== id)); setDeleteConfirm(null); };
 
   const exportCSV = () => {
-    const csv = [
-      "Name,Email,Role,Projects,Status,Last Login,Phone",
-      ...filtered.map(
-        (u) => `${u.name},${u.email},${u.role},${u.projects},${u.status},${u.lastLogin},${u.phone || ""}`,
-      ),
+    const csv = ["Name,Email,Role,Projects,Status,Last Login,Phone",
+      ...filtered.map(u => `${u.name},${u.email},${u.role},${u.projects},${u.status},${u.lastLogin},${u.phone || ""}`)
     ].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "users.csv";
-    a.click();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "users.csv"; a.click();
   };
 
-  const openProxy = (u: User) => {
-    setProxyView(u);
-    setProxyTab("report");
-  };
+  const openProxy = (u: User) => { setProxyView(u); setProxyTab("report"); };
 
-  // Proxy user data
   const proxyUserProjects = useMemo(() => {
     if (!proxyView) return [];
-    return projects.filter((p) => p.manager === proxyView.name);
+    return projects.filter(p => p.manager === proxyView.name);
   }, [proxyView]);
 
   const proxyUserChartData = useMemo(() => {
     if (!proxyView) return [];
-    const userData = chartData.userMonthlySpend.find((u) => u.name === proxyView.name);
+    const userData = chartData.userMonthlySpend.find(u => u.name === proxyView.name);
     if (!userData) return chartData.performanceTrend;
-    const months = [
-      "Apr 2025",
-      "May 2025",
-      "Jun 2025",
-      "Jul 2025",
-      "Aug 2025",
-      "Sep 2025",
-      "Oct 2025",
-      "Nov 2025",
-      "Dec 2025",
-      "Jan 2026",
-      "Feb 2026",
-      "Mar 2026",
-    ];
+    const months = ["Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026"];
     const keys = ["apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec", "jan", "feb", "mar"] as const;
     return months.map((month, i) => {
       const spend = (userData as any)[keys[i]] * 100000;
@@ -235,23 +175,17 @@ const Users = () => {
   if (proxyView) {
     return (
       <div className="space-y-6 animate-fade-in">
-        {/* Switch User Bar */}
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h1 className="text-2xl font-display font-bold">Dashboard</h1>
-            <p className="text-sm text-muted-foreground">Welcome back, {proxyView.name}!</p>
+            <p className="text-sm text-muted-foreground">Welcome back, <span className="font-semibold text-foreground">{proxyView.name}</span>!</p>
           </div>
           <SwitchUserDropdown
             currentProxyUser={proxyView}
-            onSwitchUser={(u) => {
-              setProxyView(u);
-              setProxyTab("report");
-            }}
+            onSwitchUser={u => { setProxyView(u); setProxyTab("report"); }}
             onBackToAdmin={() => setProxyView(null)}
           />
         </div>
-
-        {/* Tabs */}
         <GlassTabs
           tabs={[
             { key: "report", label: "My Report", icon: TrendingUp },
@@ -260,143 +194,57 @@ const Users = () => {
           activeTab={proxyTab}
           onChange={setProxyTab}
         />
-
         {proxyTab === "report" && (
           <div className="space-y-6">
-            {/* Metrics Filter */}
-            <Card>
+            <Card className="shadow-md">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-display font-semibold flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-primary" /> Performance Metrics Chart
+                  <h3 className="font-display font-bold flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-primary" /> Performance Metrics
                   </h3>
                   <Select value={metricsFilter} onValueChange={setMetricsFilter}>
-                    <SelectTrigger className="w-[160px]">
-                      <SelectValue />
-                    </SelectTrigger>
+                    <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Metrics</SelectItem>
                       <SelectItem value="spend">Spend</SelectItem>
                       <SelectItem value="revenue">Revenue</SelectItem>
-                      <SelectItem value="leads">Leads/Conversion</SelectItem>
-                      <SelectItem value="roas">ROAS</SelectItem>
-                      <SelectItem value="cpa">CPA</SelectItem>
+                      <SelectItem value="leads">Leads</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <ResponsiveContainer width="100%" height={350}>
                   <ComposedChart data={proxyUserChartData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis
-                      dataKey="month"
-                      tick={{ fontSize: 11 }}
-                      stroke="hsl(var(--muted-foreground))"
-                      angle={-45}
-                      textAnchor="end"
-                      height={60}
-                    />
-                    <YAxis
-                      yAxisId="left"
-                      tick={{ fontSize: 11 }}
-                      stroke="hsl(var(--muted-foreground))"
-                      tickFormatter={(v: number) => `₹${(v / 100000).toFixed(0)}L`}
-                    />
-                    <YAxis
-                      yAxisId="right"
-                      orientation="right"
-                      tick={{ fontSize: 11 }}
-                      stroke="hsl(var(--muted-foreground))"
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        background: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: 8,
-                      }}
-                    />
+                    <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" angle={-45} textAnchor="end" height={60} />
+                    <YAxis yAxisId="left" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" tickFormatter={(v: number) => `₹${(v / 100000).toFixed(0)}L`} />
+                    <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
+                    <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
                     <Legend />
-                    {(metricsFilter === "all" || metricsFilter === "spend") && (
-                      <Line
-                        yAxisId="left"
-                        type="monotone"
-                        dataKey="spend"
-                        stroke="hsl(var(--metric-spend))"
-                        strokeWidth={2}
-                        name="Spend (₹)"
-                        dot={{ r: 3 }}
-                      />
-                    )}
-                    {(metricsFilter === "all" || metricsFilter === "revenue") && (
-                      <Area
-                        yAxisId="left"
-                        type="monotone"
-                        dataKey="revenue"
-                        fill="hsl(var(--metric-revenue) / 0.15)"
-                        stroke="hsl(var(--metric-revenue))"
-                        strokeWidth={2}
-                        name="Revenue (₹)"
-                      />
-                    )}
-                    {(metricsFilter === "all" || metricsFilter === "leads") && (
-                      <Line
-                        yAxisId="right"
-                        type="monotone"
-                        dataKey="leads"
-                        stroke="hsl(var(--metric-leads))"
-                        strokeWidth={2}
-                        name="Leads/Conversion"
-                        dot={{ r: 3 }}
-                      />
-                    )}
-                    {(metricsFilter === "all" || metricsFilter === "roas") && (
-                      <Line
-                        yAxisId="right"
-                        type="monotone"
-                        dataKey="roas"
-                        stroke="hsl(var(--metric-roas))"
-                        strokeWidth={2}
-                        name="ROAS"
-                        dot={{ r: 3 }}
-                      />
-                    )}
-                    {(metricsFilter === "all" || metricsFilter === "cpa") && (
-                      <Line
-                        yAxisId="right"
-                        type="monotone"
-                        dataKey="cpa"
-                        stroke="hsl(var(--muted-foreground))"
-                        strokeWidth={2}
-                        strokeDasharray="5 5"
-                        name="CPA (₹)"
-                        dot={{ r: 2 }}
-                      />
-                    )}
+                    {(metricsFilter === "all" || metricsFilter === "spend") && <Line yAxisId="left" type="monotone" dataKey="spend" stroke="hsl(var(--metric-spend))" strokeWidth={2} name="Spend (₹)" dot={{ r: 3 }} />}
+                    {(metricsFilter === "all" || metricsFilter === "revenue") && <Area yAxisId="left" type="monotone" dataKey="revenue" fill="hsl(var(--metric-revenue) / 0.15)" stroke="hsl(var(--metric-revenue))" strokeWidth={2} name="Revenue (₹)" />}
+                    {(metricsFilter === "all" || metricsFilter === "leads") && <Line yAxisId="right" type="monotone" dataKey="leads" stroke="hsl(var(--metric-leads))" strokeWidth={2} name="Leads" dot={{ r: 3 }} />}
                   </ComposedChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
-
-            {/* Metrics Table - Project Level */}
-            <Card>
+            <Card className="shadow-md">
               <CardContent className="p-4">
-                <h3 className="font-display font-semibold mb-4 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-primary" /> Performance Metrics Table (Project Level)
-                </h3>
+                <h3 className="font-display font-bold mb-4">Performance Table (Project Level)</h3>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Project Name</TableHead>
-                      <TableHead className="text-right">Spend</TableHead>
-                      <TableHead className="text-right">Revenue</TableHead>
-                      <TableHead className="text-right">Leads/Conversion</TableHead>
-                      <TableHead className="text-right">ROAS</TableHead>
-                      <TableHead className="text-right">CPA</TableHead>
+                      <TableHead className="font-bold">Project</TableHead>
+                      <TableHead className="text-right font-bold">Spend</TableHead>
+                      <TableHead className="text-right font-bold">Revenue</TableHead>
+                      <TableHead className="text-right font-bold">Leads</TableHead>
+                      <TableHead className="text-right font-bold">ROAS</TableHead>
+                      <TableHead className="text-right font-bold">CPA</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {proxyUserProjects.map((p) => (
+                    {proxyUserProjects.map(p => (
                       <TableRow key={p.id}>
-                        <TableCell className="text-primary font-medium">{p.name}</TableCell>
+                        <TableCell className="font-semibold text-primary">{p.name}</TableCell>
                         <TableCell className="text-right">{p.spend}</TableCell>
                         <TableCell className="text-right">{p.revenue}</TableCell>
                         <TableCell className="text-right">{p.leads.toLocaleString()}</TableCell>
@@ -404,130 +252,33 @@ const Users = () => {
                         <TableCell className="text-right">{p.cpl}</TableCell>
                       </TableRow>
                     ))}
-                    <TableRow className="bg-muted/50 font-bold">
-                      <TableCell>TOTALS</TableCell>
-                      <TableCell className="text-right">
-                        {proxyUserProjects
-                          .reduce((a, p) => a + parseFloat(p.spend.replace(/[₹L,]/g, "")), 0)
-                          .toFixed(1)}
-                        L
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {proxyUserProjects
-                          .reduce((a, p) => a + parseFloat(p.revenue.replace(/[₹L,]/g, "")), 0)
-                          .toFixed(1)}
-                        L
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {proxyUserProjects.reduce((a, p) => a + p.leads, 0).toLocaleString()}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {(
-                          proxyUserProjects.reduce((a, p) => a + parseFloat(p.roas), 0) /
-                          (proxyUserProjects.length || 1)
-                        ).toFixed(2)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        ₹
-                        {Math.round(
-                          proxyUserProjects.reduce((a, p) => a + parseFloat(p.cpl.replace("₹", "")), 0) /
-                            (proxyUserProjects.length || 1),
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
-
-            {/* Last 12 Months */}
-            <Card>
-              <CardContent className="p-4 overflow-x-auto">
-                <h3 className="font-display font-semibold mb-4 flex items-center gap-2">
-                  📅 Last 12 Months: Apr 2025 - Mar 2026
-                </h3>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Project Name</TableHead>
-                      {[
-                        "Apr 2025",
-                        "May 2025",
-                        "Jun 2025",
-                        "Jul 2025",
-                        "Aug 2025",
-                        "Sep 2025",
-                        "Oct 2025",
-                        "Nov 2025",
-                        "Dec 2025",
-                        "Jan 2026",
-                        "Feb 2026",
-                        "Mar 2026",
-                      ].map((m) => (
-                        <TableHead key={m} className="text-right text-xs">
-                          {m}
-                        </TableHead>
-                      ))}
-                      <TableHead className="text-right font-bold">Total Spend(₹)</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {proxyUserProjects.map((p) => {
-                      const pData = chartData.performanceTrend;
-                      return (
-                        <TableRow key={p.id}>
-                          <TableCell className="text-primary font-medium whitespace-nowrap">{p.name}</TableCell>
-                          {pData.map((m, i) => (
-                            <TableCell key={i} className="text-right text-xs">
-                              {((m.spend / projects.length) * (Math.random() * 0.5 + 0.75)).toFixed(2)}
-                            </TableCell>
-                          ))}
-                          <TableCell className="text-right font-bold text-primary">{p.spend}</TableCell>
-                        </TableRow>
-                      );
-                    })}
                   </TableBody>
                 </Table>
               </CardContent>
             </Card>
           </div>
         )}
-
         {proxyTab === "project" && (
-          <Card>
+          <Card className="shadow-md">
             <CardContent className="p-4">
-              <div className="flex items-center gap-3 mb-4">
-                <h3 className="font-display font-semibold text-primary">My Assigned Projects</h3>
-                <Badge>{proxyUserProjects.length} Total Projects</Badge>
-              </div>
+              <h3 className="font-display font-bold mb-4 text-primary">{proxyUserProjects.length} Assigned Projects</h3>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Project Name</TableHead>
-                    <TableHead>Client Name</TableHead>
-                    <TableHead>Project Type</TableHead>
-                    <TableHead>Country</TableHead>
-                    <TableHead>Platforms</TableHead>
+                    <TableHead className="font-bold">Project</TableHead>
+                    <TableHead className="font-bold">Client</TableHead>
+                    <TableHead className="font-bold">Type</TableHead>
+                    <TableHead className="font-bold">Country</TableHead>
+                    <TableHead className="font-bold">Platforms</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {proxyUserProjects.map((p) => (
+                  {proxyUserProjects.map(p => (
                     <TableRow key={p.id}>
-                      <TableCell className="font-medium">{p.name}</TableCell>
-                      <TableCell>
-                        <div>
-                          <p className="font-medium">{p.client}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {p.client.toLowerCase().replace(/\s/g, "")}@gmail.com
-                          </p>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary" className="text-xs">
-                          {p.type}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-sm">📍 {p.country}</TableCell>
+                      <TableCell className="font-semibold">{p.name}</TableCell>
+                      <TableCell>{p.client}</TableCell>
+                      <TableCell><Badge variant="outline" className="text-[10px]">{p.type}</Badge></TableCell>
+                      <TableCell className="text-sm">{p.country}</TableCell>
                       <TableCell className="text-sm">{p.platforms.join(", ")}</TableCell>
                     </TableRow>
                   ))}
@@ -542,87 +293,68 @@ const Users = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-display font-bold">User Management</h1>
-          <p className="text-sm text-muted-foreground">Manage team members, roles and access permissions</p>
+          <p className="text-sm text-muted-foreground">Manage team members, roles and access</p>
         </div>
         <div className="flex gap-2">
           <PermissionGate permission="Export_performance_entries">
-            <Button variant="outline" size="sm" onClick={exportCSV}>
-              <Download className="w-4 h-4 mr-1" />
-              Export CSV
-            </Button>
+            <Button variant="outline" size="sm" onClick={exportCSV}><Download className="w-4 h-4 mr-1" />Export</Button>
           </PermissionGate>
           <PermissionGate permission="Create_users">
-            <Button size="sm" onClick={openCreate}>
-              <Plus className="w-4 h-4 mr-1" />
-              Create User
-            </Button>
+            <Button size="sm" onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Invite User</Button>
           </PermissionGate>
         </div>
       </div>
 
-      {/* Stats */}
+      {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Total Users", value: stats.total },
-          { label: "Active", value: stats.active },
-          { label: "Inactive", value: stats.inactive },
-          { label: "Pending Invite", value: stats.pending },
+          { label: "Total Users", value: stats.total, icon: UsersIcon, color: "bg-blue-500/10 text-blue-600" },
+          { label: "Active", value: stats.active, icon: UserCheck, color: "bg-emerald-500/10 text-emerald-600" },
+          { label: "Inactive", value: stats.inactive, icon: UserX, color: "bg-red-500/10 text-red-600" },
+          { label: "Pending", value: stats.pending, icon: Clock, color: "bg-amber-500/10 text-amber-600" },
         ].map((s, i) => (
-          <Card key={i}>
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-display font-bold">{s.value}</p>
-              <p className="text-xs text-muted-foreground">{s.label}</p>
+          <Card key={i} className="shadow-md">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-2xl font-display font-bold">{s.value}</p>
+                  <p className="text-xs font-semibold text-muted-foreground">{s.label}</p>
+                </div>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${s.color}`}>
+                  <s.icon className="w-5 h-5" />
+                </div>
+              </div>
             </CardContent>
           </Card>
         ))}
       </div>
 
       {/* Filters */}
-      <Card>
+      <Card className="shadow-sm">
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Search users..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                className="pl-10"
-              />
+              <Input placeholder="Search users..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="pl-10" />
             </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>Filtered by:</span>
-              <Select
-                value={filterBy}
-                onValueChange={(v) => {
-                  setFilterBy(v);
-                  setSelectedFilters([]);
-                  setPage(1);
-                }}
-              >
-                <SelectTrigger className="w-[140px]">
-                  <SelectValue placeholder="Filter by" />
-                </SelectTrigger>
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-xs font-semibold text-muted-foreground">Filter by:</span>
+              <Select value={filterBy} onValueChange={v => { setFilterBy(v); setSelectedFilters([]); setPage(1); }}>
+                <SelectTrigger className="w-[130px] h-9"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All</SelectItem>
                   <SelectItem value="role">Role</SelectItem>
                   <SelectItem value="status">Status</SelectItem>
-                  <SelectItem value="platform">Platform</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>Sort by:</span>
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-xs font-semibold text-muted-foreground">Sort by:</span>
               <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[130px]">
-                  <SelectValue />
-                </SelectTrigger>
+                <SelectTrigger className="w-[120px] h-9"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="name">Name</SelectItem>
                   <SelectItem value="role">Role</SelectItem>
@@ -633,11 +365,10 @@ const Users = () => {
           </div>
           {filterBy !== "all" && filterOptions[filterBy] && (
             <div className="flex flex-wrap gap-2">
-              <span className="text-xs text-muted-foreground pt-1">Filter:</span>
-              {filterOptions[filterBy].map((opt) => (
+              {filterOptions[filterBy].map(opt => (
                 <label key={opt} className="flex items-center gap-1.5 text-sm cursor-pointer">
                   <Checkbox checked={selectedFilters.includes(opt)} onCheckedChange={() => toggleFilter(opt)} />
-                  <span>{opt}</span>
+                  <span className="text-xs font-medium">{opt}</span>
                 </label>
               ))}
             </div>
@@ -645,198 +376,153 @@ const Users = () => {
         </CardContent>
       </Card>
 
-      {/* Table (desktop) */}
-      <Card className="hidden md:block">
+      {/* Table */}
+      <Card className="shadow-md hidden md:block">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>User</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Projects</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Last Login</TableHead>
-                <TableHead>Actions</TableHead>
+                <TableHead className="font-bold">User</TableHead>
+                <TableHead className="font-bold">Email</TableHead>
+                <TableHead className="font-bold">Role</TableHead>
+                <TableHead className="font-bold">Projects</TableHead>
+                <TableHead className="font-bold">Status</TableHead>
+                <TableHead className="font-bold">Last Login</TableHead>
+                <TableHead className="font-bold">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginated.map((u) => (
-                <TableRow key={u.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
-                        {u.avatar}
+              {paginated.map(u => {
+                const avatarColor = getAvatarColor(u.name);
+                return (
+                  <TableRow key={u.id} className="hover:bg-muted/50">
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className={`w-9 h-9 rounded-full ${avatarColor.bg} ${avatarColor.text} flex items-center justify-center text-xs font-bold shadow-sm`}>
+                          {getInitials(u.name)}
+                        </div>
+                        <span className="text-sm font-semibold">{u.name}</span>
                       </div>
-                      <span className="text-sm font-medium">{u.name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-sm">{u.email}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{u.role}</Badge>
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{u.phone || "-"}</TableCell>
-                  <TableCell className="text-sm">{u.projects}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={u.status === "Active" ? "default" : u.status === "Pending" ? "secondary" : "destructive"}
-                    >
-                      {u.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{u.lastLogin}</TableCell>
-                  <TableCell>
-                    <div className="flex gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-info"
-                        title="Proxy Login"
-                        onClick={() => openProxy(u)}
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </Button>
-                      <PermissionGate permission="Edit_users">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(u)}>
-                          <Edit className="w-3.5 h-3.5" />
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{u.email}</TableCell>
+                    <TableCell>
+                      <Badge className={`text-[10px] border-0 font-bold ${ROLE_BADGE_COLORS[u.role] || 'bg-gray-100 text-gray-600'}`}>
+                        {u.role}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-sm font-semibold">{u.projects}</TableCell>
+                    <TableCell>
+                      <Badge className={`text-[10px] border-0 font-bold ${STATUS_COLORS[u.status] || ''}`}>
+                        {u.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{u.lastLogin}</TableCell>
+                    <TableCell>
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" title="Proxy Login" onClick={() => openProxy(u)}>
+                          <Eye className="w-3.5 h-3.5" />
                         </Button>
-                      </PermissionGate>
-                      <PermissionGate permission="Delete_users">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive"
-                          onClick={() => setDeleteConfirm(u.id)}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
-                      </PermissionGate>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+                        <PermissionGate permission="Edit_users">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(u)}><Edit className="w-3.5 h-3.5" /></Button>
+                        </PermissionGate>
+                        <PermissionGate permission="Delete_users">
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteConfirm(u.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                        </PermissionGate>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
 
-      {/* Card view (mobile) */}
+      {/* Mobile Cards */}
       <div className="md:hidden space-y-3">
-        {paginated.map((u) => (
-          <Card key={u.id}>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm font-bold">
-                    {u.avatar}
+        {paginated.map(u => {
+          const avatarColor = getAvatarColor(u.name);
+          return (
+            <Card key={u.id} className="shadow-md">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-full ${avatarColor.bg} ${avatarColor.text} flex items-center justify-center text-sm font-bold`}>
+                      {getInitials(u.name)}
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold">{u.name}</p>
+                      <p className="text-xs text-muted-foreground">{u.email}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium">{u.name}</p>
-                    <p className="text-xs text-muted-foreground">{u.email}</p>
-                  </div>
+                  <Badge className={`text-[10px] border-0 font-bold ${STATUS_COLORS[u.status]}`}>{u.status}</Badge>
                 </div>
-                <Badge variant={u.status === "Active" ? "default" : "secondary"}>{u.status}</Badge>
-              </div>
-              <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
-                <span>{u.role}</span>
-                <span>{u.projects} projects</span>
-              </div>
-              <div className="flex gap-1">
-                <Button variant="outline" size="sm" onClick={() => openProxy(u)}>
-                  <Eye className="w-3 h-3 mr-1" />
-                  View
-                </Button>
-                <PermissionGate permission="Edit_users">
-                  <Button variant="outline" size="sm" onClick={() => openEdit(u)}>
-                    Edit
-                  </Button>
-                </PermissionGate>
-                <PermissionGate permission="Delete_users">
-                  <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteConfirm(u.id)}>
-                    Delete
-                  </Button>
-                </PermissionGate>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+                <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+                  <Badge className={`text-[10px] border-0 ${ROLE_BADGE_COLORS[u.role] || ''}`}>{u.role}</Badge>
+                  <span className="font-semibold">{u.projects} projects</span>
+                </div>
+                <div className="flex gap-1">
+                  <Button variant="outline" size="sm" onClick={() => openProxy(u)}><Eye className="w-3 h-3 mr-1" />View</Button>
+                  <PermissionGate permission="Edit_users">
+                    <Button variant="outline" size="sm" onClick={() => openEdit(u)}>Edit</Button>
+                  </PermissionGate>
+                  <PermissionGate permission="Delete_users">
+                    <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteConfirm(u.id)}>Delete</Button>
+                  </PermissionGate>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
-      {/* Pagination */}
-      <AdvancedPagination
-        page={page}
-        totalPages={totalPages}
-        totalItems={filtered.length}
-        perPage={perPage}
-        onPageChange={setPage}
-        onPerPageChange={setPerPage}
-      />
+      <AdvancedPagination page={page} totalPages={totalPages} totalItems={filtered.length} perPage={perPage} onPageChange={setPage} onPerPageChange={setPerPage} />
 
       {/* Create/Edit Dialog */}
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editUser ? "Edit User" : "Create New User"}</DialogTitle>
+            <DialogTitle className="font-display font-bold">{editUser ? "Edit User" : "Invite New User"}</DialogTitle>
+            {!editUser && <p className="text-xs text-muted-foreground mt-1">Send signup invitation link to user's email</p>}
           </DialogHeader>
-          <div className="space-y-4 max-h-[60vh] px-1 pb-1 overflow-y-auto">
+          <div className="space-y-4 max-h-[60vh] px-1 pb-1 overflow-y-auto scrollbar-themed">
             <div>
-              <label className="text-sm font-medium mb-1 block">Full Name *</label>
-              <Input value={formData.name} onChange={(e) => setFormData((f) => ({ ...f, name: e.target.value }))} />
+              <label className="text-sm font-bold mb-1 block">Full Name <span className="text-destructive">*</span></label>
+              <Input value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Email *</label>
-              <Input
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData((f) => ({ ...f, email: e.target.value }))}
-              />
+              <label className="text-sm font-bold mb-1 block">Email <span className="text-destructive">*</span></label>
+              <Input type="email" value={formData.email} onChange={e => setFormData(f => ({ ...f, email: e.target.value }))} />
             </div>
             {!editUser && (
               <>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Password *</label>
-                  <Input
-                    type="password"
-                    value={formData.password}
-                    onChange={(e) => setFormData((f) => ({ ...f, password: e.target.value }))}
-                  />
+                  <label className="text-sm font-bold mb-1 block">Password <span className="text-destructive">*</span></label>
+                  <Input type="password" value={formData.password} onChange={e => setFormData(f => ({ ...f, password: e.target.value }))} />
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Confirm Password *</label>
-                  <Input
-                    type="password"
-                    value={formData.confirmPassword}
-                    onChange={(e) => setFormData((f) => ({ ...f, confirmPassword: e.target.value }))}
-                  />
+                  <label className="text-sm font-bold mb-1 block">Confirm Password <span className="text-destructive">*</span></label>
+                  <Input type="password" value={formData.confirmPassword} onChange={e => setFormData(f => ({ ...f, confirmPassword: e.target.value }))} />
                 </div>
               </>
             )}
             <div>
-              <label className="text-sm font-medium mb-1 block">Mobile Number</label>
-              <Input value={formData.phone} onChange={(e) => setFormData((f) => ({ ...f, phone: e.target.value }))} />
+              <label className="text-sm font-bold mb-1 block">Mobile Number</label>
+              <Input value={formData.phone} onChange={e => setFormData(f => ({ ...f, phone: e.target.value }))} />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Role *</label>
-              <Select value={formData.role} onValueChange={(v) => setFormData((f) => ({ ...f, role: v }))}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
+              <label className="text-sm font-bold mb-1 block">Role <span className="text-destructive">*</span></label>
+              <Select value={formData.role} onValueChange={v => setFormData(f => ({ ...f, role: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {roles.map((r) => (
-                    <SelectItem key={r.id} value={r.name}>
-                      {r.name}
-                    </SelectItem>
-                  ))}
+                  {roles.map(r => <SelectItem key={r.id} value={r.name}>{r.name}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Status</label>
-              <Select value={formData.status} onValueChange={(v) => setFormData((f) => ({ ...f, status: v as any }))}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
+              <label className="text-sm font-bold mb-1 block">Status</label>
+              <Select value={formData.status} onValueChange={v => setFormData(f => ({ ...f, status: v as any }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Active">Active</SelectItem>
                   <SelectItem value="Inactive">Inactive</SelectItem>
@@ -846,30 +532,21 @@ const Users = () => {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDialog(false)}>
-              Cancel
+            <Button variant="outline" onClick={() => setShowDialog(false)}>Cancel</Button>
+            <Button onClick={saveUser} disabled={!formData.name.trim() || !formData.email.trim()}>
+              {editUser ? "Update" : "Send Invite"}
             </Button>
-            <Button onClick={saveUser}>{editUser ? "Update" : "Create"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirm */}
       <Dialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Confirm Delete</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            Are you sure you want to delete this user? This action cannot be undone.
-          </p>
+          <DialogHeader><DialogTitle className="font-display font-bold">Confirm Delete</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">Are you sure you want to delete this user? This action cannot be undone.</p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteConfirm(null)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={() => deleteUser(deleteConfirm!)}>
-              Delete
-            </Button>
+            <Button variant="outline" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
+            <Button variant="destructive" onClick={() => deleteUser(deleteConfirm!)}>Delete</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
