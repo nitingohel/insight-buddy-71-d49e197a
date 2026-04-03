@@ -32,7 +32,11 @@ const Signup = () => {
   const hasInviteParams = Boolean(inviteEmail || inviteToken);
   const inviteIsValid = Boolean(inviteEmail) && isInvited(inviteEmail, inviteToken);
   const emailNotInvited = hasInviteParams && !inviteIsValid;
-  const alreadySignedUp = inviteIsValid ? !!getSignupByEmail(inviteEmail) : false;
+  // Only block if already signed up AND already activated by admin
+  const existingSignup = inviteIsValid ? getSignupByEmail(inviteEmail) : null;
+  const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
+  const existingStatus = existingSignup ? (statusUpdates[inviteEmail.toLowerCase()] || 'Pending') : null;
+  const alreadySignedUp = existingSignup && existingStatus === 'Active';
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
