@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Moon, Sun, Eye, EyeOff, ShieldAlert, Clock } from 'lucide-react';
+import { Moon, Sun, Eye, EyeOff } from 'lucide-react';
 import { users as mockUsers } from '@/data/mockData';
 import { getSignupByEmail, verifyPassword, getSignups, signupToUser } from '@/services/inviteStore';
 
@@ -13,65 +13,32 @@ const Login = () => {
   const [password, setPassword] = useState('admin123');
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
-  const [errorType, setErrorType] = useState<'general' | 'inactive' | 'pending'>('general');
   const { login } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) { setError('Please fill in all fields'); setErrorType('general'); return; }
+    if (!email || !password) { setError('Please fill in all fields'); return; }
 
     // Check mock users first
     const user = mockUsers.find(u => u.email === email);
     if (user) {
-      if (user.status === 'Inactive') {
-        setError('Your account has been deactivated. Please contact admin for assistance.');
-        setErrorType('inactive');
-        return;
-      }
-      if (user.status === 'Pending') {
-        setError('Your account is pending admin approval. Please wait for activation.');
-        setErrorType('pending');
-        return;
-      }
       const success = login(email, password);
-      if (!success) { setError('Invalid credentials'); setErrorType('general'); }
+      if (!success) { setError('Invalid credentials'); }
       return;
     }
 
     // Check signup users from localStorage
     const signupUser = getSignupByEmail(email);
     if (signupUser) {
-      // Find the user in the "all users" list (admin may have changed status)
-      const allSignupUsers = getSignups().map(signupToUser);
-      const su = allSignupUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
-      
-      // Check password
       if (!verifyPassword(email, password)) {
         setError('Invalid password. Please try again.');
-        setErrorType('general');
         return;
       }
 
-      // For signup users, check if admin has activated them
-      // We check localStorage for status updates
-      const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
-      const currentStatus = statusUpdates[email.toLowerCase()] || 'Pending';
-      
-      if (currentStatus === 'Inactive') {
-        setError('Your account has been deactivated. Please contact admin for assistance.');
-        setErrorType('inactive');
-        return;
-      }
-      if (currentStatus === 'Pending') {
-        setError('Your account is pending admin approval. Please wait for activation.');
-        setErrorType('pending');
-        return;
-      }
-
-      // Active - allow login
       // Push to mockUsers so auth service can find them
       if (!mockUsers.find(u => u.email === email)) {
+        const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
         const role = statusUpdates[`${email.toLowerCase()}_role`] || 'User';
         mockUsers.push({
           id: signupUser.id,
@@ -87,13 +54,13 @@ const Login = () => {
         });
       }
       const success = login(email, password);
-      if (!success) { setError('Login failed. Please try again.'); setErrorType('general'); }
+      if (!success) { setError('Login failed. Please try again.'); }
       return;
     }
 
-    // Demo fallback for mock users
+    // Demo fallback
     const success = login(email, password);
-    if (!success) { setError('Invalid credentials'); setErrorType('general'); }
+    if (!success) { setError('Invalid credentials'); }
   };
 
   return (
@@ -138,15 +105,7 @@ const Login = () => {
             </div>
 
             {error && (
-              <div className={`flex items-start gap-2 p-3 rounded-lg text-sm font-medium ${
-                errorType === 'inactive' ? 'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300 border border-red-200 dark:border-red-800' :
-                errorType === 'pending' ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300 border border-amber-200 dark:border-amber-800' :
-                'text-destructive'
-              }`}>
-                {errorType === 'inactive' && <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />}
-                {errorType === 'pending' && <Clock className="w-4 h-4 mt-0.5 shrink-0" />}
-                <span>{error}</span>
-              </div>
+              <p className="text-sm text-destructive font-medium">{error}</p>
             )}
 
             <Button type="submit" className="w-full">Sign In</Button>
