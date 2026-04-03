@@ -652,17 +652,6 @@ const Users = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div>
-              <label className="text-sm font-bold mb-1 block">Status</label>
-              <Select value={formData.status} onValueChange={v => setFormData(f => ({ ...f, status: v as any }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Active">Active</SelectItem>
-                  <SelectItem value="Inactive">Inactive</SelectItem>
-                  <SelectItem value="Pending">Pending</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
             {editError && (
               <p className="text-sm text-destructive font-medium bg-red-50 dark:bg-red-900/20 p-2 rounded-lg">{editError}</p>
             )}
