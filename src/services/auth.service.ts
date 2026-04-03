@@ -54,6 +54,7 @@ export const logoutUser = (): void => {
 
 // Proxy login - admin views as another user
 export const proxyLoginUser = (userId: string): User | null => {
+  // Search in the mutable users array (which includes dynamically pushed signup users)
   const user = users.find(u => u.id === userId);
   return user || null;
 };

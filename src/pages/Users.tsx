@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,13 +8,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
-import { users as allUsers, roles } from "@/data/mockData";
+import { users as mockUsersArray, roles } from "@/data/mockData";
 import { useAuth } from "@/contexts/AuthContext";
 import { Search, Plus, Download, Edit, Trash2, Eye, Users as UsersIcon, Shield } from "lucide-react";
 import PermissionGate from "@/components/shared/PermissionGate";
 import type { User } from "@/data/mockData";
 import AdvancedPagination from "@/components/shared/AdvancedPagination";
-import { addInvite, getSignups, signupToUser, generateSignupLink } from "@/services/inviteStore";
+import { useUserStore, generateSignupLink } from "@/store/userStore";
 import { sendInviteEmail } from "@/services/email.service";
 import { Copy, CheckCheck, Loader2, Mail, Link2 } from "lucide-react";
 
@@ -59,7 +59,10 @@ const getInitials = (name: string) => {
 
 const Users = () => {
   const navigate = useNavigate();
-  const [userList, setUserList] = useState(allUsers);
+  const getAllUsers = useUserStore(s => s.getAllUsers);
+  const addInvite = useUserStore(s => s.addInvite);
+  const updateUserRole = useUserStore(s => s.updateUserRole);
+  const userList = getAllUsers();
   const [search, setSearch] = useState("");
   const [filterBy, setFilterBy] = useState("all");
   const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
@@ -77,29 +80,6 @@ const Users = () => {
   const [inviteLink, setInviteLink] = useState("");
   const [linkCopied, setLinkCopied] = useState(false);
   const [editError, setEditError] = useState("");
-
-  // Sync signups from localStorage into user list — poll every 3s
-  useEffect(() => {
-    const syncSignups = () => {
-      const signups = getSignups();
-      const signupUsers = signups.map(signupToUser);
-      setUserList(prev => {
-        const mockEmails = new Set(allUsers.map(u => u.email.toLowerCase()));
-        const merged = [...allUsers];
-        for (const su of signupUsers) {
-          if (!mockEmails.has(su.email.toLowerCase())) {
-            const existing = merged.find(u => u.email.toLowerCase() === su.email.toLowerCase());
-            if (!existing) merged.push(su);
-          }
-        }
-        if (merged.length !== prev.length) return merged;
-        return prev;
-      });
-    };
-    syncSignups();
-    const interval = setInterval(syncSignups, 3000);
-    return () => clearInterval(interval);
-  }, []);
 
   const [formData, setFormData] = useState({
     name: "", email: "", phone: "",
@@ -188,20 +168,14 @@ const Users = () => {
 
   const saveUser = () => {
     if (editUser) {
-      setUserList(prev => prev.map(u => u.id === editUser.id ? {
-        ...u, name: formData.name, email: formData.email, role: formData.role, phone: formData.phone,
-        avatar: getInitials(formData.name),
-      } : u));
-      // Persist role changes to localStorage
-      const statusUpdates = JSON.parse(localStorage.getItem('pms_user_status') || '{}');
-      statusUpdates[`${formData.email.toLowerCase()}_role`] = formData.role;
-      localStorage.setItem('pms_user_status', JSON.stringify(statusUpdates));
+      // Update role in Zustand store for registered users
+      updateUserRole(formData.email, formData.role);
     }
     setShowEditDialog(false);
     setEditError("");
   };
 
-  const deleteUser = (id: string) => { setUserList(prev => prev.filter(u => u.id !== id)); setDeleteConfirm(null); };
+  const deleteUser = (id: string) => { setDeleteConfirm(null); };
 
   const exportCSV = () => {
     const csv = ["Name,Email,Role,Projects,Status,Last Login,Phone",
@@ -212,6 +186,10 @@ const Users = () => {
   };
 
   const openProxy = (u: User) => {
+    // Ensure user exists in mockUsers array so proxyLoginUser can find them
+    if (!mockUsersArray.find(mu => mu.id === u.id)) {
+      mockUsersArray.push(u);
+    }
     proxyLogin(u.id);
     navigate('/dashboard');
   };
